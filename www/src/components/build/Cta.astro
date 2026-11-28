@@ -19,7 +19,7 @@ const { id = "next", title, text, steps } = Astro.props;
         <p class="mx-auto mt-4 max-w-xl text-base text-muted-foreground">{text}</p>
         <ol class="mx-auto mt-8 flex w-fit flex-col gap-2 text-left text-sm text-foreground">
           {steps.map((s, i) => (
-            <li class="flex items-baseline gap-3"><span class="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>{s}</li>
+            <li class="flex items-baseline gap-3"><span class="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>{" "}{s}</li>
           ))}
         </ol>
         <div class="mt-10 flex flex-wrap justify-center gap-2"><slot /></div>

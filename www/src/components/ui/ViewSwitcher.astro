@@ -1,0 +1,13 @@
+---
+// The Human and AI switch, like the one on hustle.sh. Human shows the page. AI shows the same page as
+// Markdown, the way an AI agent reads it. src/scripts/view.ts does the work; public/theme.js applies a saved
+// choice before the page paints. The Markdown files (/index.md and more) come from the same converter.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<div role="radiogroup" aria-label="Page view" data-view-switch class:list={["inline-flex items-center gap-0.5 rounded-lg border border-muted p-0.5", className]}>
+  <button type="button" role="radio" aria-checked="true" data-view-set="human" title="The page for people" class="h-7 cursor-pointer rounded-md px-2.5 text-xs text-muted-foreground duration-300 hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground">Human</button>
+  <button type="button" role="radio" aria-checked="false" data-view-set="ai" title="The same page in Markdown, the way an AI agent reads it" class="h-7 cursor-pointer rounded-md px-2.5 text-xs text-muted-foreground duration-300 hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground">AI</button>
+</div>

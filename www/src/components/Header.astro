@@ -1,16 +1,19 @@
 ---
-// The site header, from the Buio theme: the wordmark, menus that open a full-width panel, and the actions.
-// On screens under 1024px, the menu button opens the mobile menu instead.
-// Its script is at the bottom. public/theme.js runs the theme button.
+// The site header. Its menus share one floating panel, after Arc's "Mega menu morph" (uiarc.dev):
+// moving from one menu to the next morphs the panel to the new size, glides it and its caret under the new
+// trigger, and slides the content in from the side you moved toward. Hover intent and a safe triangle keep a
+// diagonal move into the open menu from switching menus. A highlight follows the pointer across the row.
+// On screens under 1024px, the menu button opens a sheet with one accordion section per menu.
+// This is our own build for Astro, written from the published description, not Arc's code.
+// public/theme.js runs the theme button. src/scripts/view.ts runs the Human and AI switch.
 import Logo from "./Logo.astro";
 import Button from "./ui/Button.astro";
 import Badge from "./ui/Badge.astro";
 import Icon from "./ui/Icon.astro";
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
-import Shape1 from "./art/Shape1.astro";
-import Shape3 from "./art/Shape3.astro";
-import { DEMO_URL, DOCS_URL, GITHUB_URL } from "../site";
+import ViewSwitcher from "./ui/ViewSwitcher.astro";
+import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL } from "../site";
 
 interface Props {
   /** The page that shows the header. "home" links to sections on the same page. */
@@ -19,30 +22,47 @@ interface Props {
 const { page } = Astro.props;
 const home = page === "home" ? "" : "/";
 
-const groups = [
+type IconName = "layout-grid" | "presentation" | "files" | "tag" | "code" | "briefcase" | "book-open" | "palette" | "git-branch";
+type MenuLink = { label: string; description: string; href: string; icon: IconName; newTab?: boolean };
+type Menu = { id: string; label: string; groups: { title: string; links: MenuLink[] }[]; footer: { text: string; href?: string; cta?: string } };
+const menus: Menu[] = [
   {
     id: "product",
     label: "Product",
-    intro: "The free core, the apps on it and the plans.",
-    links: [
-      { label: "Features", href: `${home}#features`, description: "What the free core gives every app." },
-      { label: "Inside the demo", href: `${home}#tour`, description: "Board, timeline, calendar and apps." },
-      { label: "Director apps", href: `${home}#director`, description: "Docs and Advisory for growing teams." },
-      { label: "Plans", href: `${home}#plans`, description: "One price per company. No seats." }
+    groups: [
+      {
+        title: "The free core",
+        links: [
+          { label: "Features", description: "What the core gives every app", href: `${home}#features`, icon: "layout-grid" },
+          { label: "Inside the demo", description: "Board, timeline, calendar, apps", href: `${home}#tour`, icon: "presentation" }
+        ]
+      },
+      {
+        title: "Plans",
+        links: [
+          { label: "Director apps", description: "Docs and Advisory for teams", href: `${home}#director`, icon: "files" },
+          { label: "Plans", description: "One price per company, no seats", href: `${home}#plans`, icon: "tag" }
+        ]
+      }
     ],
-    featured: { href: DEMO_URL, title: "Open the demo", meta: "Every app is on. The data resets each night.", Shape: Shape1 }
+    footer: { text: "The demo has every app on.", href: DEMO_URL, cta: "Open the demo" }
   },
   {
     id: "build",
     label: "Build",
-    intro: "Build your own apps, or have us build one with you.",
-    links: [
-      { label: "Build your own apps", href: "/build", description: "Your coding agent builds on the free core." },
-      { label: "Producer", href: "/producer", description: "We build your custom app with you." },
-      { label: "Docs", href: DOCS_URL, description: "Guides for app builders and site owners." },
-      { label: "GitHub", href: GITHUB_URL, description: "The code, under the Apache License 2.0." }
+    groups: [
+      {
+        title: "Build",
+        links: [
+          { label: "Build your own apps", description: "Your agent builds on the core", href: "/build", icon: "code" },
+          { label: "Producer", description: "We build your app with you", href: "/producer", icon: "briefcase" },
+          { label: "Docs", description: "Guides for builders and owners", href: DOCS_URL, icon: "book-open" },
+          { label: "Design system", description: "The Promptbook for app makers", href: DESIGN_URL, icon: "palette", newTab: true },
+          { label: "GitHub", description: "The code, Apache License 2.0", href: GITHUB_URL, icon: "git-branch" }
+        ]
+      }
     ],
-    featured: { href: "/producer", title: "A custom app that you own", meta: "Producer: $4,800 per app", Shape: Shape3 }
+    footer: { text: "Producer: $4,800 per custom app." }
   }
 ];
 const links = [
@@ -50,38 +70,79 @@ const links = [
   { label: "Contribute", href: "/contribute", current: page === "contribute" }
 ];
 ---
-<div id="nav-wrapper" class="fixed inset-x-0 top-0 z-100">
+<header id="site-header" class="fixed inset-x-0 top-0 z-100">
   <div id="nav-bar" class="relative transition duration-300 data-solid:bg-background/90 data-solid:backdrop-blur-md">
     <Wrapper class="relative">
-      <div class="flex h-16 items-center justify-between lg:grid lg:grid-cols-4">
-        <a href="/" class="flex items-center gap-2.5 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta" data-mega-close>
+      <div class="flex h-16 items-center justify-between gap-4">
+        <a href="/" class="flex shrink-0 items-center gap-2.5 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
           <Logo class="size-6" />
           OpenAct
           <Badge variant="gold" class="ml-0.5 px-2 py-0 text-[0.625rem] tracking-wider" title="OpenAct is in beta. Expect bugs.">BETA</Badge>
         </a>
 
-        <nav aria-label="Main" class="hidden h-full items-center justify-center gap-7 lg:col-span-2 lg:flex">
-          {groups.map((group) => (
+        <nav aria-label="Main" id="mm-row" class="relative hidden h-full items-center gap-1 lg:flex">
+          <span id="mm-highlight" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-0 h-8 w-0 rounded-lg bg-muted opacity-0"></span>
+          {menus.map((menu) => (
             <button
               type="button"
-              data-mega-trigger={group.id}
+              data-mm-trigger={menu.id}
               aria-expanded="false"
-              aria-controls={`mega-${group.id}`}
-              class="group flex h-full items-center gap-2 text-sm text-foreground outline-none duration-300 hover:text-muted-foreground aria-expanded:text-muted-foreground cursor-pointer"
+              aria-controls={`mm-${menu.id}`}
+              class="group relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2"
             >
-              {group.label}
-              <Icon name="plus" class="size-3 transition-transform duration-300 group-aria-expanded:rotate-45" />
+              {menu.label}
+              <Icon name="chevron-down" class="size-3.5 text-muted-foreground transition-transform duration-300 group-aria-expanded:rotate-180" />
             </button>
           ))}
           {links.map((link) => (
-            <a href={link.href} aria-current={link.current ? "page" : undefined} data-mega-close class="text-sm text-foreground outline-none duration-300 hover:text-muted-foreground">
-              {link.label}
-            </a>
+            <a href={link.href} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
           ))}
+
+          <!-- The one floating panel that every menu shares -->
+          <div id="mm-panel" aria-hidden="true" class="pointer-events-none absolute top-full left-0 pt-2 opacity-0">
+            <span id="mm-caret" class="absolute top-[0.1875rem] left-0 z-10 size-3 rotate-45 border-t border-l border-muted bg-background"></span>
+            <div id="mm-surface" class="relative overflow-hidden rounded-2xl border border-muted bg-background shadow-dimensional">
+              {menus.map((menu) => (
+                <div id={`mm-${menu.id}`} data-mm-content={menu.id} class="mm-content absolute top-0 left-0 w-max" inert>
+                  <div class="flex gap-6 p-4">
+                    {menu.groups.map((group) => (
+                      <div class="w-60">
+                        <p class="px-2 pt-1 text-xs text-muted-foreground">{group.title}</p>
+                        <ul class="mt-2 flex flex-col gap-0.5">
+                          {group.links.map((link) => (
+                            <li>
+                              <a
+                                href={link.href}
+                                data-mm-link
+                                target={link.newTab ? "_blank" : undefined}
+                                rel={link.newTab ? "noopener" : undefined}
+                                class="flex gap-3 rounded-lg p-2 outline-none duration-200 hover:bg-muted focus-visible:bg-muted"
+                              >
+                                <Icon name={link.icon} class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                                <span>
+                                  <span class="block text-sm text-foreground">{link.label}</span>{" "}
+                                  <span class="block text-xs text-muted-foreground">{link.description}</span>
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <div class="flex items-center justify-between gap-6 border-t border-muted bg-muted/40 px-6 py-3 text-xs text-muted-foreground">
+                    <span>{menu.footer.text}</span>
+                    {menu.footer.href && <a href={menu.footer.href} data-mm-link class="inline-flex items-center gap-1 text-foreground outline-none hover:underline focus-visible:underline">{menu.footer.cta}<Icon name="arrow-right" class="size-3" /></a>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </nav>
 
-        <div class="hidden items-center justify-end gap-1 lg:flex" data-mega-close>
-          <a href={GITHUB_URL} class="mr-2 text-sm text-foreground duration-300 hover:text-muted-foreground">GitHub</a>
+        <div class="hidden shrink-0 items-center justify-end gap-1.5 lg:flex">
+          <a href={GITHUB_URL} class="mr-1 text-sm text-foreground duration-300 hover:text-muted-foreground">GitHub</a>
+          <ViewSwitcher />
           <ThemeSwitcher />
           <Button href={DEMO_URL} variant="default" size="sm" class="ml-1">Try the demo</Button>
         </div>
@@ -97,70 +158,43 @@ const links = [
     </Wrapper>
   </div>
 
-  <!-- The panels that open under the header on large screens -->
-  <div class="pointer-events-none absolute inset-x-0 top-full hidden lg:grid">
-    {groups.map((group) => (
-      <div
-        id={`mega-${group.id}`}
-        data-mega-panel={group.id}
-        inert
-        class="pointer-events-auto invisible relative col-start-1 row-start-1 -translate-y-2 border-b border-muted bg-background opacity-0 transition duration-300 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100"
-      >
-        <Wrapper class="relative">
-          <div class="grid grid-cols-4 py-12">
-            <div class="pr-8">
-              <p class="text-xl font-medium tracking-tight text-foreground lg:text-2xl">{group.label}</p>
-              <p class="mt-2 text-sm text-muted-foreground">{group.intro}</p>
-            </div>
-            <ul class="col-span-2 border-b border-muted">
-              {group.links.map((link) => (
-                <li class="border-t border-muted">
-                  <a href={link.href} class="group grid grid-cols-2 items-baseline gap-4 py-4 outline-none">
-                    <span class="text-base text-foreground duration-300 group-hover:text-muted-foreground">{link.label}</span>
-                    <span class="text-sm text-muted-foreground">{link.description}</span>
+  <!-- The sheet on small screens: one accordion section per menu, one open at a time -->
+  <nav id="mobile-menu" aria-label="Mobile" inert class="invisible absolute inset-x-0 top-full max-h-[calc(100svh-4rem)] -translate-y-2 overflow-y-auto border-b border-muted bg-background opacity-0 transition duration-300 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 lg:hidden">
+    <Wrapper class="flex flex-col gap-8 py-6">
+      <div class="border-b border-muted">
+        {menus.map((menu, i) => (
+          <details name="mobile-menu" open={i === 0} class="group border-t border-muted">
+            <summary class="flex cursor-pointer list-none items-center justify-between py-4 text-base text-foreground [&::-webkit-details-marker]:hidden">
+              {menu.label}
+              <Icon name="chevron-down" class="size-4 text-muted-foreground transition-transform duration-300 group-open:rotate-180" />
+            </summary>
+            <ul class="pb-4">
+              {menu.groups.flatMap((g) => g.links).map((link) => (
+                <li>
+                  <a href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined} class="flex gap-3 rounded-lg px-1 py-2.5">
+                    <Icon name={link.icon} class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    <span>
+                      <span class="block text-sm text-foreground">{link.label}</span>{" "}
+                      <span class="block text-xs text-muted-foreground">{link.description}</span>
+                    </span>
                   </a>
                 </li>
               ))}
             </ul>
-            <a href={group.featured.href} class="group flex flex-col pl-8 outline-none">
-              <div class="flex aspect-video items-center justify-center overflow-hidden border-y border-muted text-muted-foreground">
-                <group.featured.Shape class="size-1/2 duration-500 group-hover:text-foreground" />
-              </div>
-              <span class="mt-4 text-base text-foreground duration-300 group-hover:text-muted-foreground">{group.featured.title}</span>
-              <span class="mt-1 text-sm text-muted-foreground">{group.featured.meta}</span>
-            </a>
-          </div>
-        </Wrapper>
-      </div>
-    ))}
-  </div>
-
-  <!-- The mobile menu -->
-  <nav id="mobile-menu" aria-label="Mobile" inert class="invisible absolute inset-x-0 top-full max-h-[calc(100svh-4rem)] -translate-y-2 overflow-y-auto border-b border-muted bg-background opacity-0 transition duration-300 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 lg:hidden">
-    <Wrapper class="flex flex-col gap-10 py-8">
-      <div class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
-        {groups.map((group) => (
-          <div>
-            <p class="text-sm text-muted-foreground">{group.label}</p>
-            <ul class="mt-4 border-b border-muted">
-              {group.links.map((link) => (
-                <li class="border-t border-muted">
-                  <a href={link.href} class="group block py-3 text-base text-foreground duration-300 hover:text-muted-foreground">{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </details>
         ))}
+        {links.map((link) => (
+          <a href={link.href} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
+        ))}
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
         <div>
-          <p class="text-sm text-muted-foreground">More</p>
-          <ul class="mt-4 border-b border-muted">
-            <li class="border-t border-muted"><a href="/contribute" class="block py-3 text-base text-foreground">Contribute</a></li>
-            <li class="border-t border-muted"><a href={DEMO_URL} class="block py-3 text-base text-foreground">Open the demo</a></li>
-          </ul>
+          <p class="text-xs text-muted-foreground">View</p>
+          <ViewSwitcher class="mt-2" />
         </div>
         <div>
-          <p class="text-sm text-muted-foreground">Theme</p>
-          <ThemeSwitcher variant="segmented" class="mt-4" />
+          <p class="text-xs text-muted-foreground">Theme</p>
+          <ThemeSwitcher variant="segmented" class="mt-2" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -169,97 +203,260 @@ const links = [
       </div>
     </Wrapper>
   </nav>
-</div>
+</header>
 
-<div id="mega-overlay" class="invisible fixed inset-0 z-90 hidden bg-background/70 opacity-0 backdrop-blur-sm transition duration-300 data-open:visible data-open:opacity-100 lg:block"></div>
+<style>
+  /* The highlight under the pointer */
+  #mm-highlight { transition: opacity 200ms ease, translate 300ms cubic-bezier(0.32, 0.72, 0, 1), width 300ms cubic-bezier(0.32, 0.72, 0, 1); }
+  /* The panel: its position, size and caret move on one curve. Growing overshoots a little; shrinking does not. */
+  #mm-panel { transition: translate 360ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease, transform 220ms ease; transform: translateY(-0.25rem) scale(0.985); transform-origin: var(--mm-origin, 50%) 0; }
+  #mm-panel[data-open] { opacity: 1; transform: none; pointer-events: auto; }
+  #mm-surface { transition: width 360ms cubic-bezier(0.34, 1.2, 0.64, 1), height 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+  #mm-surface[data-shrink] { transition: width 360ms cubic-bezier(0.32, 0.72, 0, 1), height 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+  #mm-caret { transition: translate 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+  #mm-panel[data-instant], #mm-panel[data-instant] #mm-surface, #mm-panel[data-instant] #mm-caret { transition: opacity 180ms ease, transform 220ms ease; }
+  /* Menus inside the panel: the next one slides in 36px from the side you moved toward, the last one leaves the other way */
+  .mm-content { opacity: 0; filter: blur(2px); transition: opacity 200ms ease, translate 300ms cubic-bezier(0.32, 0.72, 0, 1), filter 200ms ease; }
+  .mm-content[data-state="active"] { opacity: 1; translate: 0 0; filter: none; }
+  .mm-content[data-state="from-right"], .mm-content[data-state="to-right"] { translate: 2.25rem 0; }
+  .mm-content[data-state="from-left"], .mm-content[data-state="to-left"] { translate: -2.25rem 0; }
+  .mm-content[data-state="from-right"], .mm-content[data-state="from-left"] { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #mm-panel, #mm-surface, #mm-caret, .mm-content, #mm-highlight { transition: opacity 140ms ease !important; }
+    .mm-content { filter: none; translate: 0 0 !important; }
+  }
+</style>
 
 <script>
-  // The large-screen menus and the mobile menu. From the Buio theme.
-  const wrapper = document.getElementById("nav-wrapper")!;
+  import "../scripts/view.ts";
+
+  const header = document.getElementById("site-header")!;
   const bar = document.getElementById("nav-bar")!;
-  const overlay = document.getElementById("mega-overlay")!;
-  const triggers = [...document.querySelectorAll<HTMLButtonElement>("[data-mega-trigger]")];
-  const panels = [...document.querySelectorAll<HTMLElement>("[data-mega-panel]")];
+  const row = document.getElementById("mm-row")!;
+  const panel = document.getElementById("mm-panel")!;
+  const surface = document.getElementById("mm-surface")!;
+  const caret = document.getElementById("mm-caret")!;
+  const highlight = document.getElementById("mm-highlight")!;
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>("[data-mm-trigger]")];
+  const items = [...row.querySelectorAll<HTMLElement>("[data-mm-trigger], [data-mm-item]")];
+  const contents = new Map([...document.querySelectorAll<HTMLElement>("[data-mm-content]")].map((el) => [el.dataset.mmContent!, el]));
+  const OPEN_DELAY = 90;
+  const CLOSE_DELAY = 240;
+  let current: string | null = null;
+  let openTimer: ReturnType<typeof setTimeout> | undefined;
+  let closeTimer: ReturnType<typeof setTimeout> | undefined;
+  let switchTimer: ReturnType<typeof setTimeout> | undefined;
+  const trail: { x: number; y: number }[] = [];
+
+  const triggerFor = (id: string) => triggers.find((t) => t.dataset.mmTrigger === id)!;
+  const order = (id: string) => triggers.findIndex((t) => t.dataset.mmTrigger === id);
+  const firstLink = (id: string) => contents.get(id)!.querySelector<HTMLElement>("[data-mm-link]");
+
+  function place(id: string) {
+    const content = contents.get(id)!;
+    const rowBox = row.getBoundingClientRect();
+    const headerBox = header.getBoundingClientRect();
+    const t = triggerFor(id).getBoundingClientRect();
+    const w = content.offsetWidth;
+    const h = content.offsetHeight;
+    const center = t.left + t.width / 2;
+    // Keep the panel inside the header with an 8px inset.
+    const left = Math.min(Math.max(center - w / 2, headerBox.left + 8), headerBox.right - w - 8);
+    surface.toggleAttribute("data-shrink", w < surface.offsetWidth);
+    panel.style.translate = `${left - rowBox.left}px 0`;
+    surface.style.width = `${w}px`;
+    surface.style.height = `${h}px`;
+    caret.style.translate = `${center - left - 6}px 0`;
+    panel.style.setProperty("--mm-origin", `${center - left}px`);
+  }
+
+  function open(id: string) {
+    clearTimeout(closeTimer);
+    if (current === id) return;
+    const previous = current;
+    const dir = previous === null ? 0 : Math.sign(order(id) - order(previous));
+    current = id;
+    triggers.forEach((t) => t.setAttribute("aria-expanded", String(t.dataset.mmTrigger === id)));
+    contents.forEach((el, key) => {
+      if (key === id) {
+        el.inert = false;
+        if (dir !== 0) {
+          el.dataset.state = dir > 0 ? "from-right" : "from-left";
+          void el.offsetWidth;
+        }
+        el.dataset.state = "active";
+      } else {
+        el.inert = true;
+        el.dataset.state = key === previous && dir !== 0 ? (dir > 0 ? "to-left" : "to-right") : "";
+      }
+    });
+    if (previous === null) {
+      // From closed, the panel lands in place and fades in. It does not slide in from somewhere else.
+      panel.toggleAttribute("data-instant", true);
+      place(id);
+      void panel.offsetWidth;
+      panel.toggleAttribute("data-instant", false);
+    } else place(id);
+    panel.toggleAttribute("data-open", true);
+    panel.removeAttribute("aria-hidden");
+    updateBar();
+  }
+
+  function close() {
+    clearTimeout(openTimer);
+    clearTimeout(switchTimer);
+    if (current === null) return;
+    current = null;
+    triggers.forEach((t) => t.setAttribute("aria-expanded", "false"));
+    contents.forEach((el) => (el.inert = true));
+    panel.toggleAttribute("data-open", false);
+    panel.setAttribute("aria-hidden", "true");
+    updateBar();
+  }
+
+  // The safe triangle: is the pointer moving from where it was toward the top edge of the open panel?
+  function headingIntoPanel(x: number, y: number) {
+    if (current === null || trail.length < 2) return false;
+    const from = trail[0];
+    const p = surface.getBoundingClientRect();
+    const a = { x: p.left, y: p.top };
+    const b = { x: p.right, y: p.top };
+    const pt = { x, y };
+    const cross = (p1: typeof pt, p2: typeof pt, p3: typeof pt) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+    const d1 = cross(pt, from, a);
+    const d2 = cross(pt, a, b);
+    const d3 = cross(pt, b, from);
+    const inside = !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    return inside && y > from.y;
+  }
+
+  header.addEventListener("pointermove", (e) => {
+    trail.push({ x: e.clientX, y: e.clientY });
+    if (trail.length > 4) trail.shift();
+  });
+
+  triggers.forEach((trigger) => {
+    const id = trigger.dataset.mmTrigger!;
+    trigger.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      clearTimeout(closeTimer);
+      clearTimeout(switchTimer);
+      if (current === null) openTimer = setTimeout(() => open(id), OPEN_DELAY);
+      else if (current !== id) {
+        if (headingIntoPanel(e.clientX, e.clientY)) switchTimer = setTimeout(() => trigger.matches(":hover") && open(id), 160);
+        else open(id);
+      }
+    });
+    trigger.addEventListener("pointerleave", () => clearTimeout(openTimer));
+    trigger.addEventListener("click", () => (current === id ? close() : open(id)));
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        open(id);
+        requestAnimationFrame(() => firstLink(id)?.focus());
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const next = triggers[(order(id) + (e.key === "ArrowRight" ? 1 : -1) + triggers.length) % triggers.length];
+        next.focus();
+        if (current !== null) open(next.dataset.mmTrigger!);
+      }
+    });
+  });
+
+  // The keyboard inside a menu
+  contents.forEach((el, id) => {
+    el.addEventListener("keydown", (e) => {
+      const linksIn = [...el.querySelectorAll<HTMLElement>("[data-mm-link]")];
+      const i = linksIn.indexOf(document.activeElement as HTMLElement);
+      if (e.key === "ArrowDown" && i < linksIn.length - 1) {
+        e.preventDefault();
+        linksIn[i + 1].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (i <= 0) triggerFor(id).focus();
+        else linksIn[i - 1].focus();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const next = triggers[(order(id) + (e.key === "ArrowRight" ? 1 : -1) + triggers.length) % triggers.length].dataset.mmTrigger!;
+        open(next);
+        requestAnimationFrame(() => firstLink(next)?.focus());
+      }
+    });
+  });
+
+  // The highlight glides across the row under the pointer. It appears in place, then follows.
+  items.forEach((item) =>
+    item.addEventListener("pointerenter", () => {
+      const r = item.getBoundingClientRect();
+      const rr = row.getBoundingClientRect();
+      const appearing = highlight.style.opacity !== "1";
+      if (appearing) highlight.style.transition = "opacity 200ms ease";
+      highlight.style.translate = `${r.left - rr.left}px -50%`;
+      highlight.style.width = `${r.width}px`;
+      highlight.style.opacity = "1";
+      if (appearing) requestAnimationFrame(() => requestAnimationFrame(() => (highlight.style.transition = "")));
+    })
+  );
+  row.addEventListener("pointerleave", () => (highlight.style.opacity = "0"));
+  // Reaching a plain link closes an open menu.
+  row.querySelectorAll("[data-mm-item]").forEach((a) => a.addEventListener("pointerenter", () => close()));
+
+  // Leaving the header and the panel closes the menu after a short grace period.
+  header.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse" || e.pointerType === "pen") closeTimer = setTimeout(close, CLOSE_DELAY);
+  });
+  header.addEventListener("pointerenter", () => clearTimeout(closeTimer));
+  header.addEventListener("focusout", (e) => {
+    if (!header.contains(e.relatedTarget as Node)) close();
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (current !== null && !header.contains(e.target as Node)) close();
+  });
+  window.addEventListener("resize", () => current !== null && place(current));
+
+  // The sheet on small screens
   const toggle = document.getElementById("menu-toggle")!;
   const menu = document.getElementById("mobile-menu")!;
   const menuIcon = document.getElementById("menu-icon")!;
   const closeIcon = document.getElementById("close-icon")!;
-  let current: string | null = null;
   let mobileOpen = false;
-  let hoverOpenedAt = 0;
-  let closeTimer: ReturnType<typeof setTimeout> | undefined;
-
-  const updateBar = () => bar.toggleAttribute("data-solid", window.scrollY > 20 || current !== null || mobileOpen);
-
-  function setOpen(id: string | null) {
-    current = id;
-    triggers.forEach((t) => t.setAttribute("aria-expanded", String(t.dataset.megaTrigger === id)));
-    panels.forEach((panel) => {
-      const open = panel.dataset.megaPanel === id;
-      panel.toggleAttribute("data-open", open);
-      panel.inert = !open;
-    });
-    overlay.toggleAttribute("data-open", id !== null);
+  function setMobile(openIt: boolean) {
+    mobileOpen = openIt;
+    menu.toggleAttribute("data-open", openIt);
+    menu.inert = !openIt;
+    toggle.setAttribute("aria-expanded", String(openIt));
+    toggle.setAttribute("aria-label", openIt ? "Close the menu" : "Open the menu");
+    menuIcon.classList.toggle("hidden", openIt);
+    closeIcon.classList.toggle("hidden", !openIt);
     updateBar();
   }
-
-  function setMobile(open: boolean) {
-    mobileOpen = open;
-    menu.toggleAttribute("data-open", open);
-    menu.inert = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close the menu" : "Open the menu");
-    menuIcon.classList.toggle("hidden", open);
-    closeIcon.classList.toggle("hidden", !open);
-    updateBar();
-  }
-
-  triggers.forEach((trigger) => {
-    const id = trigger.dataset.megaTrigger!;
-    trigger.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "mouse") return;
-      clearTimeout(closeTimer);
-      if (current !== id) hoverOpenedAt = Date.now();
-      setOpen(id);
-    });
-    trigger.addEventListener("click", () => {
-      const justHovered = Date.now() - hoverOpenedAt < 400;
-      setOpen(current === id && !justHovered ? null : id);
-    });
-  });
-  document.querySelectorAll("[data-mega-close]").forEach((el) => el.addEventListener("pointerenter", () => setOpen(null)));
-  wrapper.addEventListener("pointerenter", () => clearTimeout(closeTimer));
-  wrapper.addEventListener("pointerleave", (event) => {
-    if (event.pointerType !== "mouse" || current === null) return;
-    closeTimer = setTimeout(() => setOpen(null), 150);
-  });
-  wrapper.addEventListener("focusout", (event) => {
-    if (!wrapper.contains(event.relatedTarget as Node)) setOpen(null);
-  });
-  overlay.addEventListener("click", () => setOpen(null));
+  toggle.addEventListener("click", () => setMobile(!mobileOpen));
   // A link to a section on this page closes the menus.
-  wrapper.querySelectorAll('a[href*="#"]').forEach((a) =>
+  header.querySelectorAll('a[href*="#"]').forEach((a) =>
     a.addEventListener("click", () => {
-      setOpen(null);
+      close();
       setMobile(false);
     })
   );
-  toggle.addEventListener("click", () => setMobile(!mobileOpen));
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
     if (mobileOpen) {
       setMobile(false);
       toggle.focus();
     } else if (current !== null) {
-      const trigger = triggers.find((t) => t.dataset.megaTrigger === current);
-      setOpen(null);
-      trigger?.focus();
+      const t = triggerFor(current);
+      close();
+      t.focus();
     }
   });
   window.addEventListener("resize", () => {
-    if (window.innerWidth < 1024 && current !== null) setOpen(null);
     if (window.innerWidth >= 1024 && mobileOpen) setMobile(false);
+    if (window.innerWidth < 1024 && current !== null) close();
   });
+
+  function updateBar() {
+    bar.toggleAttribute("data-solid", window.scrollY > 20 || current !== null || mobileOpen);
+  }
   window.addEventListener("scroll", updateBar, { passive: true });
   updateBar();
 </script>

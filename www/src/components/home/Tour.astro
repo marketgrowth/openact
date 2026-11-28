@@ -57,7 +57,7 @@ const tabs = [
               data-tab={i}
               class="w-full cursor-pointer text-left opacity-50 transition-opacity duration-300 hover:opacity-100 aria-selected:opacity-100"
             >
-              <span class="block text-base font-medium text-foreground">{tab.title}</span>
+              <span class="block text-base font-medium text-foreground">{tab.title}</span>{" "}
               <span class="mt-2 hidden text-sm text-muted-foreground md:block">{tab.text}</span>
             </button>
           ))}
@@ -75,7 +75,7 @@ const tabs = [
             </div>
             <div class="border border-muted">
               <img class="only-light block h-auto w-full" src={`/images/${tab.img}-light.webp`} width="1440" height={tab.height} alt={tab.alt} loading={i === 0 ? "eager" : "lazy"} />
-              <img class="only-dark h-auto w-full" src={`/images/${tab.img}-dark.webp`} width="1440" height={tab.height} alt={tab.alt} loading={i === 0 ? "eager" : "lazy"} />
+              <img class="only-dark h-auto w-full" data-md="skip" src={`/images/${tab.img}-dark.webp`} width="1440" height={tab.height} alt={tab.alt} loading={i === 0 ? "eager" : "lazy"} />
             </div>
           </div>
         ))}
