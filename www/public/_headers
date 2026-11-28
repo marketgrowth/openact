@@ -27,6 +27,8 @@
 # The Markdown copies of the pages and llms.txt (integrations/markdown-pages.mjs), for AI agents
 /index.md
   Content-Type: text/markdown; charset=utf-8
+/apps.md
+  Content-Type: text/markdown; charset=utf-8
 /build.md
   Content-Type: text/markdown; charset=utf-8
 /producer.md
