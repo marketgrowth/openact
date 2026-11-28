@@ -13,11 +13,13 @@ A person who joined through an invitation has a company already. They never see 
 
 ## What it asks
 
-| Question | What it does |
-| --- | --- |
-| Official company name | The legal name, as on the company's filings. It is also the name that shows in the app. |
-| Company type | Corporation, LLC, Sole proprietorship, Partnership, Nonprofit or Other. |
-| Primary brand or business unit | The name of the first workspace. A toggle sets its kind: Brand or Business unit. |
+Onboarding opens as a focused dialog on first sign-in. It cannot be closed. A stepper at the top shows three steps, and each step asks one question. Back and the stepper let the person return to an earlier answer. The colors follow the theme, so it works in light and dark mode.
+
+| Step | Question | What it does |
+| --- | --- | --- |
+| 1 Company | Official company name | The legal name, as on the company's filings. It is also the name that shows in the app. |
+| 2 Type | Company type | Corporation, LLC, Sole proprietorship, Partnership, Nonprofit or Other. |
+| 3 Workspace | Primary brand or business unit | The name of the first workspace. A toggle sets its kind: Brand or Business unit. |
 
 The person becomes the company's owner. Owners and admins can change all three answers later in **Company settings**. The legal name and the company type are on the General page. Rename the workspace in **Company settings > Workspaces**.
 
