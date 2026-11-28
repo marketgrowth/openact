@@ -11,6 +11,7 @@ import { Separator } from "@openact/ui/components/separator";
 import { NativeSelect, NativeSelectOption } from "@openact/ui/components/native-select";
 import { RelatedTasks } from "./SearchDialog";
 import { columnOf } from "./Board";
+import { DocsPicker, useDocsAvailable } from "./DocsPicker";
 
 export type DrawerTarget = { kind: "new"; columnId?: string; start?: string; end?: string } | { kind: "edit"; id: string };
 
@@ -26,6 +27,7 @@ interface Props {
   onSave: (id: string | null, input: TaskInput) => Promise<Task | null>;
   onDelete: (id: string) => void;
   onUpload: (taskId: string, file: File) => Promise<void>;
+  onAttachFromDocs: (taskId: string, docId: string) => Promise<void>;
   onDeleteAttachment: (id: string) => void;
 }
 
@@ -51,7 +53,7 @@ const fromTask = (t: Task | null, columnId: string, preset?: { start?: string; e
   notes: t?.notes ?? ""
 });
 
-export function TaskDrawer({ target, task, tasks, columns, members, attachments, canEdit, onClose, onSave, onDelete, onUpload, onDeleteAttachment }: Props) {
+export function TaskDrawer({ target, task, tasks, columns, members, attachments, canEdit, onClose, onSave, onDelete, onUpload, onAttachFromDocs, onDeleteAttachment }: Props) {
   const toast = useToast();
   const isNew = target.kind === "new";
   const fallbackColumn = (columns.find((c) => c.category === "todo") ?? columns[0])?.id ?? "";
@@ -64,6 +66,7 @@ export function TaskDrawer({ target, task, tasks, columns, members, attachments,
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -79,6 +82,7 @@ export function TaskDrawer({ target, task, tasks, columns, members, attachments,
   }, [changedElsewhere, dirty, task]);
 
   const phases = useMemo(() => [...new Set(tasks.map((t) => t.phase).filter(Boolean))].sort(), [tasks]);
+  const docsAvailable = useDocsAvailable(task?.id, canEdit);
   const files = task ? attachments.filter((a) => a.taskId === task.id) : [];
   const editedBy = task?.updatedBy ? members.find((m) => m.userId === task.updatedBy) : undefined;
 
@@ -254,14 +258,19 @@ export function TaskDrawer({ target, task, tasks, columns, members, attachments,
                 <div className="flex items-center justify-between gap-2 pt-2">
                   <span className="text-sm font-medium">Files</span>
                   {canEdit && (
-                    <>
+                    <div className="flex items-center gap-1.5">
                       <input ref={fileRef} id="f-file" type="file" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
                       <Button asChild variant="outline" size="sm" aria-busy={uploading}>
                         <label htmlFor="f-file" className="cursor-pointer">
                           <Icon name="clip" /> {uploading ? "Uploading…" : "Attach a file"}
                         </label>
                       </Button>
-                    </>
+                      {docsAvailable && (
+                        <Button type="button" variant="outline" size="sm" onClick={() => setDocsOpen(true)}>
+                          <Icon name="pdf" /> Choose from Docs
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
                 {files.length === 0 ? (
@@ -295,6 +304,7 @@ export function TaskDrawer({ target, task, tasks, columns, members, attachments,
                     ))}
                   </ul>
                 )}
+                {docsAvailable && <DocsPicker taskId={task.id} open={docsOpen} onOpenChange={setDocsOpen} onPick={(docId) => onAttachFromDocs(task.id, docId)} />}
               </section>
             )}
 
