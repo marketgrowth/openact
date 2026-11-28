@@ -1,0 +1,55 @@
+---
+// One app on /apps, in the Better Stack layout: the name and a link on the left, the features in a grid
+// on the right, then a row of screenshots that scrolls sideways.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Badge from "../ui/Badge.astro";
+import Icon from "../ui/Icon.astro";
+import Gallery from "./Gallery.astro";
+
+interface Props {
+  app: {
+    id: string;
+    name: string;
+    icon: Parameters<typeof Icon>[0]["name"];
+    plan: string;
+    tagline: string;
+    text: string;
+    link: string;
+    features: { title: string; text: string }[];
+    shots: { file: string; alt: string; caption: string }[];
+  };
+  first?: boolean;
+}
+const { app, first = false } = Astro.props;
+---
+<section id={app.id} aria-labelledby={`${app.id}-title`} class="scroll-mt-24 border-t border-muted">
+  <Wrapper class="py-20 sm:py-24">
+    <div class="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="flex size-9 items-center justify-center rounded-lg border border-muted text-foreground" aria-hidden="true">
+            <Icon name={app.icon} class="size-4" />
+          </span>
+          <Badge variant="outline">{app.plan}</Badge>
+        </div>
+        <Heading id={`${app.id}-title`} class="mt-6" muted={app.tagline}>{app.name}</Heading>
+        <p class="mt-6 max-w-md text-base text-muted-foreground">{app.text}</p>
+        <a href={app.link} class="mt-6 inline-flex items-center gap-1.5 text-sm text-foreground underline-offset-4 hover:underline">
+          Explore {app.name}<Icon name="arrow-right" class="size-3.5" />
+        </a>
+      </div>
+      <ul class="grid grid-cols-1 gap-px self-start overflow-hidden rounded-lg border border-muted bg-muted sm:grid-cols-2">
+        {app.features.map((f) => (
+          <li class="bg-background p-5">
+            <p class="text-sm font-medium text-foreground">{f.title}</p>{" "}
+            <p class="mt-1 text-sm text-muted-foreground">{f.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="mt-14">
+      <Gallery id={`${app.id}-shots`} label={app.name} shots={app.shots} eager={first} />
+    </div>
+  </Wrapper>
+</section>

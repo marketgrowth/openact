@@ -1,0 +1,211 @@
+---
+// Discover Apps at https://openact.ing/apps: each app in the Better Stack layout, with a row of screenshots.
+// The screenshots are in public/images/apps/, one light and one dark image for each screen.
+// To retake them, see "Discover Apps screenshots" in www/README.md.
+import Site from "../layouts/Site.astro";
+import Wrapper from "../components/ui/Wrapper.astro";
+import Heading from "../components/ui/Heading.astro";
+import Button from "../components/ui/Button.astro";
+import Badge from "../components/ui/Badge.astro";
+import Icon from "../components/ui/Icon.astro";
+import AppSection from "../components/apps/AppSection.astro";
+import Cta from "../components/build/Cta.astro";
+import { DEMO_URL, DOCS_URL } from "../site";
+
+const FREE = "Free";
+const DIRECTOR = "Director plan";
+
+const apps = [
+  {
+    id: "projects",
+    name: "Projects",
+    icon: "folder-kanban",
+    plan: FREE,
+    tagline: "Plan the work. See it move.",
+    text: "Manage projects with a board, a timeline and a calendar. An AI agent helps with the work and asks you before a risky change.",
+    link: `${DOCS_URL}/getting-started`,
+    features: [
+      { title: "Board, timeline and calendar", text: "Three views of the same tasks. Drag a task to move it." },
+      { title: "An agent with limits", text: "The agent plans and updates tasks. Deletes and people changes wait for your approval." },
+      { title: "Live updates", text: "When a person saves a change, open pages show it." },
+      { title: "Company or secret", text: "Show a project to the company, or keep it to its members." }
+    ],
+    shots: [
+      { file: "projects-board", alt: "The Projects board with Backlog, To do, In progress and Review columns", caption: "The board: tasks by status, with priority and dates." },
+      { file: "projects-timeline", alt: "The Projects timeline with tasks as bars across weeks, grouped by phase", caption: "The timeline: phases and tasks across the weeks." },
+      { file: "projects-calendar", alt: "The Projects calendar for November 2026 with tasks on their dates", caption: "The calendar: drag a task to change its start date." }
+    ]
+  },
+  {
+    id: "docs",
+    name: "Docs",
+    icon: "file-text",
+    plan: DIRECTOR,
+    tagline: "A library of paper-size docs.",
+    text: "Write docs as pages the size of paper. Sort them into folders, categories and tags. Share a doc with a link, or print it to PDF.",
+    link: `${DOCS_URL}/docs-app`,
+    features: [
+      { title: "Write together", text: "Live editing and comments, in the doc." },
+      { title: "AI writing help", text: "Improve, shorten, translate or continue text. The doc changes only when you choose." },
+      { title: "Folders, categories and tags", text: "Find a doc by title, folder or category." },
+      { title: "Upload PDFs", text: "Keep PDFs in the same library as your docs." }
+    ],
+    shots: [
+      { file: "docs-library", alt: "The Docs library: a list of docs with category, folder and the last edit", caption: "All docs, with folders and categories on the left." },
+      { file: "docs-editor", alt: "A brand refresh proposal open in the Docs editor, on a page the size of paper", caption: "The editor. The page on screen matches the printed page." }
+    ]
+  },
+  {
+    id: "esign",
+    name: "eSign",
+    icon: "signature",
+    plan: DIRECTOR,
+    tagline: "Send PDFs for signature.",
+    text: "Upload a PDF, add signer roles and fields, then send it. Signers need no account. When all have signed, you get a signed PDF with a signing certificate.",
+    link: `${DOCS_URL}/esign-app`,
+    features: [
+      { title: "Templates with roles", text: "Add roles such as Client and Company, then put fields on the pages." },
+      { title: "Ten field types", text: "Signature, initials, name, date, text, checkbox and more." },
+      { title: "No account to sign", text: "Each signer gets an email with their own link." },
+      { title: "Audit log", text: "Each document keeps a log of who did what, and when." }
+    ],
+    shots: [
+      { file: "esign-documents", alt: "The eSign documents list with three documents that wait for signatures", caption: "Documents, by status: waiting, completed, expired." },
+      { file: "esign-builder", alt: "The eSign template builder with signature and date fields on a services agreement", caption: "The template builder. Drag fields onto the page." },
+      { file: "esign-document", alt: "A sent eSign document with its signers, the agreement text and the audit log", caption: "A sent document: signers, deadline and audit log." }
+    ]
+  },
+  {
+    id: "advisory",
+    name: "Advisory",
+    icon: "handshake",
+    plan: DIRECTOR,
+    tagline: "Run a marketplace of advisors.",
+    text: "Members hire approved advisors. Clients pay through Stripe Connect, and the company keeps a fee. A paid engagement opens a project.",
+    link: `${DOCS_URL}/advisory-app`,
+    features: [
+      { title: "Advisor profiles", text: "A role, a bio and offers on one page." },
+      { title: "One-time or monthly", text: "Sell a single session or a monthly retainer." },
+      { title: "You approve advisors", text: "A profile goes live only after an owner or admin approves it." },
+      { title: "Engagement projects", text: "Each paid engagement opens a project in Projects." }
+    ],
+    shots: [
+      { file: "advisory-directory", alt: "The Advisory directory with four advisors and their starting prices", caption: "The directory: approved advisors and their prices." },
+      { file: "advisory-profile", alt: "An advisor profile with a bio, a one-time offer and a monthly retainer", caption: "A profile. Members book a consult or pay in advance." }
+    ]
+  },
+  {
+    id: "workspent",
+    name: "WorkSpent",
+    icon: "timer",
+    plan: FREE,
+    tagline: "Track the time spent on work.",
+    text: "Track time on client projects with rates, budgets and client approval. Clock staff in with a PIN at a location, with schedules and payroll export.",
+    link: `${DOCS_URL}/workspent-app`,
+    features: [
+      { title: "A time log for each week", text: "Add time by project and day. Send the week when it is done." },
+      { title: "Clients, rates and budgets", text: "See how much of each budget a project used." },
+      { title: "Client approval", text: "A client approves their hours from a link." },
+      { title: "Reports", text: "Hours, billable hours and amounts. Export to CSV." }
+    ],
+    shots: [
+      { file: "workspent-timelog", alt: "The WorkSpent time log for one week, by client and project", caption: "The time log: one week, by project and day." },
+      { file: "workspent-reports", alt: "A WorkSpent report with total hours, billable hours and amount by client", caption: "Reports by client, then project." },
+      { file: "workspent-clients", alt: "WorkSpent clients and projects with rates and the budget used", caption: "Clients and projects, with rates and budgets." }
+    ]
+  },
+  {
+    id: "library",
+    name: "Library",
+    icon: "library",
+    plan: FREE,
+    tagline: "Resources your readers can ask.",
+    text: "Keep documents, links, videos and articles in one library. Readers filter it, or ask an AI chat that answers from the library.",
+    link: `${DOCS_URL}/library-app`,
+    features: [
+      { title: "Four formats", text: "Documents, links, videos and articles." },
+      { title: "Ask the library", text: "Answers come only from the library, with a link to each source." },
+      { title: "Review before publish", text: "One manager adds a resource. Another manager publishes it." },
+      { title: "Automations", text: "Automations add new resources for you." }
+    ],
+    shots: [
+      { file: "library-home", alt: "The Library page with an Ask box, format filters and resource cards", caption: "The library, with the Ask box at the top." }
+    ]
+  }
+] as const;
+
+const more = [
+  { name: "CMS", text: "Open your EmDash CMS admin inside OpenAct.", status: "Available" },
+  { name: "Tasks", text: "Personal and team to-do lists outside projects.", status: "Planned" },
+  { name: "Contacts", text: "A light CRM for people and companies, with follow-ups.", status: "Planned" },
+  { name: "Booking", text: "Availability, calendar busy times and booking links.", status: "Planned" },
+  { name: "Events", text: "Events with sign-ups, reminders and a shared calendar.", status: "Planned" },
+  { name: "Learn", text: "Courses and lessons, with progress for each person.", status: "Planned" },
+  { name: "Support", text: "A help desk with tickets, replies and a help center.", status: "Planned" },
+  { name: "Workflow", text: "Approvals and automations that run across apps.", status: "Planned" }
+];
+---
+<Site
+  path="/apps"
+  title="Discover OpenAct apps"
+  description="See the OpenAct apps: Projects, Docs, eSign, Advisory, WorkSpent and Library. One sign-in, one core, and each company sees only its own data."
+  ogTitle="Discover OpenAct apps"
+  ogDescription="Projects, Docs, eSign, Advisory, WorkSpent and Library on one open source core."
+>
+  <section aria-labelledby="apps-hero-title">
+    <Wrapper class="pt-36 pb-20 sm:pt-40">
+      <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <p class="text-xs tracking-wide text-muted-foreground">Discover apps</p>
+        <Heading id="apps-hero-title" tag="h1" size="hero" class="mt-4" muted="One sign-in. One core.">Apps for the whole business.</Heading>
+        <p class="mt-6 max-w-2xl text-base text-muted-foreground">Each OpenAct app uses the same people, companies, roles and agents. Turn on the apps you need. Each company sees only its own data.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-2">
+          <Button href={DEMO_URL} variant="accent" size="sm">Try the demo</Button>
+          <Button href="/build" variant="muted" size="sm">Build your own app</Button>
+        </div>
+      </div>
+      <nav aria-label="Apps on this page" class="mt-14">
+        <ul class="flex flex-wrap justify-center gap-2">
+          {apps.map((a) => (
+            <li>
+              <a href={`#${a.id}`} class="inline-flex h-9 items-center gap-2 rounded-full border border-muted px-4 text-sm text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground">
+                <Icon name={a.icon} class="size-4" />{a.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </Wrapper>
+  </section>
+
+  {apps.map((app, i) => <AppSection app={app} first={i === 0} />)}
+
+  <section id="more" aria-labelledby="more-title" class="border-t border-muted">
+    <Wrapper class="py-20 sm:py-24">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <Heading id="more-title" muted="More apps are on the way.">The app list grows.</Heading>
+        <a href="/#plans" class="inline-flex items-center gap-1.5 text-sm text-foreground underline-offset-4 hover:underline">Compare the plans<Icon name="arrow-right" class="size-3.5" /></a>
+      </div>
+      <ul class="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-muted bg-muted sm:grid-cols-2 lg:grid-cols-4">
+        {more.map((m) => (
+          <li class="bg-background p-5">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-sm font-medium text-foreground">{m.name}</p>{" "}
+              <Badge variant={m.status === "Available" ? "outline" : "muted"}>{m.status}</Badge>
+            </div>{" "}
+            <p class="mt-2 text-sm text-muted-foreground">{m.text}</p>
+          </li>
+        ))}
+      </ul>
+    </Wrapper>
+  </section>
+
+  <Cta
+    id="closer"
+    title="Need an app that is not here?"
+    text="Build it on the same core. Your coding agent follows the same rules as these apps."
+    steps={["Deploy OpenAct to Cloudflare.", "Describe your app to a coding agent.", "Turn it on for your company."]}
+  >
+    <Button href="/build" variant="accent" size="sm">Build your own app</Button>
+    <Button href="/producer" variant="muted" size="sm">Have us build it</Button>
+  </Cta>
+</Site>

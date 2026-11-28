@@ -31,6 +31,7 @@ Astro builds the pages into `dist/`. The rules in `public/_headers` allow script
 
 - **Menu.** `Header.astro` holds the menu data. Product and Build open one shared panel that changes size and slides to the menu you point at. On small screens the menu is a sheet with one section for each menu.
 - **Human and AI view.** The switch next to the theme switcher shows the page as Markdown. `src/scripts/markdown.mjs` makes the Markdown from `<main>`, in the browser and at build time. Give an element `data-md="skip"` to leave it out. `public/theme.js` applies the saved view before the page paints.
+- **Discover Apps.** `/apps` (`src/pages/apps.astro`) lists each app with its features and a row of screenshots that scrolls sideways (`components/apps/`, script `src/scripts/gallery.ts`). The screenshots are in `public/images/apps/<name>-light.webp` and `-dark.webp`, 1600 by 1000. They come from a local copy of the Director repository with sample data for a test company, "Harbor Studio", taken at 1440 by 900. Never take them from a real company.
 - **Logo strip.** `components/build/LogoMarquee.astro` on `/build`. The logos use `currentColor`, so they follow the theme. A logo from a file goes in `public/images/logos/` as a one-color SVG.
 
 ## The look and the themes
