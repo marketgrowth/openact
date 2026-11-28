@@ -21,6 +21,18 @@ This folder is its own project. You can build and deploy it from here. You do no
 
 Astro builds the pages into `dist/`. The rules in `public/_headers` allow scripts from this site only, never inline scripts. So `astro.config.mjs` sets `assetsInlineLimit: 0`, and Astro writes every component script to `/_astro/` as a file.
 
+`astro.config.mjs` also sets `compressHTML: false`. Compressed HTML drops the spaces between tags, so the page text reads "ideato" where the screen shows "idea to". Three build steps in `integrations/` work on the finished HTML:
+
+- `no-orphans.mjs` keeps the last two words of a heading or paragraph together.
+- `spaced-blocks.mjs` puts a line break between block tags that touch, such as `</li><li>`. Lists made with `.map()` have no space between items. Inside one item, put `{" "}` between two spans that hold separate words.
+- `markdown-pages.mjs` writes `index.md`, `build.md`, `producer.md`, `contribute.md` and `llms.txt` for AI agents.
+
+## The header and the AI view
+
+- **Menu.** `Header.astro` holds the menu data. Product and Build open one shared panel that changes size and slides to the menu you point at. On small screens the menu is a sheet with one section for each menu.
+- **Human and AI view.** The switch next to the theme switcher shows the page as Markdown. `src/scripts/markdown.mjs` makes the Markdown from `<main>`, in the browser and at build time. Give an element `data-md="skip"` to leave it out. `public/theme.js` applies the saved view before the page paints.
+- **Logo strip.** `components/build/LogoMarquee.astro` on `/build`. The logos use `currentColor`, so they follow the theme. A logo from a file goes in `public/images/logos/` as a one-color SVG.
+
 ## The look and the themes
 
 The design follows the Buio theme by Lexington Themes: a near black page with white ink, hairlines between sections, two-tone headings and dithered art. The light theme turns it around: white paper and near black ink.

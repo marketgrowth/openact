@@ -17,6 +17,6 @@ const sizes = {
 };
 ---
 <Tag id={id} class:list={["font-medium tracking-tight text-foreground leading-[1.08]", sizes[size], className]}>
-  <span class="block"><slot /></span>
+  <span class="block"><slot /></span>{muted && " "}
   {muted && <span class="block text-muted-foreground">{muted}</span>}
 </Tag>

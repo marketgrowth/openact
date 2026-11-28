@@ -21,7 +21,7 @@ const { eyebrow, title, muted, lead, note } = Astro.props;
     <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
       <p class="text-xs tracking-wide text-muted-foreground">{eyebrow}</p>
       <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-        <span class="block">{title}</span>
+        <span class="block">{title}</span>{muted && " "}
         {muted && <span class="block text-muted-foreground">{muted}</span>}
       </h1>
       <p class="mt-6 max-w-2xl text-base text-muted-foreground">{lead}</p>

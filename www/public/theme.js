@@ -1,6 +1,7 @@
 /*
  * The theme switcher for openact.ing. It loads in <head>, before the page paints, so the page never flashes the wrong theme.
  * It puts .light or .dark on <html>. The choice is "light", "dark" or "system" (the default), kept in localStorage.
+ * It also applies a saved AI view choice early. src/scripts/view.ts runs that switch.
  * Buttons: [data-theme-toggle] flips light and dark. [data-theme-set="light|dark|system"] picks one, and gets aria-pressed.
  */
 (function () {
@@ -48,6 +49,10 @@
   }
 
   apply(stored());
+  // The AI view (src/scripts/view.ts): apply a saved choice now, so the page does not flash first.
+  try {
+    if (localStorage.getItem("openact-view") === "ai") root.setAttribute("data-view", "ai");
+  } catch (e) {}
   media.addEventListener("change", function () {
     if (stored() === "system") {
       apply("system");

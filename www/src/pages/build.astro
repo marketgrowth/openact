@@ -13,6 +13,7 @@ import Phases from "../components/build/Phases.astro";
 import Split from "../components/build/Split.astro";
 import Ideas from "../components/build/Ideas.astro";
 import Cta from "../components/build/Cta.astro";
+import LogoMarquee from "../components/build/LogoMarquee.astro";
 import { DEMO_URL, DEPLOY_URL, DOCS_URL } from "../site";
 
 const session = `> Build a client intake app. A lead fills in
@@ -71,6 +72,8 @@ $ npm run deploy
       { tag: "Step 3 · Ship", title: "Deploy and use it.", text: "Run one deploy command. The app shows in the app rail for each company that turns it on.", outcome: "a live app that your team uses, on your account." }
     ]}
   />
+
+  <LogoMarquee />
 
   <Split
     id="core"

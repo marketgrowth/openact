@@ -15,7 +15,7 @@ const steps = ["Open a.openact.ing.", "Type your email. We send you a sign-in co
         <p class="mx-auto mt-4 max-w-xl text-base text-muted-foreground">Every app is on in the demo, Docs and Advisory too. Make a company, start a project and invite a friend.</p>
         <ol class="mx-auto mt-8 flex w-fit flex-col gap-2 text-left text-sm text-foreground">
           {steps.map((s, i) => (
-            <li class="flex items-baseline gap-3"><span class="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>{s}</li>
+            <li class="flex items-baseline gap-3"><span class="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>{" "}{s}</li>
           ))}
         </ol>
         <Button href={DEMO_URL} variant="accent" size="sm" class="mx-auto mt-10">Open the demo</Button>

@@ -2,10 +2,16 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import noOrphans from "./integrations/no-orphans.mjs";
+import markdownPages from "./integrations/markdown-pages.mjs";
+import spacedBlocks from "./integrations/spaced-blocks.mjs";
 
 export default defineConfig({
+  // Keep the whitespace between elements. Compressed HTML runs words together in the page text
+  // (for example "From an idea" and "to a live app." read as "ideato") for search, AI agents and copy and paste.
+  compressHTML: false,
   site: "https://openact.ing",
-  integrations: [noOrphans()],
+  // Order matters: spacedBlocks and markdownPages work on the finished HTML.
+  integrations: [noOrphans(), spacedBlocks(), markdownPages()],
   output: "static",
   // contribute.astro becomes contribute.html, served at /contribute. The rules in public/_headers match these paths.
   build: { format: "file", inlineStylesheets: "never" },
