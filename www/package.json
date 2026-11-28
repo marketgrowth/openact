@@ -12,6 +12,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.12",
+    "node-html-parser": "^7.1.0",
     "tailwindcss": "^4.3.5",
     "wrangler": "^4.163.0"
   }

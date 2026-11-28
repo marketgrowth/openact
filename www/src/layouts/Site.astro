@@ -39,6 +39,7 @@ const url = `${SITE_URL}${path}`;
     <!-- Sets the theme before the page paints. Keep it first, and keep it a plain script (not a module). -->
     <script is:inline src="/theme.js"></script>
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {!noindex && <link rel="alternate" type="text/markdown" href={path === "/" ? "/index.md" : `${path}.md`} title="This page in Markdown" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -60,6 +61,8 @@ const url = `${SITE_URL}${path}`;
     <main id="main" class:list={["relative grow", mainClass]}>
       <slot />
     </main>
+    <!-- The AI view: this page as Markdown (src/scripts/view.ts fills it). Hidden until someone picks AI. -->
+    <pre id="ai-view" hidden class="mx-auto w-full max-w-3xl grow px-4 pt-28 pb-24 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-foreground sm:px-8"></pre>
     <Footer page={page} />
     <slot name="end" />
   </body>

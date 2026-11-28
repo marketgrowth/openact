@@ -1,0 +1,89 @@
+---
+// Brands built on OpenAct, as a slow, endless row of logos. Each logo links to its site in a new tab.
+// Every logo is one color (the text color), so it follows the light and dark themes.
+//   - "mask" logos are SVG files in public/images/logos/, drawn with CSS mask-image in currentColor.
+//   - The rest are the brands' own text wordmarks and small marks, rebuilt in HTML.
+// The row repeats once so the loop is seamless. The copy is hidden from screen readers and from Tab.
+// With reduced motion, the row stops and wraps instead.
+interface Logo {
+  name: string;
+  href?: string;
+}
+const logos: Logo[] = [
+  { name: "GTM Matters", href: "https://gtmmatters.com" },
+  { name: "A/GEO Research", href: "https://ageoresearch.com" },
+  { name: "DirectCare", href: "https://directcarehq.com" },
+  { name: "Docufilings", href: "https://docufilings.com" },
+  { name: "MotherBotanist", href: "https://motherbotanist.com" },
+  { name: "OrbyttAI", href: "https://orbytt.ai" },
+  { name: "Local AI Presence", href: "https://localaipresence.com" },
+  { name: "SuperHustle", href: "https://hustle.sh" },
+  { name: "Mission:Told" }
+];
+const copies = [false, true];
+---
+<section aria-labelledby="built-title" class="overflow-hidden">
+  <div class="mx-auto max-w-340 px-4 sm:px-6 lg:px-24 2xl:max-w-380">
+    <h2 id="built-title" class="text-center text-sm text-muted-foreground">Brands that run on OpenAct</h2>
+  </div>
+  <div class="marquee group relative mt-8 border-y border-muted py-8 mask-x-from-85% mask-x-to-100%">
+    <div class="marquee-track flex w-max motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center">
+      {copies.map((copy) => (
+        <ul class="flex shrink-0 items-center gap-x-16 pr-16 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-8 motion-reduce:pr-0" role="list" aria-hidden={copy ? "true" : undefined} class:list={[copy && "motion-reduce:hidden"]}>
+          {logos.map((logo) => {
+            const Tag = logo.href ? "a" : "span";
+            const linkProps = logo.href ? { href: logo.href, target: "_blank", rel: "noopener", tabindex: copy ? -1 : undefined } : {};
+            return (
+              <li class="shrink-0">
+                <Tag {...linkProps} aria-label={logo.href ? `${logo.name}, opens in a new tab` : logo.name} class="flex h-8 items-center text-muted-foreground transition-colors duration-300 hover:text-foreground">
+                  {logo.name === "GTM Matters" && <span class="logo-mask block h-5 w-36" style="--logo: url(/images/logos/gtm-matters.svg)"><span class="sr-only">GTM Matters</span></span>}
+                  {logo.name === "A/GEO Research" && <span class="text-xl tracking-tight"><b class="font-bold">A/GEO</b> Research</span>}
+                  {logo.name === "DirectCare" && (
+                    <span class="flex items-center gap-2">
+                      <svg viewBox="0 0 36 36" class="size-6" fill="currentColor" aria-hidden="true"><path d="M26.55 2.25c-3.83 0-7.2 2.48-8.55 5.96C16.65 4.73 13.28 2.25 9.45 2.25 4.28 2.25 0 6.53 0 11.7c0 10.35 18 22.05 18 22.05s18-11.7 18-22.05c0-5.17-4.28-9.45-9.45-9.45z"></path></svg>
+                      <span class="font-serif text-xl font-bold tracking-tight">DirectCare</span>
+                    </span>
+                  )}
+                  {logo.name === "Docufilings" && <span class="logo-mask block h-6 w-30" style="--logo: url(/images/logos/docufilings.svg)"><span class="sr-only">Docufilings</span></span>}
+                  {logo.name === "MotherBotanist" && <span class="text-xl font-semibold tracking-tight">Mother<span class="opacity-70">Botanist</span></span>}
+                  {logo.name === "OrbyttAI" && <span class="text-xl font-bold tracking-tight lowercase">orbytt<span class="font-medium opacity-70">AI</span></span>}
+                  {logo.name === "Local AI Presence" && (
+                    <span class="flex items-center gap-2">
+                      <svg viewBox="0 0 32 32" class="size-6" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"></rect><path d="M16 6.5a6.5 6.5 0 0 0-6.5 6.5c0 4.8 6.5 12.5 6.5 12.5s6.5-7.7 6.5-12.5A6.5 6.5 0 0 0 16 6.5Z" style="fill: var(--background)"></path><circle cx="16" cy="13" r="2.4" fill="currentColor"></circle></svg>
+                      <span class="text-xl font-bold tracking-tight">Local AI Presence</span>
+                    </span>
+                  )}
+                  {logo.name === "SuperHustle" && <span class="text-xl font-bold tracking-tight">$uperHustle</span>}
+                  {logo.name === "Mission:Told" && (
+                    <span class="flex items-center gap-2">
+                      <svg viewBox="0 0 66 28" class="h-5 w-auto" fill="currentColor" aria-hidden="true"><circle cx="10" cy="14" r="7"></circle><polygon points="19,12.6 27.4,11.6 27.4,16.4 19,15.4" opacity="0.6"></polygon><circle cx="39" cy="14" r="10"></circle></svg>
+                      <span class="font-serif text-xl italic">Mission:Told</span>
+                    </span>
+                  )}
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  /* A logo file drawn in the text color */
+  .logo-mask {
+    background: currentColor;
+    -webkit-mask: var(--logo) no-repeat left center / contain;
+    mask: var(--logo) no-repeat left center / contain;
+  }
+  /* The slow scroll. Two copies of the row move left by one copy's width, then start again. */
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track { animation: marquee 60s linear infinite; }
+    .marquee:hover .marquee-track,
+    .marquee:focus-within .marquee-track { animation-play-state: paused; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>

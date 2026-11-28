@@ -156,6 +156,9 @@
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 }
 
+/* The AI view (src/scripts/view.ts): the page as Markdown replaces the page and the footer */
+:root[data-view="ai"] #main, :root[data-view="ai"] footer { display: none; }
+
 /* Dithered art (canvases and images) */
 .dither { filter: var(--dither-filter); opacity: var(--dither-opacity); }
 

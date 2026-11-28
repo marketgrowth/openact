@@ -28,7 +28,7 @@ const shapes = [Shape1, Shape2, Shape4];
           <li class="flex flex-col">
             <div class="relative aspect-4/3 overflow-hidden bg-gradient-down">
               <Shape class="size-full text-foreground" />
-              <span class="absolute top-4 left-4 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+              <span aria-hidden="true" class="absolute top-4 left-4 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
             </div>
             <div class="flex grow flex-col pt-6 lg:pr-8">
               <p class="text-xs text-muted-foreground">{step.tag}</p>
