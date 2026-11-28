@@ -21,7 +21,7 @@ import { siteState } from "./site-state";
 import { accountRoutes } from "./account";
 import { billingRoutes, companyPlanRoutes } from "./billing";
 import { agentAccessOn, agentAccountRoutes, agentApiRoutes, agentRoutes, cleanupAgentAccess } from "./agents";
-import { companyPartnerRoutes, partnerMiddleware, partnerRoutes, partnerSignInPage, sitePartnerRoutes } from "./partners";
+import { brandHtml, companyPartnerRoutes, partnerForHost, partnerMiddleware, partnerRoutes, partnerSignInPage, sitePartnerRoutes } from "./partners";
 
 const securityHeaders: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
@@ -145,7 +145,11 @@ export function createApp({ apps, catalog }: { apps: ServerApp[]; catalog?: AppI
       return c.env.ASSETS.fetch(c.req.raw).then((r) =>
         r.ok && !(r.headers.get("content-type") || "").includes("text/html") ? r : c.json({ error: "Not found." }, 404)
       );
-    return c.env.ASSETS.fetch(c.req.raw);
+    return c.env.ASSETS.fetch(c.req.raw).then(async (r) => {
+      // On a partner host, the page head carries the partner's name. A paused partner shows its name too.
+      const partner = r.ok && (r.headers.get("content-type") || "").includes("text/html") ? await partnerForHost(c.env, new URL(c.req.url).hostname) : null;
+      return partner ? brandHtml(r, partner.name) : r;
+    });
   });
 
   app.onError((err, c) => {

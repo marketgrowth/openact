@@ -451,6 +451,7 @@ export function PartnerClientsTab({ companyId }: { companyId: string }) {
 
   return (
     <div className="grid gap-6" data-partner-clients="">
+      <ProductName companyId={companyId} data={data} onSaved={(productName) => setData({ ...data, productName })} />
       <div className="grid gap-2 text-sm text-muted-foreground">
         <p>{data.hosts.length ? `Your clients sign in at ${data.hosts.join(" or ")}. They see your name and logo.` : "This company has no partner domain on this site."}</p>
         <p>To add a client, make a new company from the company menu, then invite the client to it in Company settings &gt; People. Invite them as an owner, so they are never locked out of their own company.</p>
@@ -473,5 +474,46 @@ export function PartnerClientsTab({ companyId }: { companyId: string }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The partner's product name: the sidebar, the page title, the share tags and the emails on every host of the partner. */
+function ProductName({ companyId, data, onSaved }: { companyId: string; data: PartnerClients; onSaved: (name: string) => void }) {
+  const toast = useToast();
+  const [name, setName] = useState(data.productName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!data.hosts.length) return null;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api<{ productName: string }>(`/api/companies/${companyId}/product-name`, { method: "PUT", body: { name } });
+      setName(r.productName);
+      onSaved(r.productName);
+      toast(r.productName ? `Your clients now see ${r.productName}. Reload the page to see it in the sidebar.` : `Your clients now see ${data.defaultName}.`);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="grid gap-3" onSubmit={save} data-partner-product-name="">
+      <Field
+        label="Product name"
+        htmlFor="partner-product-name"
+        help={`Your clients see this name in the sidebar, the browser tab, link previews and emails, on every host name of yours. Leave it empty to show ${data.defaultName || "your company name"}.`}
+      >
+        <Input id="partner-product-name" maxLength={PARTNER_NAME_MAX} value={name} disabled={busy} placeholder={data.defaultName} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      {error && <Notice tone="error">{error}</Notice>}
+      <div>
+        <Button type="submit" disabled={busy || name.trim() === data.productName}>
+          {busy ? "Saving…" : "Save name"}
+        </Button>
+      </div>
+    </form>
   );
 }

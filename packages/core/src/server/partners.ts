@@ -40,6 +40,29 @@ export function forgetPartners(): void {
   cache.clear();
 }
 
+interface HostRow {
+  host: string;
+  company_id: string;
+  name: string | null;
+  product_name: string | null;
+  company_name: string;
+  logo_key: string | null;
+  logo_updated_at: string | null;
+}
+
+/** One host row. Before migration 0019 runs, the product name does not exist yet, so the first query falls back to the second. */
+async function readHost(env: Env, host: string): Promise<HostRow | null> {
+  const from = `FROM partner_domains p JOIN companies c ON c.id = p.company_id`;
+  const cols = `p.host, p.company_id, p.name, c.name AS company_name, c.logo_key, c.logo_updated_at`;
+  try {
+    return await env.DB.prepare(`SELECT ${cols}, s.product_name ${from} LEFT JOIN partners s ON s.company_id = p.company_id WHERE p.host = ?`).bind(host).first<HostRow>();
+  } catch (e) {
+    if (!/no such column|no such table/i.test(String(e))) throw e;
+  }
+  const row = await env.DB.prepare(`SELECT ${cols} ${from} WHERE p.host = ?`).bind(host).first<Omit<HostRow, "product_name">>();
+  return row ? { ...row, product_name: null } : null;
+}
+
 /** The partner for a host name, or null. Before migration 0014 runs, every host is null. */
 export async function partnerForHost(env: Env, host: string): Promise<Partner | null> {
   const key = host.toLowerCase();
@@ -48,17 +71,12 @@ export async function partnerForHost(env: Env, host: string): Promise<Partner | 
   if (hit && now - hit.at < TTL_MS) return hit.partner;
   let partner: Partner | null = null;
   try {
-    const row = await env.DB.prepare(
-      `SELECT p.host, p.company_id, p.name, c.name AS company_name, c.logo_key, c.logo_updated_at
-       FROM partner_domains p JOIN companies c ON c.id = p.company_id WHERE p.host = ?`
-    )
-      .bind(key)
-      .first<{ host: string; company_id: string; name: string | null; company_name: string; logo_key: string | null; logo_updated_at: string | null }>();
+    const row = await readHost(env, key);
     if (row)
       partner = {
         host: row.host,
         companyId: row.company_id,
-        name: row.name || row.company_name,
+        name: row.product_name || row.name || row.company_name,
         logoUrl: row.logo_key ? partnerLogoUrl(row.logo_updated_at ?? "") : null
       };
   } catch (e) {
@@ -278,7 +296,17 @@ companyPartnerRoutes.get("/:id/clients", async (c) => {
       ).bind(id)
     ])
   );
+  const names = await readPartners(() =>
+    c.env.DB.prepare(
+      `SELECT c.name AS company_name, (SELECT name FROM partner_domains WHERE company_id = c.id AND name IS NOT NULL ORDER BY host LIMIT 1) AS host_name
+       FROM companies c WHERE c.id = ?`
+    )
+      .bind(id)
+      .first<{ company_name: string; host_name: string | null }>()
+  );
   const out: PartnerClients = {
+    productName: await readProductName(c.env, id),
+    defaultName: names?.host_name || names?.company_name || "",
     hosts: (hosts.results as Array<{ host: string }>).map((r) => r.host),
     clients: (clients.results as Array<{ id: string; name: string; created_at: string; members: number }>).map((r) => ({
       id: r.id,
@@ -289,3 +317,62 @@ companyPartnerRoutes.get("/:id/clients", async (c) => {
   };
   return c.json(out);
 });
+
+/** The product name that a partner set, or "". Before migration 0019, it is "". */
+async function readProductName(env: Env, companyId: string): Promise<string> {
+  try {
+    const row = await env.DB.prepare("SELECT product_name FROM partners WHERE company_id = ?").bind(companyId).first<{ product_name: string | null }>();
+    return row?.product_name ?? "";
+  } catch (e) {
+    if (/no such column|no such table/i.test(String(e))) return "";
+    throw e;
+  }
+}
+
+/**
+ * PUT /api/companies/:id/product-name. Body: { name }. For the partner's owners and admins.
+ * The name replaces the app name on every host of this partner: the sidebar, the page title, the share tags and the emails.
+ * An empty name goes back to the name on the host, then the company name.
+ */
+companyPartnerRoutes.put("/:id/product-name", async (c) => {
+  const user = requireUser(c);
+  const id = c.req.param("id");
+  await requireCompanyRole(c.env, id, user.id, ["owner", "admin"]);
+  const n = cleanPartnerName((await readJson(c)).name);
+  if ("problem" in n) throw new HttpError(400, n.problem);
+  const isPartner = await readPartners(() => c.env.DB.prepare("SELECT 1 AS yes FROM partner_domains WHERE company_id = ? LIMIT 1").bind(id).first());
+  if (!isPartner) throw new HttpError(404, "This company has no partner domain, so it has no product name to set.");
+  const iso = nowIso();
+  await readPartners(() =>
+    c.env.DB.prepare(
+      `INSERT INTO partners (company_id, product_name, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT (company_id) DO UPDATE SET product_name = excluded.product_name, updated_at = excluded.updated_at`
+    )
+      .bind(id, n.name || null, iso)
+      .run()
+  );
+  forgetPartners();
+  return c.json({ productName: n.name });
+});
+
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/**
+ * Puts the partner's name in the page head of the web app: the title, the description, and the share tags.
+ * Search engines and link previews read the HTML before any script runs, so the script alone is not enough.
+ * Other responses, and runtimes without HTMLRewriter, pass through unchanged.
+ */
+export function brandHtml(res: Response, name: string): Response {
+  if (typeof HTMLRewriter === "undefined" || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  return new HTMLRewriter()
+    .on("title", { element: (el) => void el.setInnerContent(name) })
+    .on('meta[name="description"]', { element: (el) => void el.setAttribute("content", name) })
+    .on("head", {
+      element: (el) =>
+        void el.append(
+          `<meta property="og:title" content="${esc(name)}"><meta property="og:site_name" content="${esc(name)}"><meta property="og:type" content="website"><meta name="application-name" content="${esc(name)}"><meta name="twitter:title" content="${esc(name)}">`,
+          { html: true }
+        )
+    })
+    .transform(res);
+}

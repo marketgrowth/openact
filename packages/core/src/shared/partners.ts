@@ -60,6 +60,10 @@ export interface PartnerClient {
 }
 
 export interface PartnerClients {
+  /** The product name that the partner set. Empty: none set. */
+  productName: string;
+  /** The name that shows while productName is empty: the name on the host, or the company name. */
+  defaultName: string;
   /** The partner's host names, such as app.brightline.com. */
   hosts: string[];
   clients: PartnerClient[];

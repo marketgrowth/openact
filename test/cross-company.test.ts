@@ -133,6 +133,7 @@ const CASES: Case[] = [
   { route: "DELETE /api/companies/:id", path: (a) => `/api/companies/${a.companyId}`, expect: "denied" },
   { route: "GET /api/companies/:id/logo", path: (a) => `/api/companies/${a.companyId}/logo`, expect: "denied" },
   { route: "GET /api/companies/:id/clients", path: (a) => `/api/companies/${a.companyId}/clients`, expect: "denied" },
+  { route: "PUT /api/companies/:id/product-name", method: "PUT", path: (a) => `/api/companies/${a.companyId}/product-name`, body: () => ({ name: "Stolen" }), expect: "denied" },
   { route: "PUT /api/companies/:id/logo", path: (a) => `/api/companies/${a.companyId}/logo`, body: () => file("logo.png"), expect: "denied" },
   { route: "DELETE /api/companies/:id/logo", path: (a) => `/api/companies/${a.companyId}/logo`, expect: "denied" },
   { route: "POST /api/companies/:id/members", path: (a) => `/api/companies/${a.companyId}/members`, body: (_a, b) => ({ email: b.member.email, role: "owner" }), expect: "denied" },
