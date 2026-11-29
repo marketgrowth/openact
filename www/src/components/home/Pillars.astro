@@ -6,16 +6,17 @@ import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import { DOCS_URL } from "../../site";
 const pillars = [
-  { title: "Fast to change", text: "Run it on your computer with one command. Change a file and see the result. Deploy when you are ready." },
-  { title: "A stack agents know", text: "React, Hono, Tailwind CSS and shadcn/ui are common. Your coding agent already knows how to write them." },
-  { title: "A small core", text: "The core handles sign-in, companies, roles, email and files. An app adds only its own features." },
-  { title: "Made for agents", text: "The repository has rules for AI coding agents. The Projects agent follows roles and waits for approval on risky changes." }
+  { title: "Iterate faster", text: "One command runs the app on your computer, with a local D1 database. Change a file, see the result, and run the checks before you deploy." },
+  { title: "A modern React stack", text: "React 19, TypeScript, Tailwind CSS 4 and shadcn/ui, with Cloudflare services already connected." },
+  { title: "A lightweight foundation", text: "Hono on Workers, D1 for data and R2 for files. You own all the code. Nothing is hidden in a service that you rent." },
+  { title: "Deep AI agent integration", text: "Rules for coding agents in AGENTS.md, an MCP endpoint for agents that use your apps, and the Promptbook design rules." }
 ];
 ---
 <section id="why" aria-labelledby="why-title">
   <Wrapper class="py-24">
     <div class="max-w-2xl">
-      <Heading id="why-title" muted="Built for people and their agents.">A stack that stays small.</Heading>
+      <Heading id="why-title" muted="A small core with clear rules.">Why teams pick OpenAct.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">A short feedback loop. A focused codebase. Tools that give coding agents the context they need.</p>
     </div>
     <dl class="mt-16 grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-12 lg:grid-cols-4 lg:gap-x-8">
       {pillars.map((p) => (
@@ -25,6 +26,6 @@ const pillars = [
         </div>
       ))}
     </dl>
-    <Button href={`${DOCS_URL}/getting-started`} variant="link" class="mt-12">Read the getting started guide <Icon name="arrow-right" /></Button>
+    <Button href={`${DOCS_URL}/getting-started`} variant="muted" size="base" class="mt-12">Explore the development workflow <Icon name="arrow-right" /></Button>
   </Wrapper>
 </section>

@@ -4,14 +4,16 @@ import Wrapper from "../ui/Wrapper.astro";
 import Heading from "../ui/Heading.astro";
 import { DOCS_URL } from "../../site";
 const pair = [
-  { img: "board", height: 900, title: "The workspace", text: "Teams plan on a board, a timeline and a calendar.", link: "Read about workspaces", href: "workspaces", alt: "The OpenAct Projects board with columns of tasks." },
-  { img: "apps", height: 815, title: "The owner's controls", text: "Owners turn apps on or off and set what each role can do.", link: "Read about permissions", href: "permissions", alt: "The OpenAct Apps page, where a company owner turns apps on or off." }
+  { img: "board", height: 900, title: "The workspace", text: "Projects, with a board, a timeline and a calendar, and roles for every person.", link: "Read about workspaces", href: "workspaces", alt: "The OpenAct Projects board with columns of tasks." },
+  { img: "apps", height: 815, title: "Company administration", text: "Owners turn apps on or off, with permission checks on every request.", link: "Read about permissions", href: "permissions", alt: "The OpenAct Apps page, where a company owner turns apps on or off." }
 ];
 ---
 <section id="pair" aria-labelledby="pair-title">
   <Wrapper class="py-24">
     <div class="max-w-2xl">
-      <Heading id="pair-title" muted="Controls for the people who run it.">A workspace for your people.</Heading>
+      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">From sign-up to support</p>
+      <Heading id="pair-title" class="mt-4" muted="Owners steer here.">Teams work here.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">People plan and work in the app. Owners and admins manage companies, apps and roles in a separate area.</p>
     </div>
     <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
       {pair.map((p, i) => (

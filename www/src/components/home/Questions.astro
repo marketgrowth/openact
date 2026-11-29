@@ -3,17 +3,18 @@
 import Faq from "../ui/Faq.astro";
 import { DOCS_URL } from "../../site";
 const items = [
-  { q: "What is OpenAct?", a: "OpenAct is an open source framework for business apps on Cloudflare. It is a core plus apps. The core gives every app sign-in, companies, roles, live updates, email and files. Projects is the first app." },
-  { q: "Is it a template?", a: "No. A template is a copy that you edit. OpenAct is a core that you keep up to date, and apps that you add on top. You add an app with one command, or build your own with your coding agent. Read the <a href=\"" + DOCS_URL + "/apps\">apps guide</a>." },
-  { q: "Why D1 and not Postgres?", a: "D1 runs next to your Worker, so you have no database server to run. Every row has a company ID, and the tests check that one company never sees the data of another." },
-  { q: "Where do my data and files live?", a: "In your own Cloudflare account. D1 holds the data and R2 holds the files. MarketGrowth does not hold them." },
-  { q: "How do I deploy it?", a: "Use the Deploy to Cloudflare button. It copies the repository to your account and sets up the bindings. Then add your Resend key and an auth secret. Read <a href=\"" + DOCS_URL + "/getting-started\">Getting started</a>." },
+  { q: "What is OpenAct?", a: "OpenAct is an open source framework for business apps on Cloudflare. It is a core plus apps, built with React, TypeScript, Hono and D1. You deploy it to your own Cloudflare account. Projects is the first app." },
+  { q: "Is OpenAct a boilerplate or a template?", a: "It is neither. A template is a copy that you edit. OpenAct is a core that you keep up to date, with apps on top. Sign-in, companies, roles, billing, live updates and an agent are already connected. Read the <a href=\"" + DOCS_URL + "/apps\">apps guide</a>." },
+  { q: "What do Vite and Wrangler handle?", a: "Vite builds the web app. Wrangler runs the Worker and a local D1 database on your computer, applies migrations and deploys. The repository also has type checks and unit tests." },
+  { q: "What does the $5/month stack include?", a: "$5 a month is the starting price of Cloudflare Workers Paid. It runs the Worker, D1, R2, Durable Objects and Vectorize in your account. Usage, taxes and other services cost extra. Paid OpenAct apps are a separate price per company." },
+  { q: "Does it use D1 or Postgres?", a: "D1. It runs next to your Worker, so you run no database server. Every row has a company ID, and the tests check that one company never sees the data of another." },
+  { q: "Where do authentication and files run?", a: "In your own Cloudflare account. Sign-in runs in your Worker, D1 holds users and sessions, and R2 holds files. Resend sends the email codes. MarketGrowth holds none of it." },
+  { q: "How does deployment work?", a: "Use the Deploy to Cloudflare button. It copies the repository to your account and sets up the bindings. Add your Resend key and an auth secret, then deploy. Read <a href=\"" + DOCS_URL + "/getting-started\">Getting started</a>." },
+  { q: "Can I customize the UI and the application code?", a: "Yes. The pages, styles, settings and database migrations are all in your copy. Each deploy carries your app name, logo, sign-in page and legal links. The <a href=\"https://design.openact.ing\">Promptbook</a> sets the design rules for new apps." },
   { q: "Which AI models can the agent use?", a: "Workers AI is the default, so you need no extra key. A company can use Anthropic or OpenAI with its own key. Every request goes through AI Gateway." },
-  { q: "Can I change how it looks?", a: "Yes. The app uses shadcn/ui, Tailwind CSS and Lucide icons. Each deploy carries your app name, logo, sign-in page and legal links. The <a href=\"https://design.openact.ing\">Promptbook</a> sets the design rules for new apps." },
-  { q: "What does it cost?", a: "The core and Projects are free under the Apache License 2.0. Director adds paid apps for one price per company. Producer is a custom app that we build with you. See the plans above." },
-  { q: "How do I pay for a plan?", a: "On a hosted OpenAct site, a company owner pays on the Plan page with Stripe. On your own deploy, MarketGrowth gives you a license key." },
+  { q: "How do I pay for a plan?", a: "Buy Director on this page. Stripe Checkout takes the payment, and we email your license key. On a hosted OpenAct site, a company owner can also pay on the Plan page." },
   { q: "What happens without a plan?", a: "On a hosted site, the paid apps lock, but their data stays. They come back with all their data when the plan comes back. On your own deploy, the app versions you have keep working when your license ends. You renew to get updates and new apps." },
   { q: "Can I try the paid apps first?", a: "Yes. The demo has Docs and Advisory on for every company. The demo deletes all data every night." }
 ];
 ---
-<Faq id="questions" title="Before you choose OpenAct." intro="Short answers about the code, the hosting and the plans." items={items} />
+<Faq id="questions" title="Questions about OpenAct." intro="Short answers about the code, the hosting and the plans." items={items} />

@@ -4,32 +4,32 @@
 // The old home page, with the demo tour and the Director apps, is at /open-source (src/pages/open-source.astro).
 import Site from "../layouts/Site.astro";
 import Hero from "../components/home/Hero.astro";
-import Gallery from "../components/home/Gallery.astro";
+import Screens from "../components/home/Screens.astro";
 import Specs from "../components/home/Specs.astro";
 import Pillars from "../components/home/Pillars.astro";
 import Foundation from "../components/home/Foundation.astro";
 import Cost from "../components/home/Cost.astro";
 import Pair from "../components/home/Pair.astro";
-import Plans from "../components/open-source/Plans.astro";
+import Pricing from "../components/home/Pricing.astro";
 import Questions from "../components/home/Questions.astro";
 import Closer from "../components/home/Closer.astro";
 ---
 <Site
   page="home"
   path="/"
-  title="OpenAct: the Cloudflare-native business app framework"
+  title="OpenAct: business apps on your own Cloudflare"
   description="OpenAct is an open source framework for business apps on Cloudflare Workers, D1, R2 and Durable Objects. Deploy it to your own account or try the live demo."
-  ogTitle="Cloudflare-native business app framework"
+  ogTitle="Business apps on your own Cloudflare"
   ogDescription="Open source. Deploy OpenAct to your own Cloudflare account, or try the live demo."
 >
   <Hero />
-  <Gallery />
+  <Screens />
   <Specs />
   <Pillars />
   <Foundation />
   <Cost />
   <Pair />
-  <Plans faq={false} />
+  <Pricing />
   <Questions />
   <Closer />
 </Site>

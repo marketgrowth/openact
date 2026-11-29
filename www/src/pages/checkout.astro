@@ -1,0 +1,28 @@
+---
+// Where the Director checkout ends. The openact-site Worker (worker/checkout.ts) sends people here with ?status=thanks, unavailable or error.
+import Site from "../layouts/Site.astro";
+import Wrapper from "../components/ui/Wrapper.astro";
+import Button from "../components/ui/Button.astro";
+---
+<Site title="Director checkout | OpenAct" description="The result of your OpenAct Director checkout." path="/checkout" noindex>
+  <Wrapper variant="narrow" class="pt-40 pb-32">
+    <div data-status="thanks">
+      <h1 class="text-3xl font-medium tracking-tight text-foreground md:text-4xl">Thank you.</h1>
+      <p class="mt-4 text-base text-muted-foreground">Stripe sent your receipt. We send your OpenAct Director license key by email. Reply to that email if you want the key for a different site address.</p>
+      <Button href="https://docs.openact.ing/plans" variant="default" size="base" class="mt-8">Read how to add your key</Button>
+    </div>
+    <div data-status="unavailable" hidden>
+      <h1 class="text-3xl font-medium tracking-tight text-foreground md:text-4xl">Checkout is not open yet.</h1>
+      <p class="mt-4 text-base text-muted-foreground">You were not charged. Try the live demo now. It has Docs and Advisory on.</p>
+      <Button href="/#pricing" variant="default" size="base" class="mt-8">Back to pricing</Button>
+    </div>
+    <div data-status="error" hidden>
+      <h1 class="text-3xl font-medium tracking-tight text-foreground md:text-4xl">Stripe did not start the checkout.</h1>
+      <p class="mt-4 text-base text-muted-foreground">You were not charged. Go back to pricing and try again in a minute.</p>
+      <Button href="/#pricing" variant="default" size="base" class="mt-8">Back to pricing</Button>
+    </div>
+  </Wrapper>
+</Site>
+<script>
+  import "../scripts/checkout.ts";
+</script>

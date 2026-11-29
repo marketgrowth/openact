@@ -1,36 +1,53 @@
 ---
-// What you pay for hosting. After MakerKit's cost breakdown. It names no price: Cloudflare sets the prices, and they change.
+// The hosting cost. After MakerKit's "$10/month SaaS stack": an eyebrow, two service cards, a note, a button and six parts.
+// The $5 figure is the Cloudflare Workers Paid starting price. Check it against developers.cloudflare.com/workers/platform/pricing before launch.
 import Wrapper from "../ui/Wrapper.astro";
 import Heading from "../ui/Heading.astro";
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
-import { DEPLOY_URL } from "../../site";
+import { DOCS_URL } from "../../site";
+const services = [
+  { name: "Cloudflare Workers Paid", price: "From $5/mo", text: "Runs the app, the API, D1, R2, Durable Objects and Vectorize." },
+  { name: "Resend", price: "From $0/mo", text: "Sends sign-in codes and invitations. The free plan covers a small team." }
+];
+const bills = [
+  ["Your Cloudflare account", "Workers, D1, R2, Durable Objects, Vectorize and Workers AI. Cloudflare bills you for what you use."],
+  ["Resend", "Sign-in codes and invitations by email. Resend bills you for what you send."]
+];
 const parts = [
-  ["Workers", "Run the app and the API."],
-  ["D1", "Holds users, companies and project data."],
-  ["R2", "Holds task attachments up to 25 MB."],
-  ["Durable Objects", "Hold the live room for each project. Idle rooms hibernate."],
-  ["Vectorize", "Searches by meaning."],
-  ["Workers AI and AI Gateway", "Run the agent, with logs, caching and rate limits."]
+  ["Workers + Hono", "The web app, the API and the agent."],
+  ["D1", "Your database, with migrations that run on an empty database in tests."],
+  ["R2 storage", "Task attachments up to 25 MB."],
+  ["Durable Objects", "A live room for each project. Idle rooms hibernate."],
+  ["Vectorize + Workers AI", "Search by meaning, and the default AI model."],
+  ["AI Gateway", "Logs, caching and rate limits for every AI request."]
 ];
 ---
 <section id="hosting" aria-labelledby="hosting-title">
-  <Wrapper class="grid grid-cols-1 gap-y-12 py-24 lg:grid-cols-3">
-    <div class="lg:pr-8">
-      <Heading id="hosting-title" muted="No seat fees.">You pay Cloudflare.</Heading>
-      <p class="mt-6 text-base text-muted-foreground">OpenAct runs in your own Cloudflare account. Cloudflare bills you for what you use. Idle live rooms cost almost nothing.</p>
-      <Button href="https://developers.cloudflare.com/workers/platform/pricing/" variant="link" class="mt-8">See Cloudflare pricing <Icon name="arrow-up-right" /></Button>
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">Built around your Cloudflare account</p>
+      <Heading id="hosting-title" class="mt-4" muted="Cloudflare bills you. We do not.">What hosting costs.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">Production runs on Cloudflare Workers, in your own account. You pay Cloudflare for what you use. Idle live rooms cost almost nothing.</p>
     </div>
-    <div class="lg:col-span-2">
-      <ul class="flex flex-col divide-y divide-muted border-y border-muted" role="list">
-        {parts.map(([name, text]) => (
-          <li class="flex flex-col gap-1 py-5 sm:flex-row sm:gap-8">
-            <span class="w-64 shrink-0 text-base text-foreground">{name}</span>
-            <span class="text-sm text-muted-foreground">{text}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-6 text-xs text-muted-foreground">Resend, Stripe and any AI provider you add bill you on their own. <a class="underline underline-offset-4" href={DEPLOY_URL}>Deploy to Cloudflare</a> to start.</p>
+    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {services.map((s) => (
+        <div class="rounded-2xl border border-muted bg-linear-to-b from-muted/50 to-background p-8">
+          <p class="text-base text-foreground">{s.name}</p>
+          <p class="mt-6 text-3xl font-medium tracking-tight text-foreground">{s.price}</p>
+          <p class="mt-3 text-sm text-muted-foreground">{s.text}</p>
+        </div>
+      ))}
     </div>
+    <p class="mt-6 max-w-3xl text-xs text-muted-foreground">This is a starting estimate. Usage, taxes and other services, such as an AI provider with your own key, cost extra. Paid OpenAct apps are a separate price per company.</p>
+    <Button href={`${DOCS_URL}/getting-started`} variant="muted" size="base" class="mt-8">See how deployment works <Icon name="arrow-right" /></Button>
+    <ul class="mt-16 grid grid-cols-1 gap-px border-y border-muted bg-muted md:grid-cols-2 lg:grid-cols-3" role="list">
+      {parts.map(([name, text]) => (
+        <li class="bg-background p-6 sm:p-8">
+          <p class="text-base font-medium text-foreground">{name}</p>
+          <p class="mt-2 text-sm text-muted-foreground">{text}</p>
+        </li>
+      ))}
+    </ul>
   </Wrapper>
 </section>

@@ -9,7 +9,7 @@ import { toMarkdown } from "../src/scripts/markdown.mjs";
 
 const ORIGIN = "https://openact.ing";
 const PAGES = [
-  { html: "index.html", md: "index.md", path: "/", about: "what OpenAct is on Cloudflare, what is inside, what it runs on, the plans and the questions people ask" },
+  { html: "index.html", md: "index.md", path: "/", about: "what OpenAct is on Cloudflare, the screens, what it runs on, pricing ($249 once or $39 a month for Director) and the questions people ask" },
   { html: "open-source.html", md: "open-source.md", path: "/open-source", about: "the open source core, the demo tour, the Director apps and the plans" },
   { html: "build.html", md: "build.md", path: "/build", about: "how to build your own apps on the free core with a coding agent" },
   { html: "producer.html", md: "producer.md", path: "/producer", about: "Producer, the done-for-you plan: we build your custom app with you" },

@@ -1,9 +1,10 @@
 import { handleContribute, isContributeRoute, type ContributeEnv } from "./contribute.ts";
 import { handleProducer, PRODUCER_API, type ProducerEnv } from "./producer.ts";
+import { CHECKOUT_API, handleCheckout, type CheckoutEnv } from "./checkout.ts";
 
 /*
  * The openact-site Worker at https://openact.ing.
- * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer) and serves the files that Astro builds into dist/.
+ * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer), starts the Director checkout (/api/checkout) and serves the files that Astro builds into dist/.
  * The Promptbook (design.html) lives at https://design.openact.ing. That host shows it at "/", and openact.ing/design sends people there.
  * The files under /design/ (promptbook.md and promptbook.json) stay on both hosts, because the docs and agents link to them.
  */
@@ -11,7 +12,7 @@ import { handleProducer, PRODUCER_API, type ProducerEnv } from "./producer.ts";
 const DESIGN_HOST = "design.openact.ing";
 const isDesignPage = (pathname: string) => pathname === "/design" || pathname === "/design/" || pathname === "/design.html";
 
-interface Env extends ContributeEnv, ProducerEnv {
+interface Env extends ContributeEnv, ProducerEnv, CheckoutEnv {
   ASSETS: Fetcher;
 }
 
@@ -34,6 +35,7 @@ export default {
     }
     if (isContributeRoute(url.pathname)) return handleContribute(request, env);
     if (url.pathname === PRODUCER_API) return handleProducer(request, env);
+    if (url.pathname === CHECKOUT_API) return handleCheckout(request, env);
     return env.ASSETS.fetch(request);
   }
 } satisfies ExportedHandler<Env>;

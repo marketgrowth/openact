@@ -3,19 +3,20 @@
 import Wrapper from "../ui/Wrapper.astro";
 import Button from "../ui/Button.astro";
 import DitherField from "../art/DitherField.astro";
-import { DEMO_URL, DEPLOY_URL, GITHUB_URL } from "../../site";
+import { DEMO_URL, DEPLOY_URL, DOCS_URL, GITHUB_URL } from "../../site";
 ---
 <section id="get" aria-labelledby="get-title">
   <Wrapper class="pt-24">
     <div class="relative overflow-hidden border-x border-muted px-6 pt-20 pb-64 text-center sm:px-8">
       <DitherField class="absolute inset-0" />
       <div class="relative">
-        <h2 id="get-title" class="mx-auto max-w-2xl text-3xl font-medium tracking-tight text-foreground md:text-4xl">Take a closer look at the code you will build on.</h2>
-        <p class="mx-auto mt-4 max-w-xl text-base text-muted-foreground">Deploy OpenAct to your Cloudflare account, or try the demo first. The demo has every app on.</p>
+        <h2 id="get-title" class="mx-auto max-w-2xl text-3xl font-medium tracking-tight text-foreground md:text-4xl">Read the code. Then try the app.</h2>
+        <p class="mx-auto mt-4 max-w-xl text-base text-muted-foreground">Explore the architecture, the settings and real app screens in the docs. Or try the demo, which has every app on.</p>
         <div class="mt-10 flex flex-wrap justify-center gap-2">
           <Button href={DEPLOY_URL} variant="accent" size="sm">Get OpenAct for Cloudflare</Button>
           <Button href={DEMO_URL} variant="muted" size="sm">Live demo</Button>
         </div>
+        <p class="mt-4 text-sm"><a class="text-foreground underline underline-offset-4" href={DOCS_URL}>Explore the OpenAct docs</a></p>
         <p class="mx-auto mt-6 max-w-md text-xs text-muted-foreground">Read the code on <a class="underline underline-offset-4" href={GITHUB_URL}>GitHub</a>. The demo deletes all data every night at about 2 AM Pacific time.</p>
       </div>
     </div>
