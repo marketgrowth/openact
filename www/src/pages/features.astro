@@ -1,0 +1,51 @@
+---
+// The Features page at https://openact.ing/features. The sections come from the open source page (src/components/open-source/), in an order that leads a visitor to the demo, then to a deploy, then to a plan.
+// A call to action follows each of the first three groups. Every link to the demo sends a click event (src/scripts/track.ts).
+import Site from "../layouts/Site.astro";
+import Hero from "../components/features/Hero.astro";
+import CtaBand from "../components/features/CtaBand.astro";
+import Platform from "../components/open-source/Platform.astro";
+import Tour from "../components/open-source/Tour.astro";
+import Code from "../components/open-source/Code.astro";
+import Director from "../components/open-source/Director.astro";
+import Plans from "../components/open-source/Plans.astro";
+import Closer from "../components/open-source/Closer.astro";
+import { DEMO_URL, DEPLOY_URL } from "../site";
+---
+<Site
+  page="features"
+  path="/features"
+  title="OpenAct features: sign-in, companies, roles, AI agents and Projects"
+  description="See what the free OpenAct core gives every business app on Cloudflare: sign-in, companies, roles, live updates, an AI agent with limits and the Projects app. Try the demo."
+  ogTitle="Everything a business app needs"
+  ogDescription="Sign-in, companies, roles, live updates and an AI agent with limits. Try the OpenAct demo."
+>
+  <Hero />
+  <Platform />
+  <CtaBand
+    id="cta-see-it"
+    title="See it work before you decide."
+    text="Every app is on in the demo. Sign in with an email code. You need no password."
+    primary={{ label: "Try the demo", href: DEMO_URL }}
+    secondary={{ label: "Get OpenAct for Cloudflare", href: DEPLOY_URL }}
+  />
+  <Tour />
+  <CtaBand
+    id="cta-run-it"
+    title="Like what you see? Run it in your account."
+    text="Deploy the free core to Cloudflare with one click. Your data stays with you."
+    primary={{ label: "Get OpenAct for Cloudflare", href: DEPLOY_URL }}
+    secondary={{ label: "Try the demo", href: DEMO_URL }}
+  />
+  <Code />
+  <Director />
+  <CtaBand
+    id="cta-plans"
+    title="Need Docs, Advisory and eSign?"
+    text="Director adds the paid apps. It costs $249 a year or $39 a month, with no seats."
+    primary={{ label: "See the plans", href: "#plans" }}
+    secondary={{ label: "Try the demo", href: DEMO_URL }}
+  />
+  <Plans />
+  <Closer />
+</Site>

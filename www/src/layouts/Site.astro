@@ -18,7 +18,7 @@ interface Props {
   /** The text for link previews. The default is the description. */
   ogDescription?: string;
   /** Which header and footer links point to this page. */
-  page?: "home" | "open-source" | "contribute" | "other";
+  page?: "home" | "open-source" | "features" | "contribute" | "other";
   /** Classes for the main element. */
   mainClass?: string;
   /** Keep the page out of search results. */
@@ -65,5 +65,8 @@ const url = `${SITE_URL}${path}`;
     <pre id="ai-view" hidden class="mx-auto w-full max-w-3xl grow px-4 pt-28 pb-24 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-foreground sm:px-8"></pre>
     <Footer page={page} />
     <slot name="end" />
+    <script>
+      import "../scripts/track.ts";
+    </script>
   </body>
 </html>

@@ -1,0 +1,54 @@
+// Event tracking for clicks on links to the demo ("Try the demo", "Live demo", "Open the demo" and the others).
+// It sends one "demo_click" event to /api/event for each click. The Worker logs it (worker/event.ts).
+// The event holds the button text, where on the page the button is and the page path. It holds no personal data.
+// It sends nothing when the browser sends Do Not Track or Global Privacy Control.
+import { DEMO_URL } from "../site";
+
+const DEMO_HOST = new URL(DEMO_URL).host;
+const EVENT_API = "/api/event";
+
+const optedOut = () => navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+
+/** Names where on the page a link sits: a band or section id, or header, mobile menu or footer. */
+function placeOf(link: Element): string {
+  const named = link.closest("[data-track-location]")?.getAttribute("data-track-location");
+  if (named) return named;
+  if (link.closest("#mobile-menu, [data-mobile-menu]")) return "mobile-menu";
+  if (link.closest("header")) return "header";
+  if (link.closest("footer")) return "footer";
+  return link.closest("section[id]")?.id ?? "page";
+}
+
+function send(event: string, data: Record<string, string>) {
+  if (optedOut()) return;
+  const body = JSON.stringify({ event, ...data });
+  try {
+    const queued = navigator.sendBeacon?.(EVENT_API, new Blob([body], { type: "application/json" }));
+    if (!queued) void fetch(EVENT_API, { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
+  } catch {
+    // A tracking error never blocks the click.
+  }
+  // A tag manager that a page adds later can read the same event.
+  (window as Window & { dataLayer?: unknown[] }).dataLayer?.push({ event, ...data });
+}
+
+function onClick(e: MouseEvent) {
+  const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (!link) return;
+  let host = "";
+  try {
+    host = new URL(link.href, location.href).host;
+  } catch {
+    return;
+  }
+  if (host !== DEMO_HOST) return;
+  send("demo_click", {
+    label: (link.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
+    location: placeOf(link),
+    path: location.pathname
+  });
+}
+
+// "click" covers left clicks and keyboard use. "auxclick" covers the middle button, which opens a new tab.
+document.addEventListener("click", onClick, { capture: true });
+document.addEventListener("auxclick", (e) => e.button === 1 && onClick(e), { capture: true });

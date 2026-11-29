@@ -17,7 +17,7 @@ import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL } from "../site";
 
 interface Props {
   /** The page that shows the header. "open-source" links to sections on the same page. */
-  page: "home" | "open-source" | "contribute" | "other";
+  page: "home" | "open-source" | "features" | "contribute" | "other";
 }
 const { page } = Astro.props;
 const home = page === "open-source" ? "" : "/open-source";
@@ -33,15 +33,15 @@ const menus: Menu[] = [
       {
         title: "The free core",
         links: [
-          { label: "Features", description: "What the core gives every app", href: `${home}#features`, icon: "layout-grid" },
-          { label: "Inside the demo", description: "Board, timeline, calendar, apps", href: `${home}#tour`, icon: "presentation" }
+          { label: "Features", description: "What the core gives every app", href: "/features", icon: "layout-grid" },
+          { label: "Inside the demo", description: "Board, timeline, calendar, apps", href: "/features#tour", icon: "presentation" }
         ]
       },
       {
         title: "Plans",
         links: [
-          { label: "Director apps", description: "Docs and Advisory for teams", href: `${home}#director`, icon: "files" },
-          { label: "Pricing", description: "$249 once or $39 a month, no seats", href: "/#pricing", icon: "tag" }
+          { label: "Director apps", description: "Docs and Advisory for teams", href: "/features#director", icon: "files" },
+          { label: "Pricing", description: "$249 a year or $39 a month, no seats", href: "/#pricing", icon: "tag" }
         ]
       }
     ],
