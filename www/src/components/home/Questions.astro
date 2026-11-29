@@ -10,7 +10,10 @@ const items = [
   { q: "How do I deploy it?", a: "Use the Deploy to Cloudflare button. It copies the repository to your account and sets up the bindings. Then add your Resend key and an auth secret. Read <a href=\"" + DOCS_URL + "/getting-started\">Getting started</a>." },
   { q: "Which AI models can the agent use?", a: "Workers AI is the default, so you need no extra key. A company can use Anthropic or OpenAI with its own key. Every request goes through AI Gateway." },
   { q: "Can I change how it looks?", a: "Yes. The app uses shadcn/ui, Tailwind CSS and Lucide icons. Each deploy carries your app name, logo, sign-in page and legal links. The <a href=\"https://design.openact.ing\">Promptbook</a> sets the design rules for new apps." },
-  { q: "What does it cost?", a: "The core and Projects are free under the Apache License 2.0. Director adds paid apps for one price per company. Producer is a custom app that we build with you. See the plans above." }
+  { q: "What does it cost?", a: "The core and Projects are free under the Apache License 2.0. Director adds paid apps for one price per company. Producer is a custom app that we build with you. See the plans above." },
+  { q: "How do I pay for a plan?", a: "On a hosted OpenAct site, a company owner pays on the Plan page with Stripe. On your own deploy, MarketGrowth gives you a license key." },
+  { q: "What happens without a plan?", a: "On a hosted site, the paid apps lock, but their data stays. They come back with all their data when the plan comes back. On your own deploy, the app versions you have keep working when your license ends. You renew to get updates and new apps." },
+  { q: "Can I try the paid apps first?", a: "Yes. The demo has Docs and Advisory on for every company. The demo deletes all data every night." }
 ];
 ---
-<Faq id="questions" title="Before you choose OpenAct." intro="Short answers to common questions." items={items} />
+<Faq id="questions" title="Before you choose OpenAct." intro="Short answers about the code, the hosting and the plans." items={items} />
