@@ -1,0 +1,61 @@
+/* The contribution form, on the Contribute page and in the side drawer. It uses the tokens in global.css.
+   Every rule sits under .cform, so no other page changes. The script (public/contribute.js) changes only data attributes, hidden and text. */
+/* Units: rem for text and spacing, % for layouts, px for borders. */
+.cform {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 34rem;
+
+  .hint { margin: 0; font-size: 0.875rem; color: var(--muted-foreground); }
+  .hint.bad { color: var(--destructive); }
+  .chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.125rem 0.625rem; font-size: 0.75rem; font-weight: 500; background: var(--muted); color: var(--foreground); }
+
+  /* Messages, like shadcn/ui Alert */
+  .msg { display: flex; gap: 0.75rem; align-items: flex-start; padding: 1rem 1.125rem; border-radius: 0.5rem; border: 1px solid var(--muted); background: var(--background); }
+  .msg strong { display: block; font-weight: 500; }
+  .msg p { margin: 0.125rem 0 0; font-size: 0.9375rem; color: var(--muted-foreground); }
+  .msg .heart { flex: none; color: var(--destructive); font-size: 1.125rem; line-height: 1.4; }
+  .msg.bad { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); }
+  .msg.bad strong { color: var(--destructive); }
+  .msg a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+
+  form { display: grid; gap: 1.75rem; }
+
+  /* Amount and frequency: radio buttons that look like a segmented control */
+  .seg { display: inline-flex; justify-self: start; flex-wrap: wrap; gap: 0.125rem; margin: 0; padding: 0.125rem; border: 1px solid var(--muted); border-radius: 0.5rem; }
+  .seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { min-width: 4rem; padding: 0.4375rem 0.875rem; border-radius: 0.375rem; text-align: center; font-size: 0.875rem; font-weight: 500; color: var(--muted-foreground); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .seg label:hover { color: var(--foreground); }
+  .seg input:checked + label { color: var(--foreground); background: var(--muted); }
+  .seg input:focus-visible + label { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .field { display: grid; gap: 0.625rem; }
+  .label { font-size: 0.875rem; font-weight: 500; }
+  .other { max-width: 14rem; display: grid; gap: 0.375rem; }
+  .other input { width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.5rem; border: 1px solid var(--muted); background: var(--background); color: var(--foreground); font: inherit; }
+  .other input:focus { outline: none; border-color: var(--muted-foreground); }
+  .other input[aria-invalid="true"] { border-color: var(--destructive); }
+
+  /* Payment methods: one column, split by hairlines. Stripe comes first. */
+  .pay { display: grid; gap: 0; }
+  .method { display: flex; flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 1.5rem 0; border-top: 1px solid var(--muted); }
+  .method h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; margin: 0; font-size: 1.125rem; font-weight: 500; }
+  .method > p { margin: 0; color: var(--muted-foreground); font-size: 0.9375rem; }
+  .method .seg { align-self: flex-start; }
+  .method button[disabled] { opacity: 0.55; cursor: not-allowed; }
+  .manage { text-align: center; font-size: 0.875rem; color: var(--muted-foreground); }
+  .addr { display: block; padding: 0.625rem 0.75rem; border: 1px solid var(--muted); border-radius: 0.375rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--foreground); word-break: break-all; }
+
+  /* Where the contribution goes: a list of radio rows */
+  .goes-wrap { padding-top: 1.5rem; border-top: 1px solid var(--muted); }
+  .goes { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .goes legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.125rem; font-weight: 500; }
+  .goes input { position: absolute; opacity: 0; pointer-events: none; }
+  .goes label { display: block; padding: 0.75rem 1rem 0.75rem 2.5rem; position: relative; border: 1px solid var(--muted); border-radius: 0.5rem; font-size: 0.9375rem; line-height: 1.4; color: var(--muted-foreground); cursor: pointer; }
+  .goes label::before { content: ""; position: absolute; left: 0.875rem; top: 1rem; width: 0.875rem; height: 0.875rem; border: 1px solid var(--muted-foreground); border-radius: 999px; }
+  .goes label:hover { color: var(--foreground); }
+  .goes input:checked + label { color: var(--foreground); border-color: var(--muted-foreground); background: var(--muted); }
+  .goes input:checked + label::before { background: radial-gradient(circle, var(--foreground) 45%, transparent 50%); border-color: var(--foreground); }
+  .goes input:focus-visible + label { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .goes .hint { margin-top: 0.25rem; }
+}
