@@ -1,0 +1,33 @@
+---
+// Two screens side by side. After MakerKit's "workspace for your users, admin area for you".
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import { DOCS_URL } from "../../site";
+const pair = [
+  { img: "board", height: 900, title: "The workspace", text: "Projects, with a board, a timeline and a calendar, and roles for every person.", link: "Read about workspaces", href: "workspaces", alt: "The OpenAct Projects board with columns of tasks." },
+  { img: "apps", height: 815, title: "Company administration", text: "Owners turn apps on or off, with permission checks on every request.", link: "Read about permissions", href: "permissions", alt: "The OpenAct Apps page, where a company owner turns apps on or off." }
+];
+---
+<section id="pair" aria-labelledby="pair-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">From sign-up to support</p>
+      <Heading id="pair-title" class="mt-4" muted="Owners steer here.">Teams work here.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">People plan and work in the app. Owners and admins manage companies, apps and roles in a separate area.</p>
+    </div>
+    <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
+      {pair.map((p, i) => (
+        <figure>
+          <div class="border border-muted">
+            <img class="only-light block h-auto w-full" src={`/images/${p.img}-light.webp`} width="1440" height={p.height} alt={p.alt} loading="lazy" />
+            <img class="only-dark h-auto w-full" data-md="skip" src={`/images/${p.img}-dark.webp`} width="1440" height={p.height} alt={p.alt} loading="lazy" />
+          </div>
+          <figcaption class="mt-4">
+            <p class="text-base font-medium text-foreground">{p.title}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{p.text}{" "}<a class="text-foreground underline underline-offset-4" href={`${DOCS_URL}/${p.href}`}>{p.link}</a>.</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </Wrapper>
+</section>

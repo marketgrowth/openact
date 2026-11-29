@@ -1,0 +1,31 @@
+---
+// Four reasons to choose the stack. After MakerKit's value pillars.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import { DOCS_URL } from "../../site";
+const pillars = [
+  { title: "Iterate faster", text: "One command runs the app on your computer, with a local D1 database. Change a file, see the result, and run the checks before you deploy." },
+  { title: "A modern React stack", text: "React 19, TypeScript, Tailwind CSS 4 and shadcn/ui, with Cloudflare services already connected." },
+  { title: "A lightweight foundation", text: "Hono on Workers, D1 for data and R2 for files. You own all the code. Nothing is hidden in a service that you rent." },
+  { title: "Deep AI agent integration", text: "Rules for coding agents in AGENTS.md, an MCP endpoint for agents that use your apps, and the Promptbook design rules." }
+];
+---
+<section id="why" aria-labelledby="why-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <Heading id="why-title" muted="A small core with clear rules.">Why teams pick OpenAct.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">A short feedback loop. A focused codebase. Tools that give coding agents the context they need.</p>
+    </div>
+    <dl class="mt-16 grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-12 lg:grid-cols-4 lg:gap-x-8">
+      {pillars.map((p) => (
+        <div class="border-t border-muted pt-6">
+          <dt class="text-base font-medium text-foreground">{p.title}</dt>
+          <dd class="mt-2 text-sm text-muted-foreground">{p.text}</dd>
+        </div>
+      ))}
+    </dl>
+    <Button href={`${DOCS_URL}/getting-started`} variant="muted" size="base" class="mt-12">Explore the development workflow <Icon name="arrow-right" /></Button>
+  </Wrapper>
+</section>

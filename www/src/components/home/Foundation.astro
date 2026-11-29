@@ -1,0 +1,33 @@
+---
+// The parts that every business app needs. After MakerKit's application foundation grid.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Icon from "../ui/Icon.astro";
+import { DOCS_URL } from "../../site";
+const items = [
+  { title: "Authentication in your app", text: "Email codes with no passwords, sessions, and open or invite-only sign-up. You can limit sign-up to your email domains.", href: "getting-started" },
+  { title: "Companies, roles and workspaces", text: "One install holds many companies. Owners, admins, members and guests. Workspaces limit what a member sees.", href: "companies" },
+  { title: "Plans and billing", text: "Stripe on a hosted site, or a license key on your own deploy. One price per company, with no seats.", href: "plans" },
+  { title: "An admin area for the site owner", text: "A super admin sets the branding and turns apps on or off for the whole site. Each company owner picks what each role can do.", href: "permissions" },
+  { title: "Agents with limits", text: "The agent acts for one person and never exceeds their role. Deletes and people changes wait for approval. Every action is logged.", href: "agent-access" },
+  { title: "Live updates, files and email", text: "Every open page updates at once. R2 holds attachments up to 25 MB. Resend sends sign-in codes and invitations.", href: "getting-started" }
+];
+---
+<section id="foundation" aria-labelledby="foundation-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">The application foundation</p>
+      <Heading id="foundation-title" class="mt-4" muted="Your apps add the rest.">Ready on day one.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">Account flows, permissions and live updates are already connected. You keep your time for your own features.</p>
+    </div>
+    <div class="mt-16 grid grid-cols-1 gap-px border-y border-muted bg-muted md:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <a href={`${DOCS_URL}/${item.href}`} class="group flex flex-col bg-background p-6 transition-colors duration-300 hover:bg-muted/40 sm:p-8">
+          <h3 class="text-base font-medium text-foreground">{item.title}</h3>
+          <p class="mt-3 text-sm text-muted-foreground">{item.text}</p>
+          <span class="mt-auto inline-flex items-center gap-2 pt-8 text-sm text-foreground">Explore the docs <Icon name="arrow-right" class="size-4 duration-300 group-hover:translate-x-1" /></span>
+        </a>
+      ))}
+    </div>
+  </Wrapper>
+</section>

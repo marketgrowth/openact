@@ -6,10 +6,10 @@ import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, LICENSE_URL } from "../site";
 
 interface Props {
-  page: "home" | "contribute" | "other";
+  page: "home" | "open-source" | "contribute" | "other";
 }
 const { page } = Astro.props;
-const home = page === "home" ? "" : "/";
+const home = page === "open-source" ? "" : "/open-source";
 // The second Developers link points to the docs page that fits the page.
 const guide =
   page === "contribute"
@@ -21,7 +21,7 @@ const columns = [
     title: "Product",
     links: [
       { label: "Demo", href: DEMO_URL },
-      { label: "Plans", href: `${home}#plans` },
+      { label: "Pricing", href: page === "home" ? "#pricing" : "/#pricing" },
       { label: "Build your own apps", href: "/build" },
       { label: "Producer", href: "/producer" },
       { label: "Contribute", href: "/contribute", current: page === "contribute" }

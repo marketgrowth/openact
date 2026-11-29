@@ -7,6 +7,8 @@ import Badge from "../ui/Badge.astro";
 import Icon from "../ui/Icon.astro";
 import Faq from "../ui/Faq.astro";
 import { DEMO_URL } from "../../site";
+// Set faq={false} where the page has its own questions.
+const { faq = true } = Astro.props;
 const plans = [
   {
     title: "Free",
@@ -21,11 +23,11 @@ const plans = [
   {
     title: "Director",
     tag: "Free on the demo",
-    price: "Yearly",
-    period: " · one price per company",
+    price: "$249",
+    period: " · a year, or $39 a month",
     description: "For growing organizations that build their own apps.",
-    benefits: ["Everything in Free", "Docs: live editing and comments", "Advisory: a marketplace with Stripe", "New paid apps as they join", "Stripe on a hosted site, or a license key", "50% off for nonprofits"],
-    cta: { label: "Try Director on the demo", href: DEMO_URL, variant: "default" as const },
+    benefits: ["Everything in Free", "Docs: live editing and comments", "Advisory: a marketplace with Stripe", "New paid apps as they join", "Stripe checkout, then a license key", "50% off for nonprofits"],
+    cta: { label: "Buy Director", href: "/#pricing", variant: "default" as const },
     popular: true
   },
   {
@@ -40,8 +42,8 @@ const plans = [
   }
 ];
 const faqs = [
-  { q: "How is the price set?", a: "Each paid plan has one price per company, not per person. Choose Director to build your own apps. Choose Producer when you want us to do the work. Nonprofits pay half." },
-  { q: "How do I pay?", a: "On a hosted OpenAct site, a company owner pays on the Plan page with Stripe. On your own deploy, MarketGrowth gives you a license key." },
+  { q: "How is the price set?", a: "Director is $249 once, or $39 a month. The price is per company, not per person. Choose Producer when you want us to do the work. Nonprofits pay half." },
+  { q: "How do I pay?", a: "Buy Director on the home page. Stripe Checkout takes the payment, and we email your license key. On a hosted OpenAct site, a company owner can also pay on the Plan page." },
   { q: "What happens without a plan?", a: "On a hosted site, the paid apps lock, but their data stays. They come back with all their data when the plan comes back. On your own deploy, the app versions you have keep working when your license ends. You renew to get updates and new apps." },
   { q: "Can I try the paid apps first?", a: "Yes. The demo has Docs and Advisory on for every company. The demo deletes all data every night." }
 ];
@@ -74,4 +76,4 @@ const faqs = [
     </div>
   </Wrapper>
 </section>
-<Faq id="plan-questions" title="Questions, answered." intro="About the plans and how you pay." items={faqs} />
+{faq && <Faq id="plan-questions" title="Questions, answered." intro="About the plans and how you pay." items={faqs} />}

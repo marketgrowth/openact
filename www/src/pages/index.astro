@@ -1,36 +1,35 @@
 ---
 // The home page at https://openact.ing. Each section is a component in src/components/home/.
-// The layout follows the Buio theme: hero, a row of services, features, tabs, numbers, people, pricing, questions and a closing call.
+// The layout follows MakerKit's Cloudflare page, in the OpenAct look: hero, screens, stack, reasons, parts, hosting, plans, questions and a closing call.
+// The old home page, with the demo tour and the Director apps, is at /open-source (src/pages/open-source.astro).
 import Site from "../layouts/Site.astro";
 import Hero from "../components/home/Hero.astro";
-import Stack from "../components/home/Stack.astro";
-import Platform from "../components/home/Platform.astro";
-import Tour from "../components/home/Tour.astro";
-import Code from "../components/home/Code.astro";
-import Numbers from "../components/home/Numbers.astro";
-import Scale from "../components/home/Scale.astro";
-import Audience from "../components/home/Audience.astro";
-import Director from "../components/home/Director.astro";
-import Plans from "../components/home/Plans.astro";
+import Screens from "../components/home/Screens.astro";
+import Specs from "../components/home/Specs.astro";
+import Pillars from "../components/home/Pillars.astro";
+import Foundation from "../components/home/Foundation.astro";
+import Cost from "../components/home/Cost.astro";
+import Pair from "../components/home/Pair.astro";
+import Pricing from "../components/home/Pricing.astro";
+import Questions from "../components/home/Questions.astro";
 import Closer from "../components/home/Closer.astro";
 ---
 <Site
   page="home"
   path="/"
-  title="OpenAct: open source business apps on Cloudflare"
-  description="OpenAct is an open source framework for business apps on Cloudflare. It comes with a Projects app and runs in your own Cloudflare account. Try the free demo."
-  ogTitle="Build the apps that run your company"
-  ogDescription="OpenAct is an open source framework for business apps on Cloudflare. Try the free demo."
+  title="OpenAct: business apps on your own Cloudflare"
+  description="OpenAct is an open source framework for business apps on Cloudflare Workers, D1, R2 and Durable Objects. Deploy it to your own account or try the live demo."
+  ogTitle="Business apps on your own Cloudflare"
+  ogDescription="Open source. Deploy OpenAct to your own Cloudflare account, or try the live demo."
 >
   <Hero />
-  <Stack />
-  <Platform />
-  <Tour />
-  <Code />
-  <Numbers />
-  <Scale />
-  <Audience />
-  <Director />
-  <Plans />
+  <Screens />
+  <Specs />
+  <Pillars />
+  <Foundation />
+  <Cost />
+  <Pair />
+  <Pricing />
+  <Questions />
   <Closer />
 </Site>

@@ -1,0 +1,32 @@
+---
+// The stack, as a grid of labels and values. After MakerKit's stack list. No logos.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+const specs = [
+  ["Framework", "OpenAct core plus apps"],
+  ["Web app", "React 19 and TypeScript"],
+  ["Development tooling", "Vite and Wrangler"],
+  ["Compute", "Workers, with Hono"],
+  ["Database", "D1"],
+  ["File storage", "R2"],
+  ["Live updates", "Durable Objects"],
+  ["Search", "Vectorize"],
+  ["AI", "Workers AI, through AI Gateway"],
+  ["Transactional email", "Resend"],
+  ["Payments", "Stripe"],
+  ["Agent protocol", "AG-UI, and MCP with OAuth 2.1"]
+];
+---
+<section id="stack" aria-labelledby="stack-title">
+  <Wrapper class="py-24">
+    <Heading id="stack-title" muted="Every part is Cloudflare.">What OpenAct runs on.</Heading>
+    <dl class="mt-12 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      {specs.map(([label, value]) => (
+        <div class="border-t border-muted py-6">
+          <dt class="font-mono text-xs text-muted-foreground">{label}</dt>
+          <dd class="mt-2 text-base text-foreground">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </Wrapper>
+</section>

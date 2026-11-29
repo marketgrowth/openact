@@ -1,0 +1,16 @@
+---
+// The screens of OpenAct in two carousels: the core and the Projects app. After MakerKit's "Inside the kit", in Better Stack's carousel look.
+import Carousel from "./Carousel.astro";
+import { DOCS_URL } from "../../site";
+const core = [
+  { title: "Sign-in without passwords", text: "People type an email address and get a 6-digit code. Your name, logo, quote and legal links make the page yours.", img: "signin", height: 900, alt: "The OpenAct sign-in page, with a quote beside an email form." },
+  { title: "Apps for each company", text: "A company owner turns apps on or off. Projects is free. Docs and Advisory come with Director. The app directory lists more.", img: "apps", height: 815, alt: "The OpenAct Apps page. Projects, Docs and Advisory are on in the company, and the directory lists more apps." }
+];
+const projects = [
+  { title: "A board with your own columns", text: "Drag cards between columns. Each column says what it means, so progress and late checks keep working. Every open page shows changes at once.", img: "board", height: 900, alt: "The OpenAct Projects board. Tasks sit in Backlog, To do, In progress and Review columns." },
+  { title: "A Gantt timeline", text: "Tasks group by phase. Drag a bar to move a task. Drag an edge to change its length. A red line marks today.", img: "timeline", height: 900, alt: "The OpenAct timeline. Tasks group by phase, with colored bars for their dates and a red line for today." },
+  { title: "A calendar", text: "A card shows the day a task starts. A pill shows its deadline. Drag either one to change the date.", img: "calendar", height: 900, alt: "The OpenAct calendar for one month. Cards show start days. Pills show deadlines." }
+];
+---
+<Carousel id="core" title="Core" exploreLabel="Explore the core" exploreHref={`${DOCS_URL}/apps`} slides={core} />
+<Carousel id="projects" title="Projects" exploreLabel="Explore Projects" exploreHref={`${DOCS_URL}/getting-started`} slides={projects} />

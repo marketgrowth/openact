@@ -1,0 +1,47 @@
+---
+// A carousel of screens, after Better Stack's product carousels: a big title, round arrows, an "Explore" pill,
+// and rounded cards with a screenshot on top and a title and text below. Each screenshot has a light and a dark file.
+import Wrapper from "../ui/Wrapper.astro";
+import Icon from "../ui/Icon.astro";
+interface Slide { title: string; text: string; img: string; height: number; alt: string }
+interface Props { id: string; title: string; exploreLabel: string; exploreHref: string; slides: Slide[] }
+const { id, title, exploreLabel, exploreHref, slides } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-title`}>
+  <Wrapper class="py-16">
+    <div data-carousel>
+      <div class="flex items-center justify-between gap-4">
+        <h2 id={`${id}-title`} class="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">{title}</h2>
+        <div class="flex items-center gap-3">
+          <button type="button" data-carousel-prev aria-label={`Previous ${title} screen`} class="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-muted text-foreground transition-colors duration-300 hover:bg-muted disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent">
+            <Icon name="arrow-right" class="size-4 rotate-180" />
+          </button>
+          <button type="button" data-carousel-next aria-label={`Next ${title} screen`} class="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-muted text-foreground transition-colors duration-300 hover:bg-muted disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent">
+            <Icon name="arrow-right" class="size-4" />
+          </button>
+          <span class="hidden h-6 w-px bg-muted sm:block" aria-hidden="true"></span>
+          <a href={exploreHref} class="hidden h-11 items-center gap-2 rounded-full border border-muted px-5 text-sm text-foreground transition-colors duration-300 hover:bg-muted sm:inline-flex">{exploreLabel}<Icon name="arrow-right" class="size-4" /></a>
+        </div>
+      </div>
+      <div data-carousel-track class="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" tabindex="0" role="group" aria-label={`${title} screens`}>
+        {slides.map((s, i) => (
+          <article class="flex shrink-0 basis-[88%] snap-start flex-col overflow-hidden rounded-3xl border border-muted bg-background md:basis-[62%]">
+            <div class="relative overflow-hidden bg-gradient-down px-6 pt-10 sm:px-10">
+              <div class="overflow-hidden rounded-t-xl border border-b-0 border-muted bg-background shadow-2xl">
+                <img class="only-light block aspect-[16/10] h-auto w-full object-cover object-top" src={`/images/${s.img}-light.webp`} width="1440" height={s.height} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
+                <img class="only-dark aspect-[16/10] h-auto w-full object-cover object-top" data-md="skip" src={`/images/${s.img}-dark.webp`} width="1440" height={s.height} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
+              </div>
+            </div>
+            <div class="px-6 py-8 sm:px-10">
+              <h3 class="text-lg font-medium text-foreground">{s.title}</h3>
+              <p class="mt-3 max-w-xl text-base text-muted-foreground">{s.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </Wrapper>
+</section>
+<script>
+  import "../../scripts/carousel.ts";
+</script>

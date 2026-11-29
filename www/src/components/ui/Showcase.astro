@@ -1,0 +1,45 @@
+---
+// A product showcase after Better Stack's product rows: a big title, previous and next buttons, an "Explore" button,
+// and a row of rounded cards. Each card has a screen at the top, then a title and a line of text.
+// The screen has a light and a dark file. The page shows the one for the current theme.
+import Wrapper from "./Wrapper.astro";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+interface Card { title: string; text: string; img: string; height: number; alt: string }
+interface Props { id: string; title: string; exploreLabel: string; exploreHref: string; cards: Card[] }
+const { id, title, exploreLabel, exploreHref, cards } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-title`} data-carousel>
+  <Wrapper class="py-12">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id={`${id}-title`} class="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">{title}</h2>
+      <div class="flex items-center gap-3">
+        <div class="flex gap-2 [[data-static]_&]:hidden">
+          <button type="button" data-prev aria-label={`Previous ${title} screen`} class="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-muted text-foreground transition-colors duration-300 hover:bg-muted disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"><Icon name="chevron-left" /></button>
+          <button type="button" data-next aria-label={`Next ${title} screen`} class="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-muted text-foreground transition-colors duration-300 hover:bg-muted disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"><Icon name="chevron-right" /></button>
+        </div>
+        <span class="h-6 w-px bg-muted [[data-static]_&]:hidden" aria-hidden="true"></span>
+        <Button href={exploreHref} variant="muted" size="sm" class="rounded-full">{exploreLabel} <Icon name="chevron-right" class="size-3.5" /></Button>
+      </div>
+    </div>
+    <div data-track class="mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {cards.map((card, i) => (
+        <article data-card class:list={["flex shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-muted bg-linear-to-b from-muted/50 to-background", i === 0 ? "w-[88%] md:w-[62%]" : "w-[80%] md:w-[42%]"]}>
+          <div class="relative h-64 overflow-hidden sm:h-80 lg:h-96">
+            <div class="absolute top-10 left-8 w-[150%] overflow-hidden rounded-tl-xl border-t border-l border-muted shadow-2xl">
+              <img class="only-light block h-auto w-full" src={`/images/${card.img}-light.webp`} width="1440" height={card.height} alt={card.alt} loading={i === 0 ? "eager" : "lazy"} />
+              <img class="only-dark h-auto w-full" data-md="skip" src={`/images/${card.img}-dark.webp`} width="1440" height={card.height} alt={card.alt} loading={i === 0 ? "eager" : "lazy"} />
+            </div>
+          </div>
+          <div class="mt-auto px-8 pt-6 pb-8">
+            <h3 class="text-lg font-medium text-foreground">{card.title}</h3>
+            <p class="mt-3 text-base text-muted-foreground">{card.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </Wrapper>
+</section>
+<script>
+  import "../../scripts/carousel.ts";
+</script>
