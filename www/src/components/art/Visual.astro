@@ -1,0 +1,108 @@
+---
+// Small product pictures for cards, drawn in HTML with the theme tokens, so they follow the light and dark themes.
+// They replace the line shapes on the cards of /build, /producer and /open-source. Each one is about 100px tall.
+// <Visual name="board" />
+import Icon from "../ui/Icon.astro";
+export type VisualName = "deploy" | "prompt" | "apps" | "brief" | "board" | "run" | "approval" | "companies" | "bindings";
+interface Props {
+  name: VisualName;
+  class?: string;
+}
+const { name, class: className = "" } = Astro.props;
+const bindings = [["DB", "D1"], ["FILES", "R2"], ["PROJECT_ROOMS", "Durable Objects"]];
+const companies = [["NT", "Northwind Theater", true], ["LC", "Lyra's company", false], ["MG", "MarketGrowth", false]] as const;
+const apps = [["Projects", true], ["Docs", true], ["Timesheets", true]] as const;
+const brief = [["Goals and users", true], ["Tools and data", true], ["Plan and price", false]] as const;
+---
+<div class:list={["flex h-36 items-center justify-center overflow-hidden bg-gradient-down p-4", className]} aria-hidden="true">
+  <div class="w-full max-w-72 text-xs">
+    {name === "deploy" && (
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between rounded-md border border-muted bg-background px-3 py-2">
+          <span class="text-foreground">Deploy to Cloudflare</span>
+          <span class="flex items-center gap-1 text-muted-foreground"><Icon name="check" class="size-3" />Live</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 font-mono text-[10px] text-muted-foreground">
+          {["Workers", "D1", "R2", "DO"].map((s) => <span class="rounded-md border border-muted bg-background py-1.5 text-center">{s}</span>)}
+        </div>
+      </div>
+    )}
+    {name === "prompt" && (
+      <div class="rounded-md border border-muted bg-background p-3 font-mono text-[11px] leading-relaxed">
+        <p class="text-foreground">&gt; Build a Timesheets app</p>
+        <p class="mt-1 text-muted-foreground">Read AGENTS.md</p>
+        <p class="text-muted-foreground">Wrote apps/timesheets</p>
+        <p class="text-foreground">Tests pass</p>
+      </div>
+    )}
+    {name === "apps" && (
+      <ul class="flex flex-col gap-1.5" role="list">
+        {apps.map(([label, on]) => (
+          <li class="flex items-center justify-between rounded-md border border-muted bg-background px-3 py-1.5">
+            <span class="text-foreground">{label}</span>
+            <span class:list={["flex h-4 w-7 items-center rounded-full p-0.5", on ? "justify-end bg-foreground" : "bg-muted"]}><span class="size-3 rounded-full bg-background"></span></span>
+          </li>
+        ))}
+      </ul>
+    )}
+    {name === "brief" && (
+      <ul class="flex flex-col gap-1.5" role="list">
+        {brief.map(([label, done]) => (
+          <li class="flex items-center gap-2 rounded-md border border-muted bg-background px-3 py-1.5">
+            <span class:list={["flex size-4 items-center justify-center rounded-sm border", done ? "border-foreground bg-foreground text-background" : "border-muted"]}>{done && <Icon name="check" class="size-3" />}</span>
+            <span class:list={[done ? "text-foreground" : "text-muted-foreground"]}>{label}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+    {name === "board" && (
+      <div class="grid grid-cols-3 gap-2">
+        {[["To do", 2], ["In progress", 1], ["Review", 2]].map(([label, n]) => (
+          <div class="rounded-md bg-muted p-1.5">
+            <p class="mb-1.5 truncate text-[10px] text-muted-foreground">{label}</p>
+            <div class="flex flex-col gap-1">
+              {Array.from({ length: Number(n) }).map(() => <span class="block h-4 rounded-sm border border-muted bg-background"></span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+    {name === "run" && (
+      <div class="rounded-md border border-muted bg-background p-3">
+        <div class="flex items-center justify-between text-muted-foreground"><span class="text-foreground">In production</span><span class="flex items-center gap-1"><span class="size-1.5 rounded-full bg-foreground"></span>Healthy</span></div>
+        <div class="mt-3 flex h-8 items-end gap-1" >
+          {[40, 55, 45, 65, 60, 80, 70, 90].map((h) => <span class="grow rounded-sm bg-muted" style={`height:${h}%`}></span>)}
+        </div>
+      </div>
+    )}
+    {name === "approval" && (
+      <div class="rounded-md border border-muted bg-background p-3">
+        <p class="text-foreground">Delete 3 tasks?</p>
+        <p class="mt-0.5 text-muted-foreground">The agent asks first.</p>
+        <div class="mt-3 flex gap-2">
+          <span class="rounded-md border border-muted px-3 py-1 text-muted-foreground">Decline</span>
+          <span class="rounded-md bg-foreground px-3 py-1 text-background">Approve</span>
+        </div>
+      </div>
+    )}
+    {name === "companies" && (
+      <ul class="flex flex-col gap-1.5" role="list">
+        {companies.map(([mark, label, current]) => (
+          <li class:list={["flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5", current ? "border-foreground" : "border-muted"]}>
+            <span class="flex size-5 items-center justify-center rounded-sm bg-muted font-mono text-[9px] text-foreground">{mark}</span>
+            <span class:list={[current ? "text-foreground" : "text-muted-foreground"]}>{label}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+    {name === "bindings" && (
+      <ul class="flex flex-col gap-1.5 font-mono text-[11px]" role="list">
+        {bindings.map(([key, value]) => (
+          <li class="flex items-center justify-between rounded-md border border-muted bg-background px-3 py-1.5">
+            <span class="text-foreground">{key}</span><span class="text-muted-foreground">{value}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</div>
