@@ -2,6 +2,16 @@
 
 The Contribute page is a public landing page at [openact.ing/contribute](https://openact.ing/contribute). People use it to help build OpenAct. The main menu of the openact.ing home page links to it.
 
+The "Contribute" link in the main menu and the footer opens the same form in a drawer on the right side of the page, so people do not leave the page they are on. Without JavaScript, the link goes to the page. The form is one component, `www/src/components/ContributeForm.astro`. The page and the drawer (`www/src/components/ContributeDrawer.astro`) both use it. The drawer loads `www/public/contribute.js` the first time it opens. A link to any page with `#contribute` at the end opens the drawer.
+
+The form shows the Stripe card payment first, then USDC, then "Where your contribution goes". The person picks one of three:
+
+1. Help build OpenAct Core and free apps (the default)
+2. Help build the Lyra Music Foundation learning portal using OpenAct
+3. Help build the Mission:Told media portal using OpenAct
+
+The list is `CONTRIBUTE_DESTINATIONS` in `src/shared/contribute.ts`. The card checkout saves the choice in the Stripe metadata as `destination` (`openact`, `lyra` or `missiontold`), on the Checkout Session and on the payment or subscription. USDC payments do not carry a destination yet.
+
 The page also lists the nonprofits, and the projects that support nonprofits, that OpenAct helps build software for. Edit the list in the "Who we build for" section of `www/src/pages/contribute.astro`.
 
 The site owner (the super admin) finds Contribute at the bottom of the Settings side panel, above the line that shows the OpenAct version. Other people do not see it. The section links to the page and opens it in a new browser tab. The old address, `/contribute` on a deploy, sends people to the new page.

@@ -48,6 +48,33 @@ test("checkout refuses bad input before it calls Stripe", async () => {
   assert.match((await off.json()).error, /not set up/);
 });
 
+test("checkout sends the destination to Stripe", async () => {
+  const sent: URLSearchParams[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    sent.push(new URLSearchParams(String(init?.body)));
+    return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/x" }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const post = (body: unknown) =>
+      handleContribute(new Request(`${ORIGIN}/api/contribute/checkout`, { method: "POST", body: JSON.stringify(body) }), { STRIPE_SECRET_KEY: "rk_test_abc" });
+    assert.equal((await post({ amount: "25", destination: "lyra", frequency: "monthly" })).status, 200);
+    assert.equal(sent[0].get("metadata[destination]"), "lyra");
+    assert.equal(sent[0].get("subscription_data[metadata][destination]"), "lyra");
+    assert.match(sent[0].get("line_items[0][price_data][product_data][description]") ?? "", /Lyra Music Foundation learning portal/);
+    assert.equal((await post({ amount: "25", destination: "missiontold" })).status, 200);
+    assert.equal(sent[1].get("payment_intent_data[metadata][destination]"), "missiontold");
+    // No destination means the first one.
+    assert.equal((await post({ amount: "25" })).status, 200);
+    assert.equal(sent[2].get("metadata[destination]"), "openact");
+    // An unknown destination never reaches Stripe.
+    assert.equal((await post({ amount: "25", destination: "elsewhere" })).status, 400);
+    assert.equal(sent.length, 3);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test("the x402 endpoint answers 402 with terms", async () => {
   const res = await handleContribute(new Request(`${ORIGIN}/api/contribute/x402?amount=5`), { X402_PAY_TO: PAY_TO });
   assert.equal(res.status, 402);

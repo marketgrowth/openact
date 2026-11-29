@@ -27,35 +27,6 @@
 .msg .heart { flex: none; color: var(--destructive); font-size: 1.125rem; line-height: 1.4; }
 .msg a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
 
-/* Amount and frequency: radio buttons that look like a segmented control */
-.seg { display: inline-flex; justify-self: start; flex-wrap: wrap; gap: 0.125rem; margin: 0; padding: 0.125rem; border: 1px solid var(--muted); border-radius: 0.5rem; }
-.seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { min-width: 4rem; padding: 0.4375rem 0.875rem; border-radius: 0.375rem; text-align: center; font-size: 0.875rem; font-weight: 500; color: var(--muted-foreground); cursor: pointer; font-variant-numeric: tabular-nums; }
-.seg label:hover { color: var(--foreground); }
-.seg input:checked + label { color: var(--foreground); background: var(--muted); }
-.seg input:focus-visible + label { outline: 2px solid var(--ring); outline-offset: 1px; }
-.field { display: grid; gap: 0.5rem; }
-.label { font-size: 0.875rem; font-weight: 500; }
-.other { max-width: 14rem; margin-top: 0.75rem; display: grid; gap: 0.375rem; }
-.other input { width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.5rem; border: 1px solid var(--muted); background: var(--background); color: var(--foreground); font: inherit; }
-.other input:focus { outline: none; border-color: var(--muted-foreground); }
-.other input[aria-invalid="true"] { border-color: var(--destructive); }
-.hint { margin: 0; font-size: 0.875rem; color: var(--muted-foreground); }
-.hint.bad { color: var(--destructive); }
-.chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.125rem 0.625rem; font-size: 0.75rem; font-weight: 500; background: var(--muted); color: var(--foreground); }
-
-/* Payment methods: two columns split by hairlines, no cards (the Buio pricing look) */
-.pay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
-.pay .card { display: flex; flex-direction: column; gap: 0.875rem; padding-top: 1.5rem; border-top: 1px solid var(--muted); }
-.pay .card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; margin: 0; font-size: 1.25rem; font-weight: 500; }
-.pay .card > p { margin: 0; color: var(--muted-foreground); font-size: 0.9375rem; }
-.pay .grow { flex: 1; display: grid; align-content: start; gap: 0.625rem; }
-.pay button[disabled] { opacity: 0.55; cursor: not-allowed; }
-.pay .manage { text-align: center; font-size: 0.875rem; color: var(--muted-foreground); }
-.addr { display: block; padding: 0.625rem 0.75rem; border: 1px solid var(--muted); border-radius: 0.375rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--foreground); word-break: break-all; }
-@media (max-width: 860px) { .pay { grid-template-columns: 100%; } }
-
 /* For AI agents */
 .agents p { margin: 0 0 0.75rem; color: var(--muted-foreground); font-size: 0.9375rem; }
 .agents pre { margin: 0; padding: 1rem; overflow-x: auto; border: 1px solid var(--muted); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted-foreground); }
