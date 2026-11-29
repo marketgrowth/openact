@@ -28,6 +28,12 @@ function send(event: string, data: Record<string, string>) {
   } catch {
     // A tracking error never blocks the click.
   }
+  // Cloudflare Zaraz, when it runs on the zone, sends the same event to the tools set up in the Cloudflare dashboard.
+  try {
+    (window as Window & { zaraz?: { track: (name: string, props?: Record<string, string>) => void } }).zaraz?.track(event, data);
+  } catch {
+    // A tag error never blocks the click.
+  }
   // A tag manager that a page adds later can read the same event.
   (window as Window & { dataLayer?: unknown[] }).dataLayer?.push({ event, ...data });
 }
