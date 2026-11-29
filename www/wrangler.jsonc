@@ -9,6 +9,8 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   "observability": { "enabled": true },
+  // Demo clicks (POST /api/event) go to Workers Logs. To also chart them, enable Analytics Engine in the Cloudflare dashboard,
+  // then add: "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "openact_site_events" }]
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

@@ -5,7 +5,7 @@ import Wrapper from "../ui/Wrapper.astro";
 import DitherOrb from "../art/DitherOrb.astro";
 import { DEMO_URL, DEPLOY_URL } from "../../site";
 ---
-<section class="relative overflow-hidden">
+<section class="relative overflow-hidden" data-track-location="hero">
   <!-- The globe sits in a band of fixed height at the bottom, so long copy never runs into it. -->
   <div class="absolute inset-x-0 bottom-0 h-[34rem] mask-radial-from-50% mask-radial-to-90% sm:h-[40rem] lg:h-[46rem]">
     <DitherOrb />

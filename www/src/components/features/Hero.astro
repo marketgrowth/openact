@@ -1,0 +1,34 @@
+---
+// The Features page hero. It leads with what the visitor gets, then asks for one click: try the demo.
+import Button from "../ui/Button.astro";
+import Badge from "../ui/Badge.astro";
+import Wrapper from "../ui/Wrapper.astro";
+import DitherOrb from "../art/DitherOrb.astro";
+import { DEMO_URL, DEPLOY_URL } from "../../site";
+const benefits = ["Sign-in with email codes", "Companies and roles", "AI agent with limits", "Projects included"];
+---
+<section class="relative overflow-hidden" data-track-location="hero">
+  <div class="absolute inset-x-0 bottom-0 h-[30rem] mask-radial-from-50% mask-radial-to-90% sm:h-[36rem] lg:h-[40rem]">
+    <DitherOrb />
+  </div>
+  <Wrapper class="relative flex flex-col pt-36 pb-48 sm:pt-40 sm:pb-56 lg:pb-64">
+    <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
+      <p class="text-xs tracking-wide text-muted-foreground">Features · Open source · Runs on Cloudflare</p>
+      <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+        <span class="block">Everything a business app needs.</span>{" "}
+        <span class="block text-muted-foreground">Ready before you write a line.</span>
+      </h1>
+      <p class="mt-6 max-w-xl text-base text-muted-foreground">
+        OpenAct gives every app sign-in, companies, roles, live updates and an AI agent with limits. Projects comes with it. Try it now, then deploy it to your own Cloudflare account.
+      </p>
+      <ul class="mt-8 flex flex-wrap justify-center gap-2" role="list">
+        {benefits.map((b) => <li><Badge variant="outline">{b}</Badge></li>)}
+      </ul>
+      <div class="mt-8 flex flex-wrap justify-center gap-2">
+        <Button href={DEMO_URL} variant="accent" size="sm">Try the demo</Button>
+        <Button href={DEPLOY_URL} variant="muted" size="sm">Get OpenAct for Cloudflare</Button>
+      </div>
+      <p class="mt-4 text-xs text-muted-foreground">Free under the Apache License 2.0. The demo needs no password.</p>
+    </div>
+  </Wrapper>
+</section>

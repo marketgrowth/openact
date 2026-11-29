@@ -1,10 +1,11 @@
 import { handleContribute, isContributeRoute, type ContributeEnv } from "./contribute.ts";
 import { handleProducer, PRODUCER_API, type ProducerEnv } from "./producer.ts";
 import { CHECKOUT_API, handleCheckout, type CheckoutEnv } from "./checkout.ts";
+import { EVENT_API, handleEvent, type EventEnv } from "./event.ts";
 
 /*
  * The openact-site Worker at https://openact.ing.
- * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer), starts the Director checkout (/api/checkout) and serves the files that Astro builds into dist/.
+ * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer), starts the Director checkout (/api/checkout), logs demo clicks (/api/event) and serves the files that Astro builds into dist/.
  * The Promptbook (design.html) lives at https://design.openact.ing. That host shows it at "/", and openact.ing/design sends people there.
  * The files under /design/ (promptbook.md and promptbook.json) stay on both hosts, because the docs and agents link to them.
  */
@@ -12,7 +13,7 @@ import { CHECKOUT_API, handleCheckout, type CheckoutEnv } from "./checkout.ts";
 const DESIGN_HOST = "design.openact.ing";
 const isDesignPage = (pathname: string) => pathname === "/design" || pathname === "/design/" || pathname === "/design.html";
 
-interface Env extends ContributeEnv, ProducerEnv, CheckoutEnv {
+interface Env extends ContributeEnv, ProducerEnv, CheckoutEnv, EventEnv {
   ASSETS: Fetcher;
 }
 
@@ -29,13 +30,14 @@ export default {
       return env.ASSETS.fetch(request);
     }
     if (isDesignPage(url.pathname)) return Response.redirect(`https://${DESIGN_HOST}/`, 301);
-    if (url.pathname === "/open-source/") {
-      url.pathname = "/open-source";
+    if (url.pathname === "/open-source/" || url.pathname === "/features/") {
+      url.pathname = url.pathname.slice(0, -1);
       return Response.redirect(url.toString(), 301);
     }
     if (isContributeRoute(url.pathname)) return handleContribute(request, env);
     if (url.pathname === PRODUCER_API) return handleProducer(request, env);
     if (url.pathname === CHECKOUT_API) return handleCheckout(request, env);
+    if (url.pathname === EVENT_API) return handleEvent(request, env);
     return env.ASSETS.fetch(request);
   }
 } satisfies ExportedHandler<Env>;
