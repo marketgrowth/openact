@@ -1,30 +1,39 @@
 ---
-// The home page hero: the dithered globe behind a centered headline. From the Buio theme's hero.
+// The home page hero. After MakerKit's Cloudflare page: a badge, the headline, a short line, feature pills and two buttons.
+// The art is the dithered globe from the Buio theme.
 import Button from "../ui/Button.astro";
+import Badge from "../ui/Badge.astro";
 import Wrapper from "../ui/Wrapper.astro";
 import DitherOrb from "../art/DitherOrb.astro";
-import { DEMO_URL, DEPLOY_URL } from "../../site";
+import { DEMO_URL, DEPLOY_URL, DOCS_URL } from "../../site";
+const pills = ["Sign-in with email codes", "Companies and roles", "AI agent with approvals", "Live updates"];
 ---
 <section class="relative overflow-hidden">
-  <!-- The globe sits in a band of fixed height at the bottom, so long copy never runs into it. -->
   <div class="absolute inset-x-0 bottom-0 h-[34rem] mask-radial-from-50% mask-radial-to-90% sm:h-[40rem] lg:h-[46rem]">
     <DitherOrb />
   </div>
   <Wrapper class="relative flex flex-col pt-36 pb-56 sm:pt-40 sm:pb-64 lg:min-h-svh lg:pb-72">
-    <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
-      <p class="text-xs tracking-wide text-muted-foreground">Open source · Runs on Cloudflare</p>
-      <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-        <span class="block">All the world's a stage.</span>{" "}
-        <span class="block text-muted-foreground">Build the apps that run it.</span>
+    <div class="flex max-w-3xl flex-col items-start">
+      <p class="flex items-center gap-3 text-xs tracking-wide text-muted-foreground">
+        <Badge variant="outline">Open source</Badge>
+        A Cloudflare stack for business apps and AI agents
+      </p>
+      <h1 class="mt-6 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+        <span class="block">Cloudflare-native</span>{" "}
+        <span class="block text-muted-foreground">business app framework.</span>
       </h1>
       <p class="mt-6 max-w-xl text-base text-muted-foreground">
-        OpenAct is an open source framework for business apps. It comes with Projects. Build more apps with your AI coding agent. You own the code and the data.
+        OpenAct is a core plus apps. Workers run the code. D1 holds the data. R2 holds the files. Durable Objects keep every page live. You deploy it to your own Cloudflare account.
       </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-2">
-        <Button href={DEMO_URL} variant="accent" size="sm">Try the demo</Button>
-        <Button href={DEPLOY_URL} variant="muted" size="sm">Deploy to Cloudflare</Button>
+      <ul class="mt-8 flex flex-wrap gap-2" role="list">
+        {pills.map((pill) => <li><Badge variant="outline">{pill}</Badge></li>)}
+      </ul>
+      <div class="mt-8 flex flex-wrap gap-2">
+        <Button href={DEPLOY_URL} variant="accent" size="sm">Get OpenAct for Cloudflare</Button>
+        <Button href={DEMO_URL} variant="muted" size="sm">Live demo</Button>
+        <Button href={DOCS_URL} variant="link" size="sm">Documentation</Button>
       </div>
-      <p class="mt-4 text-xs text-muted-foreground">Apache License 2.0. The demo is free. You do not need a password.</p>
+      <p class="mt-4 text-xs text-muted-foreground">Free under the Apache License 2.0. The demo needs no password.</p>
     </div>
   </Wrapper>
 </section>

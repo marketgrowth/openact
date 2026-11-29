@@ -1,6 +1,6 @@
 // Writes a Markdown copy of each page, and llms.txt, after the site builds.
 // The copies use the same converter as the AI view in the browser (src/scripts/markdown.mjs), so they match the page.
-//   /index.md, /build.md, /producer.md, /contribute.md  and  /llms.txt
+//   /index.md, /open-source.md, /build.md, /producer.md, /contribute.md  and  /llms.txt
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -9,7 +9,8 @@ import { toMarkdown } from "../src/scripts/markdown.mjs";
 
 const ORIGIN = "https://openact.ing";
 const PAGES = [
-  { html: "index.html", md: "index.md", path: "/", about: "what OpenAct is, the free core, the demo, the Director apps and the plans" },
+  { html: "index.html", md: "index.md", path: "/", about: "what OpenAct is on Cloudflare, what is inside, what it runs on, the plans and the questions people ask" },
+  { html: "open-source.html", md: "open-source.md", path: "/open-source", about: "the open source core, the demo tour, the Director apps and the plans" },
   { html: "build.html", md: "build.md", path: "/build", about: "how to build your own apps on the free core with a coding agent" },
   { html: "producer.html", md: "producer.md", path: "/producer", about: "Producer, the done-for-you plan: we build your custom app with you" },
   { html: "contribute.html", md: "contribute.md", path: "/contribute", about: "how to help build OpenAct" }

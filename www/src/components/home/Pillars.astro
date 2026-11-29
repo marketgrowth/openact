@@ -1,0 +1,30 @@
+---
+// Four reasons to choose the stack. After MakerKit's value pillars.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import { DOCS_URL } from "../../site";
+const pillars = [
+  { title: "Fast to change", text: "Run it on your computer with one command. Change a file and see the result. Deploy when you are ready." },
+  { title: "A stack agents know", text: "React, Hono, Tailwind CSS and shadcn/ui are common. Your coding agent already knows how to write them." },
+  { title: "A small core", text: "The core handles sign-in, companies, roles, email and files. An app adds only its own features." },
+  { title: "Made for agents", text: "The repository has rules for AI coding agents. The Projects agent follows roles and waits for approval on risky changes." }
+];
+---
+<section id="why" aria-labelledby="why-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <Heading id="why-title" muted="Built for people and their agents.">A stack that stays small.</Heading>
+    </div>
+    <dl class="mt-16 grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-12 lg:grid-cols-4 lg:gap-x-8">
+      {pillars.map((p) => (
+        <div class="border-t border-muted pt-6">
+          <dt class="text-base font-medium text-foreground">{p.title}</dt>
+          <dd class="mt-2 text-sm text-muted-foreground">{p.text}</dd>
+        </div>
+      ))}
+    </dl>
+    <Button href={`${DOCS_URL}/getting-started`} variant="link" class="mt-12">Read the getting started guide <Icon name="arrow-right" /></Button>
+  </Wrapper>
+</section>

@@ -1,0 +1,31 @@
+---
+// The parts that every business app needs. After MakerKit's application foundation grid.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Icon from "../ui/Icon.astro";
+import { DOCS_URL } from "../../site";
+const items = [
+  { title: "Sign-in without passwords", text: "People type an email address and get a 6-digit code. Resend sends it. You choose open or invite-only sign-up.", href: "getting-started" },
+  { title: "Companies", text: "One install holds many companies. Each has its own people, logo, email domain and AI defaults.", href: "companies" },
+  { title: "Roles and permissions", text: "Owners, admins, members and guests. Each app declares its permissions, and the core checks them on every request.", href: "permissions" },
+  { title: "Workspaces", text: "Limit what a member sees. Owners and admins see all workspaces. Members see only theirs.", href: "workspaces" },
+  { title: "Agents with limits", text: "The agent acts for one person and never exceeds their role. Deletes and people changes wait for approval. Agent access works over MCP.", href: "agent-access" },
+  { title: "Plans and billing", text: "A hosted site charges with Stripe. A deploy of your own uses a license key. One price per company, with no seats.", href: "plans" }
+];
+---
+<section id="foundation" aria-labelledby="foundation-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <Heading id="foundation-title" muted="Your app adds the rest.">Start with the parts every app needs.</Heading>
+    </div>
+    <div class="mt-16 grid grid-cols-1 gap-px border-y border-muted bg-muted md:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <a href={`${DOCS_URL}/${item.href}`} class="group flex flex-col bg-background p-6 transition-colors duration-300 hover:bg-muted/40 sm:p-8">
+          <h3 class="text-base font-medium text-foreground">{item.title}</h3>
+          <p class="mt-3 text-sm text-muted-foreground">{item.text}</p>
+          <span class="mt-8 inline-flex items-center gap-2 text-sm text-foreground">Explore the docs <Icon name="arrow-right" class="size-4 duration-300 group-hover:translate-x-1" /></span>
+        </a>
+      ))}
+    </div>
+  </Wrapper>
+</section>

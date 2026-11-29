@@ -1,0 +1,16 @@
+---
+// The questions people ask before they choose OpenAct. After MakerKit's FAQ.
+import Faq from "../ui/Faq.astro";
+import { DOCS_URL } from "../../site";
+const items = [
+  { q: "What is OpenAct?", a: "OpenAct is an open source framework for business apps on Cloudflare. It is a core plus apps. The core gives every app sign-in, companies, roles, live updates, email and files. Projects is the first app." },
+  { q: "Is it a template?", a: "No. A template is a copy that you edit. OpenAct is a core that you keep up to date, and apps that you add on top. You add an app with one command, or build your own with your coding agent. Read the <a href=\"" + DOCS_URL + "/apps\">apps guide</a>." },
+  { q: "Why D1 and not Postgres?", a: "D1 runs next to your Worker, so you have no database server to run. Every row has a company ID, and the tests check that one company never sees the data of another." },
+  { q: "Where do my data and files live?", a: "In your own Cloudflare account. D1 holds the data and R2 holds the files. MarketGrowth does not hold them." },
+  { q: "How do I deploy it?", a: "Use the Deploy to Cloudflare button. It copies the repository to your account and sets up the bindings. Then add your Resend key and an auth secret. Read <a href=\"" + DOCS_URL + "/getting-started\">Getting started</a>." },
+  { q: "Which AI models can the agent use?", a: "Workers AI is the default, so you need no extra key. A company can use Anthropic or OpenAI with its own key. Every request goes through AI Gateway." },
+  { q: "Can I change how it looks?", a: "Yes. The app uses shadcn/ui, Tailwind CSS and Lucide icons. Each deploy carries your app name, logo, sign-in page and legal links. The <a href=\"https://design.openact.ing\">Promptbook</a> sets the design rules for new apps." },
+  { q: "What does it cost?", a: "The core and Projects are free under the Apache License 2.0. Director adds paid apps for one price per company. Producer is a custom app that we build with you. See the plans above." }
+];
+---
+<Faq id="questions" title="Before you choose OpenAct." intro="Short answers to common questions." items={items} />

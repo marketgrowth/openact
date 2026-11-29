@@ -1,0 +1,36 @@
+---
+// What you pay for hosting. After MakerKit's cost breakdown. It names no price: Cloudflare sets the prices, and they change.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import { DEPLOY_URL } from "../../site";
+const parts = [
+  ["Workers", "Run the app and the API."],
+  ["D1", "Holds users, companies and project data."],
+  ["R2", "Holds task attachments up to 25 MB."],
+  ["Durable Objects", "Hold the live room for each project. Idle rooms hibernate."],
+  ["Vectorize", "Searches by meaning."],
+  ["Workers AI and AI Gateway", "Run the agent, with logs, caching and rate limits."]
+];
+---
+<section id="hosting" aria-labelledby="hosting-title">
+  <Wrapper class="grid grid-cols-1 gap-y-12 py-24 lg:grid-cols-3">
+    <div class="lg:pr-8">
+      <Heading id="hosting-title" muted="No seat fees.">You pay Cloudflare.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">OpenAct runs in your own Cloudflare account. Cloudflare bills you for what you use. Idle live rooms cost almost nothing.</p>
+      <Button href="https://developers.cloudflare.com/workers/platform/pricing/" variant="link" class="mt-8">See Cloudflare pricing <Icon name="arrow-up-right" /></Button>
+    </div>
+    <div class="lg:col-span-2">
+      <ul class="flex flex-col divide-y divide-muted border-y border-muted" role="list">
+        {parts.map(([name, text]) => (
+          <li class="flex flex-col gap-1 py-5 sm:flex-row sm:gap-8">
+            <span class="w-64 shrink-0 text-base text-foreground">{name}</span>
+            <span class="text-sm text-muted-foreground">{text}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-xs text-muted-foreground">Resend, Stripe and any AI provider you add bill you on their own. <a class="underline underline-offset-4" href={DEPLOY_URL}>Deploy to Cloudflare</a> to start.</p>
+    </div>
+  </Wrapper>
+</section>

@@ -16,11 +16,11 @@ import ViewSwitcher from "./ui/ViewSwitcher.astro";
 import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL } from "../site";
 
 interface Props {
-  /** The page that shows the header. "home" links to sections on the same page. */
-  page: "home" | "contribute" | "other";
+  /** The page that shows the header. "open-source" links to sections on the same page. */
+  page: "home" | "open-source" | "contribute" | "other";
 }
 const { page } = Astro.props;
-const home = page === "home" ? "" : "/";
+const home = page === "open-source" ? "" : "/open-source";
 
 type IconName = "layout-grid" | "presentation" | "files" | "tag" | "code" | "briefcase" | "book-open" | "palette" | "git-branch";
 type MenuLink = { label: string; description: string; href: string; icon: IconName; newTab?: boolean };

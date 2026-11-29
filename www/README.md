@@ -8,9 +8,9 @@ This folder is its own project. You can build and deploy it from here. You do no
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file for each page. `index.astro` is `/`, `contribute.astro` is `/contribute`, `design.astro` is `/design`, `build.astro` is `/build`, `producer.astro` is `/producer`, `404.astro` is the page for an address that does not exist. |
+| `src/pages/` | One file for each page. `index.astro` is `/`, `open-source.astro` is `/open-source`, `contribute.astro` is `/contribute`, `design.astro` is `/design`, `build.astro` is `/build`, `producer.astro` is `/producer`, `404.astro` is the page for an address that does not exist. |
 | `src/layouts/Site.astro` | The layout for marketing pages: head tags, fonts, the theme, header and footer. |
-| `src/components/` | The header, the footer and the logo. `ui/` holds the shadcn/ui-style parts (Button, Badge, Heading, Faq, Window, ThemeSwitcher). `art/` holds the dithered WebGL canvases and line shapes. `home/` has one file for each home page section. `build/` holds the parts that `/build` and `/producer` share, such as `Ideas.astro` ("What you could build"). |
+| `src/components/` | The header, the footer and the logo. `ui/` holds the shadcn/ui-style parts (Button, Badge, Heading, Faq, Window, ThemeSwitcher). `art/` holds the dithered WebGL canvases and line shapes. `home/` has one file for each home page section. `open-source/` has one file for each section of the open source page. `build/` holds the parts that `/build` and `/producer` share, such as `Ideas.astro` ("What you could build"). |
 | `src/styles/` | `global.css` holds Tailwind CSS and the theme tokens, in shadcn/ui names (`background`, `foreground`, `muted`, `muted-foreground` and more), for the light and dark themes. `drawer.css` and `contribute.css` belong to one part each. |
 | `src/scripts/` | Scripts that components share, such as `tabs.ts`. |
 | `scripts/` | `make-art.py` makes the still dithered pictures in `public/images/art/`. `check-orphans.py` checks for orphan words. |

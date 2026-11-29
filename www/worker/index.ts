@@ -28,6 +28,10 @@ export default {
       return env.ASSETS.fetch(request);
     }
     if (isDesignPage(url.pathname)) return Response.redirect(`https://${DESIGN_HOST}/`, 301);
+    if (url.pathname === "/open-source/") {
+      url.pathname = "/open-source";
+      return Response.redirect(url.toString(), 301);
+    }
     if (isContributeRoute(url.pathname)) return handleContribute(request, env);
     if (url.pathname === PRODUCER_API) return handleProducer(request, env);
     return env.ASSETS.fetch(request);

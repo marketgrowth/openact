@@ -1,0 +1,36 @@
+---
+// The home page at https://openact.ing. Each section is a component in src/components/open-source/.
+// The layout follows the Buio theme: hero, a row of services, features, tabs, numbers, people, pricing, questions and a closing call.
+import Site from "../layouts/Site.astro";
+import Hero from "../components/open-source/Hero.astro";
+import Stack from "../components/open-source/Stack.astro";
+import Platform from "../components/open-source/Platform.astro";
+import Tour from "../components/open-source/Tour.astro";
+import Code from "../components/open-source/Code.astro";
+import Numbers from "../components/open-source/Numbers.astro";
+import Scale from "../components/open-source/Scale.astro";
+import Audience from "../components/open-source/Audience.astro";
+import Director from "../components/open-source/Director.astro";
+import Plans from "../components/open-source/Plans.astro";
+import Closer from "../components/open-source/Closer.astro";
+---
+<Site
+  page="open-source"
+  path="/open-source"
+  title="OpenAct: open source business apps on Cloudflare"
+  description="OpenAct is an open source framework for business apps on Cloudflare. It comes with a Projects app and runs in your own Cloudflare account. Try the free demo."
+  ogTitle="Build the apps that run your company"
+  ogDescription="OpenAct is an open source framework for business apps on Cloudflare. Try the free demo."
+>
+  <Hero />
+  <Stack />
+  <Platform />
+  <Tour />
+  <Code />
+  <Numbers />
+  <Scale />
+  <Audience />
+  <Director />
+  <Plans />
+  <Closer />
+</Site>
