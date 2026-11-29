@@ -65,9 +65,9 @@ const menus: Menu[] = [
     footer: { text: "Producer: $4,800 per custom app." }
   }
 ];
-const links = [
+const links: { label: string; href: string; current?: boolean; open?: boolean }[] = [
   { label: "Docs", href: DOCS_URL },
-  { label: "Contribute", href: "/contribute", current: page === "contribute" }
+  { label: "Contribute", href: "/contribute", current: page === "contribute", open: page !== "contribute" }
 ];
 ---
 <header id="site-header" class="fixed inset-x-0 top-0 z-100">
@@ -95,7 +95,7 @@ const links = [
             </button>
           ))}
           {links.map((link) => (
-            <a href={link.href} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
+            <a href={link.href} data-mm-item data-contribute-open={link.open ? "" : undefined} aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
           ))}
 
           <!-- The one floating panel that every menu shares -->
@@ -184,7 +184,7 @@ const links = [
           </details>
         ))}
         {links.map((link) => (
-          <a href={link.href} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
+          <a href={link.href} data-contribute-open={link.open ? "" : undefined} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
         ))}
       </div>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-4">

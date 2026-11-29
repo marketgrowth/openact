@@ -1,6 +1,7 @@
 import {
   CONTRIBUTE_API,
   X402_NETWORKS,
+  contributeDestination,
   decodeHeader,
   encodeHeader,
   formatUsd,
@@ -107,7 +108,7 @@ export function contributeOptions(env: ContributeEnv, origin: string): Contribut
 
 /* Stripe Checkout, through the REST API. No SDK. */
 
-async function startCheckout(env: ContributeEnv, origin: string, cents: number, frequency: Frequency): Promise<string> {
+async function startCheckout(env: ContributeEnv, origin: string, cents: number, frequency: Frequency, destination: string, goal: string): Promise<string> {
   const key = (env.STRIPE_SECRET_KEY || "").trim();
   if (!key) throw new Problem(404, "Card contributions are not set up yet. Pay with USDC, or try again later.");
   const monthly = frequency === "monthly";
@@ -117,18 +118,21 @@ async function startCheckout(env: ContributeEnv, origin: string, cents: number, 
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(cents),
     "line_items[0][price_data][product_data][name]": `${monthly ? "Monthly contribution" : "Contribution"} to OpenAct`,
-    "line_items[0][price_data][product_data][description]": "Helps build OpenAct, the open source framework for agentic business apps.",
+    "line_items[0][price_data][product_data][description]": `Helps build ${goal}.`,
     success_url: `${origin}/contribute?thanks=card`,
     cancel_url: `${origin}/contribute`,
     "metadata[source]": "openact-contribute",
-    "metadata[frequency]": frequency
+    "metadata[frequency]": frequency,
+    "metadata[destination]": destination
   });
   if (monthly) {
     form.set("line_items[0][price_data][recurring][interval]", "month");
     form.set("subscription_data[metadata][source]", "openact-contribute");
+    form.set("subscription_data[metadata][destination]", destination);
   } else {
     form.set("submit_type", "pay");
     form.set("payment_intent_data[metadata][source]", "openact-contribute");
+    form.set("payment_intent_data[metadata][destination]", destination);
   }
   const headers: Record<string, string> = { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" };
   const account = (env.STRIPE_ACCOUNT || "").trim();
@@ -232,12 +236,15 @@ export async function handleContribute(request: Request, env: ContributeEnv): Pr
       // Only the Contribute page starts a checkout. A browser always sends Origin on a POST.
       const from = request.headers.get("origin");
       if (from && from !== origin && !isLocal(from)) throw new Problem(403, "Start the checkout from the Contribute page.");
-      const body = (await request.json().catch(() => null)) as { amount?: unknown; frequency?: unknown } | null;
+      const body = (await request.json().catch(() => null)) as { amount?: unknown; frequency?: unknown; destination?: unknown } | null;
       if (!body || typeof body !== "object") throw new Problem(400, "Send the amount as JSON.");
       const cents = readAmount(body.amount);
       const frequency = body.frequency === undefined ? "once" : body.frequency;
       if (frequency !== "once" && frequency !== "monthly") throw new Problem(400, "Frequency must be once or monthly.");
-      return json({ url: await startCheckout(env, origin, cents, frequency) });
+      // No destination means the first one, so older pages and agents still work.
+      const destination = contributeDestination(body.destination === undefined ? "openact" : body.destination);
+      if (!destination) throw new Problem(400, "Choose where your contribution goes.");
+      return json({ url: await startCheckout(env, origin, cents, frequency, destination.id, destination.goal) });
     }
 
     if (url.pathname === X402_PATH && (request.method === "GET" || request.method === "POST")) return await x402(request, env, origin);

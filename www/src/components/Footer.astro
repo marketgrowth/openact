@@ -24,7 +24,7 @@ const columns = [
       { label: "Pricing", href: page === "home" ? "#pricing" : "/#pricing" },
       { label: "Build your own apps", href: "/build" },
       { label: "Producer", href: "/producer" },
-      { label: "Contribute", href: "/contribute", current: page === "contribute" }
+      { label: "Contribute", href: "/contribute", current: page === "contribute", open: page !== "contribute" }
     ]
   },
   {
@@ -61,10 +61,11 @@ const columns = [
             <nav aria-label={col.title}>
               <h3 class="text-base text-foreground">{col.title}</h3>
               <ul class="mt-4 space-y-2">
-                {col.links.map((link: { label: string; href: string; current?: boolean; newTab?: boolean }) => (
+                {col.links.map((link: { label: string; href: string; current?: boolean; newTab?: boolean; open?: boolean }) => (
                   <li>
                     <a
                       href={link.href}
+                      data-contribute-open={link.open ? "" : undefined}
                       aria-current={link.current ? "page" : undefined}
                       target={link.newTab ? "_blank" : undefined}
                       rel={link.newTab ? "noopener" : undefined}
