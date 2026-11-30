@@ -4,7 +4,29 @@ import Carousel from "./Carousel.astro";
 import { DOCS_URL } from "../../site";
 const core = [
   { title: "Sign-in without passwords", text: "People type an email address and get a 6-digit code. Your name, logo, quote and legal links make the page yours.", img: "signin", height: 900, alt: "The OpenAct sign-in page, with a quote beside an email form." },
-  { title: "Apps for each company", text: "A company owner turns apps on or off. Projects is free. Docs and Advisory come with Director. The app directory lists more.", img: "apps", height: 815, alt: "The OpenAct Apps page. Projects, Docs and Advisory are on in the company, and the directory lists more apps." }
+  { title: "Apps for each company", text: "A company owner turns apps on or off. Projects is free. Docs and Advisory come with Director. The app directory lists more.", img: "apps", height: 815, alt: "The OpenAct Apps page. Projects, Docs and Advisory are on in the company, and the directory lists more apps." },
+  {
+    title: "Static pages in plain files",
+    text: "Each page is one file in src/pages. No CMS sits between your agent and your site. An agent edits a file, and the next deploy ships it.",
+    alt: "A file tree of a static website. The src/pages folder holds one file for each page.",
+    tree: [
+      { depth: 0, name: "www/" },
+      { depth: 1, name: "src/" },
+      { depth: 2, name: "pages/" },
+      { depth: 3, name: "index.astro", note: "Home" },
+      { depth: 3, name: "features.astro", note: "Features" },
+      { depth: 3, name: "pricing.astro", note: "Pricing" },
+      { depth: 3, name: "apps-roadmap.astro", note: "Apps Roadmap" },
+      { depth: 3, name: "contribute.astro", note: "Contribute" },
+      { depth: 2, name: "components/", note: "Shared parts" },
+      { depth: 2, name: "layouts/", note: "Page frames" },
+      { depth: 1, name: "public/images/", note: "Screenshots and logos" },
+      { depth: 1, name: "worker/index.ts", note: "Forms and routes" }
+    ]
+  },
+  { title: "Site settings: your brand", text: "The site owner sets the app name, the logo and the Submit issues link that everyone on the site sees.", img: "site-branding", height: 900, alt: "Site settings, Branding section, with fields for the app name, the logo and the Submit issues link." },
+  { title: "Site settings: the sign-in page", text: "Set the heading, the credit, the legal links and the background of the sign-in page.", img: "site-signin", height: 900, alt: "Site settings, Sign-in page section, with fields for the heading, credit, legal links and background." },
+  { title: "Company settings", text: "Each company has its own name, logo, type and email domain for auto-join.", img: "set-general", height: 900, alt: "Company settings, General section, with the company name, type, logo and email domain." }
 ];
 const projects = [
   { title: "A board with your own columns", text: "Drag cards between columns. Each column says what it means, so progress and late checks keep working. Every open page shows changes at once.", img: "board", height: 900, alt: "The OpenAct Projects board. Tasks sit in Backlog, To do, In progress and Review columns." },
