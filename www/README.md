@@ -96,6 +96,21 @@ npx wrangler secret put PRODUCER_FROM --config www/wrangler.jsonc
 
 The form has a honeypot box and a limit of 5 posts per hour from one IP address. Without JavaScript, the drawer still opens and the form still posts.
 
+## The home page hero A/B test
+
+The home page hero has two versions. The Worker (`worker/ab.ts`) serves one to each visitor, 50 / 50, and keeps it in the `oa_hero` cookie for 30 days. The cookie holds only `a` or `b`.
+
+| Version | Headline |
+| --- | --- |
+| A | Build your brand. Monetize your apps. Own everything. |
+| B | Turn your brand into a digital business. |
+
+- Both versions come from `src/components/home/Hero.astro`. Version A is `/`. Version B is built at `/v/hero-b`, and the Worker sends anyone who opens that address to `/`.
+- Add `?hero=a` or `?hero=b` to `/` to see one version and keep it.
+- Search engines and AI crawlers always get version A, with no cookie.
+- Each event carries the version: `home_view`, `demo_click` and `deploy_click` (`src/scripts/track.ts`, `worker/event.ts`). Compare click rates for each version in Workers Logs, or in Analytics Engine when the `EVENTS` binding exists. The version is the fourth blob.
+- To end the test, set the winner in `src/pages/index.astro` and `Hero.astro`. Then delete `worker/ab.ts`, `src/pages/v/hero-b.astro` and the two lines in `worker/index.ts`.
+
 ## The Contact drawer
 
 "Contact" in the header opens a side drawer on every page (`src/components/ContactDrawer.astro`, script `public/contact.js`). The form posts to `/api/contact` (`worker/contact.ts`). The Worker emails the message through [Resend](https://resend.com). Reply-To is the visitor.

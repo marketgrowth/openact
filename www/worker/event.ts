@@ -1,5 +1,5 @@
 /*
- * Site events at https://openact.ing. src/scripts/track.ts sends POST /api/event for each click on a link to the demo.
+ * Site events at https://openact.ing. src/scripts/track.ts sends POST /api/event for each click on a link to the demo or to Deploy to Cloudflare, and once for each home page view.
  * The Worker checks the event, writes one structured line to Workers Logs (observability is on in wrangler.jsonc) and, when the EVENTS binding exists, one data point to Workers Analytics Engine.
  * It stores no IP address and no user agent. The answer is always 204, so a failed event never shows in the page.
  * To chart the events, add the Analytics Engine binding that wrangler.jsonc shows in a comment, then query the dataset.
@@ -8,7 +8,7 @@
 export const EVENT_API = "/api/event";
 
 /** The events that the site sends. The Worker drops any other name. */
-const EVENTS = new Set(["demo_click"]);
+const EVENTS = new Set(["demo_click", "deploy_click", "home_view"]);
 
 export interface EventEnv {
   /** Optional. A Workers Analytics Engine dataset. Without it, events go to Workers Logs only. */
@@ -32,8 +32,10 @@ export async function handleEvent(request: Request, env: EventEnv): Promise<Resp
     const label = clean(body.label, 60);
     const location = clean(body.location, 60);
     const path = clean(body.path, 100);
-    console.log(JSON.stringify({ type: "site_event", event, label, location, path }));
-    env.EVENTS?.writeDataPoint({ indexes: [event], blobs: [label, location, path], doubles: [1] });
+    // The home page hero A/B test: "a" or "b". Empty on other pages.
+    const variant = ["a", "b"].includes(clean(body.variant, 8)) ? clean(body.variant, 8) : "";
+    console.log(JSON.stringify({ type: "site_event", event, label, location, path, variant }));
+    env.EVENTS?.writeDataPoint({ indexes: [event], blobs: [label, location, path, variant], doubles: [1] });
   } catch {
     // Bad input is dropped.
   }
