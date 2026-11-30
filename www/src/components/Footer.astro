@@ -21,13 +21,11 @@ const columns = [
     title: "Product",
     links: [
       { label: "Features", href: "/features", current: page === "features" },
-      { label: "Demo", href: DEMO_URL },
       { label: "Pricing", href: "/pricing", current: page === "pricing" },
       { label: "Apps Catalog", href: `${DOCS_URL}/directory` },
       { label: "Apps Roadmap", href: "/apps-roadmap", current: page === "roadmap" },
       { label: "Build your own apps", href: "/build" },
       { label: "Producer", href: "/producer" },
-      { label: "Contact", href: "#contact" },
       { label: "Contribute", href: "/contribute", current: page === "contribute", open: page !== "contribute" }
     ]
   },
@@ -44,7 +42,9 @@ const columns = [
     title: "Deploy",
     links: [
       { label: "Deploy to Cloudflare", href: DEPLOY_URL },
-      { label: "Apache License 2.0", href: LICENSE_URL }
+      { label: "Apache License 2.0", href: LICENSE_URL },
+      { label: "Demo", href: DEMO_URL, rule: true },
+      { label: "Contact", href: "#contact" }
     ]
   }
 ];
@@ -65,8 +65,8 @@ const columns = [
             <nav aria-label={col.title}>
               <h3 class="text-base text-foreground">{col.title}</h3>
               <ul class="mt-4 space-y-2">
-                {col.links.map((link: { label: string; href: string; current?: boolean; newTab?: boolean; open?: boolean }) => (
-                  <li>
+                {col.links.map((link: { label: string; href: string; current?: boolean; newTab?: boolean; open?: boolean; rule?: boolean }) => (
+                  <li class:list={link.rule && "mt-4 border-t border-muted pt-4"}>
                     <a
                       href={link.href}
                       data-contribute-open={link.open ? "" : undefined}
