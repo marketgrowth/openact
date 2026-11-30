@@ -4,7 +4,6 @@
 import Wrapper from "../ui/Wrapper.astro";
 import Heading from "../ui/Heading.astro";
 import Button from "../ui/Button.astro";
-import Badge from "../ui/Badge.astro";
 import Icon from "../ui/Icon.astro";
 import { DEPLOY_URL } from "../../site";
 import { CHECKOUT_API, DIRECTOR_PRICES } from "../../pricing";
@@ -40,13 +39,12 @@ const producer = ["Everything in Director", "Done for you: we install and manage
         </ul>
       </div>
       <div class="flex flex-col border-t border-foreground pt-6" data-billing>
-        <h3 class="flex items-center gap-4 text-base text-foreground">
-          Director
-          <Badge>Free on the demo</Badge>
-        </h3>
-        <div class="mt-6 inline-flex w-fit rounded-lg border border-muted p-0.5" role="group" aria-label="Billing period">
-          <button type="button" data-billing-set="yearly" aria-pressed="true" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Annual</button>
-          <button type="button" data-billing-set="monthly" aria-pressed="false" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Monthly</button>
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-base text-foreground">Director</h3>
+          <div class="inline-flex w-fit rounded-lg border border-muted p-0.5" role="group" aria-label="Billing period">
+            <button type="button" data-billing-set="yearly" aria-pressed="true" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Annual</button>
+            <button type="button" data-billing-set="monthly" aria-pressed="false" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Monthly</button>
+          </div>
         </div>
         <p class="mt-8 text-4xl font-medium tracking-tight text-foreground" data-billing-panel="yearly">
           {yearly.price}<span class="font-sans text-sm font-normal tracking-normal text-muted-foreground"> {yearly.period}</span>
