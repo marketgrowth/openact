@@ -1,33 +1,21 @@
 ---
-// Two screens side by side. After MakerKit's "workspace for your users, admin area for you".
-import Wrapper from "../ui/Wrapper.astro";
-import Heading from "../ui/Heading.astro";
+// Company settings in a carousel. Replaces the old "Teams work here" pair.
+import Carousel from "./Carousel.astro";
 import { DOCS_URL } from "../../site";
-const pair = [
-  { img: "board", height: 900, title: "The workspace", text: "Projects, with a board, a timeline and a calendar, and roles for every person.", link: "Read about workspaces", href: "workspaces", alt: "The OpenAct Projects board with columns of tasks." },
-  { img: "apps", height: 815, title: "Company administration", text: "Owners turn apps on or off, with permission checks on every request.", link: "Read about permissions", href: "permissions", alt: "The OpenAct Apps page, where a company owner turns apps on or off." }
+const slides = [
+  { title: "General", text: "Set the company name, the legal name, the type, the logo and the email domain for auto-join.", img: "set-general", height: 900, alt: "Company settings, General section, with the company name, type, logo and email domain." },
+  { title: "People", text: "Invite people by email as owners, admins, members or guests. Choose if members can invite too.", img: "set-people", height: 900, alt: "Company settings, People section, with an invite form and a list of roles." },
+  { title: "Workspaces", text: "Split the work by brand, business unit, location or region. Apps keep their work per workspace.", img: "set-workspaces", height: 900, alt: "Company settings, Workspaces section, with a form to add a workspace and a list of workspaces." },
+  { title: "Apps", text: "Turn apps on or off for everyone in the company. An app that is off keeps its data.", img: "set-apps", height: 900, alt: "Company settings, Apps section, with a switch for each app." },
+  { title: "Permissions", text: "Choose what each role can do in each app. Every request is checked on the server.", img: "set-permissions", height: 900, alt: "Company settings, Permissions section, with a box for each role and permission." },
+  { title: "AI provider", text: "Pick the AI model for the company, or let members use their own key.", img: "set-ai", height: 900, alt: "Company settings, AI provider section, with a provider choice and a switch for member keys." }
 ];
 ---
-<section id="pair" aria-labelledby="pair-title">
-  <Wrapper class="py-24">
-    <div class="max-w-2xl">
-      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">From sign-up to support</p>
-      <Heading id="pair-title" class="mt-4" muted="Owners steer here.">Teams work here.</Heading>
-      <p class="mt-6 text-base text-muted-foreground">People plan and work in the app. Owners and admins manage companies, apps and roles in a separate area.</p>
-    </div>
-    <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
-      {pair.map((p, i) => (
-        <figure>
-          <div class="border border-muted">
-            <img class="only-light block h-auto w-full" src={`/images/${p.img}-light.webp`} width="1440" height={p.height} alt={p.alt} loading="lazy" />
-            <img class="only-dark h-auto w-full" data-md="skip" src={`/images/${p.img}-dark.webp`} width="1440" height={p.height} alt={p.alt} loading="lazy" />
-          </div>
-          <figcaption class="mt-4">
-            <p class="text-base font-medium text-foreground">{p.title}</p>
-            <p class="mt-1 text-sm text-muted-foreground">{p.text}{" "}<a class="text-foreground underline underline-offset-4" href={`${DOCS_URL}/${p.href}`}>{p.link}</a>.</p>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-  </Wrapper>
-</section>
+<Carousel
+  id="pair"
+  title="Robust and scalable Core"
+  intro="Install the open-source core app, then build and deploy the primary app for your brand as the default app for your customers."
+  exploreLabel="Read about companies"
+  exploreHref={`${DOCS_URL}/companies`}
+  slides={slides}
+/>
