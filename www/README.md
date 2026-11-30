@@ -96,6 +96,19 @@ npx wrangler secret put PRODUCER_FROM --config www/wrangler.jsonc
 
 The form has a honeypot box and a limit of 5 posts per hour from one IP address. Without JavaScript, the drawer still opens and the form still posts.
 
+## The Contact drawer
+
+"Contact" in the header opens a side drawer on every page (`src/components/ContactDrawer.astro`, script `public/contact.js`). The form posts to `/api/contact` (`worker/contact.ts`). The Worker emails the message through [Resend](https://resend.com). Reply-To is the visitor.
+
+The form uses `RESEND_API_KEY`. It sends to `CONTACT_TO` and from `CONTACT_FROM`. When those are not set, it uses `PRODUCER_TO` and `PRODUCER_FROM`, so one setup serves both forms.
+
+```sh
+npx wrangler secret put CONTACT_TO --config www/wrangler.jsonc
+npx wrangler secret put CONTACT_FROM --config www/wrangler.jsonc
+```
+
+The form has a honeypot box and a limit of 5 posts per hour from one IP address. Without JavaScript, the drawer still opens and the form still posts.
+
 ## Deploy
 
 Workers Builds deploys this folder to the `openact-site` Worker when the `demo` branch changes:

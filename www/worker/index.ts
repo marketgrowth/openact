@@ -1,11 +1,12 @@
 import { handleContribute, isContributeRoute, type ContributeEnv } from "./contribute.ts";
+import { CONTACT_API, handleContact, type ContactEnv } from "./contact.ts";
 import { handleProducer, PRODUCER_API, type ProducerEnv } from "./producer.ts";
 import { CHECKOUT_API, handleCheckout, type CheckoutEnv } from "./checkout.ts";
 import { EVENT_API, handleEvent, type EventEnv } from "./event.ts";
 
 /*
  * The openact-site Worker at https://openact.ing.
- * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer), starts the Director checkout (/api/checkout), logs demo clicks (/api/event) and serves the files that Astro builds into dist/.
+ * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer) and the Contact form (/api/contact), starts the Director checkout (/api/checkout), logs demo clicks (/api/event) and serves the files that Astro builds into dist/.
  * The Promptbook (design.html) lives at https://design.openact.ing. That host shows it at "/", and openact.ing/design sends people there.
  * The files under /design/ (promptbook.md and promptbook.json) stay on both hosts, because the docs and agents link to them.
  */
@@ -13,7 +14,7 @@ import { EVENT_API, handleEvent, type EventEnv } from "./event.ts";
 const DESIGN_HOST = "design.openact.ing";
 const isDesignPage = (pathname: string) => pathname === "/design" || pathname === "/design/" || pathname === "/design.html";
 
-interface Env extends ContributeEnv, ProducerEnv, CheckoutEnv, EventEnv {
+interface Env extends ContributeEnv, ProducerEnv, ContactEnv, CheckoutEnv, EventEnv {
   ASSETS: Fetcher;
 }
 
@@ -35,6 +36,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (isContributeRoute(url.pathname)) return handleContribute(request, env);
+    if (url.pathname === CONTACT_API) return handleContact(request, env);
     if (url.pathname === PRODUCER_API) return handleProducer(request, env);
     if (url.pathname === CHECKOUT_API) return handleCheckout(request, env);
     if (url.pathname === EVENT_API) return handleEvent(request, env);
