@@ -2,7 +2,7 @@
 
 **All The World's A Stage**
 
-OpenAct is an open source platform on Cloudflare. It runs your marketing website, built without a CMS, and a paid premium app for your members. You can also build your own agentic business apps on it. The core, the UI and the Projects app are free and open source. Paid apps, Docs, Advisory and eSign, come with OpenAct Director and install from the app directory. Add more apps from the app directory, or build your own.
+OpenAct is an open source platform on Cloudflare. It runs your marketing website and a paid premium app for your members. You can also build your own agentic business apps on it. The core, the UI and the Projects app are free and open source. Paid apps, Docs, Advisory and eSign, come with OpenAct Director and install from the app directory. Add more apps from the app directory, or build your own.
 
 - **A suite of apps.** Projects is ready now, with Kanban, Gantt and calendar views, an AI agent and search. Docs is a company library of paper-size documents, Advisory is a marketplace of approved advisors, and eSign sends PDFs for signature. All three are in the OpenAct Director plan. Official apps for time tracking, contacts, events, support and more are under review in the [app directory](https://docs.openact.app/directory).
 - **A framework for your own apps.** Sign-in, companies, roles, permissions, live updates, email, files and the app shell are ready. Your app adds only its own features.
