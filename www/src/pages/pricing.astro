@@ -1,0 +1,25 @@
+---
+// The Pricing page at https://openact.ing/pricing. It holds the plans and the hosting cost. The Director prices are in src/pricing.ts.
+import Site from "../layouts/Site.astro";
+import Wrapper from "../components/ui/Wrapper.astro";
+import Heading from "../components/ui/Heading.astro";
+import Pricing from "../components/home/Pricing.astro";
+import Cost from "../components/home/Cost.astro";
+---
+<Site
+  page="pricing"
+  path="/pricing"
+  title="OpenAct pricing: free core, Director at $249 a year, no seats"
+  description="The OpenAct core and Projects are free. Director adds paid apps for $249 a year or $39 a month, with one price per company and no seats. See what Cloudflare hosting costs."
+  ogTitle="OpenAct pricing"
+  ogDescription="A free core. One price per company for paid apps. No seats."
+>
+  <section aria-labelledby="pricing-page-title">
+    <Wrapper class="pt-36 sm:pt-40">
+      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">Pricing</p>
+      <Heading tag="h1" size="hero" id="pricing-page-title" class="mt-4" muted="Pay for apps, not seats.">Free to start.</Heading>
+    </Wrapper>
+  </section>
+  <Pricing />
+  <Cost />
+</Site>

@@ -17,7 +17,7 @@ import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL } from "../site";
 
 interface Props {
   /** The page that shows the header. "open-source" links to sections on the same page. */
-  page: "home" | "open-source" | "features" | "contribute" | "other";
+  page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "other";
 }
 const { page } = Astro.props;
 const home = page === "open-source" ? "" : "/open-source";
@@ -38,10 +38,11 @@ const menus: Menu[] = [
         ]
       },
       {
-        title: "Plans",
+        title: "Apps Catalog",
         links: [
-          { label: "Director apps", description: "Docs and Advisory for teams", href: "/features#director", icon: "files" },
-          { label: "Pricing", description: "$249 a year or $39 a month, no seats", href: "/#pricing", icon: "tag" }
+          { label: "Browse the catalog", description: "Every app that is ready to install", href: `${DOCS_URL}/directory`, icon: "layout-grid" },
+          { label: "Director apps", description: "Docs, Advisory and eSign for teams", href: "/features#director", icon: "files" },
+          { label: "Apps Roadmap", description: "Planned apps, official and third-party", href: "/apps-roadmap", icon: "git-branch" }
         ]
       }
     ],
@@ -56,7 +57,6 @@ const menus: Menu[] = [
         links: [
           { label: "Build your own apps", description: "Your agent builds on the core", href: "/build", icon: "code" },
           { label: "Producer", description: "We build your app with you", href: "/producer", icon: "briefcase" },
-          { label: "Docs", description: "Guides for builders and owners", href: DOCS_URL, icon: "book-open" },
           { label: "Design system", description: "The Promptbook for app makers", href: DESIGN_URL, icon: "palette", newTab: true },
           { label: "GitHub", description: "The code, Apache License 2.0", href: GITHUB_URL, icon: "git-branch" }
         ]
@@ -66,8 +66,7 @@ const menus: Menu[] = [
   }
 ];
 const links: { label: string; href: string; current?: boolean; open?: boolean }[] = [
-  { label: "Docs", href: DOCS_URL },
-  { label: "Contribute", href: "/contribute", current: page === "contribute", open: page !== "contribute" }
+  { label: "Pricing", href: "/pricing", current: page === "pricing" }
 ];
 ---
 <header id="site-header" class="fixed inset-x-0 top-0 z-100">
@@ -95,7 +94,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
             </button>
           ))}
           {links.map((link) => (
-            <a href={link.href} data-mm-item data-contribute-open={link.open ? "" : undefined} aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
+            <a href={link.href} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
           ))}
 
           <!-- The one floating panel that every menu shares -->
@@ -184,7 +183,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
           </details>
         ))}
         {links.map((link) => (
-          <a href={link.href} data-contribute-open={link.open ? "" : undefined} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
+          <a href={link.href} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
         ))}
       </div>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
