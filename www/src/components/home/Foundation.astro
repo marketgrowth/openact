@@ -5,7 +5,8 @@ import Heading from "../ui/Heading.astro";
 import Icon from "../ui/Icon.astro";
 import { DOCS_URL } from "../../site";
 const items = [
-  { title: "Authentication in your app", text: "Email codes with no passwords, sessions, and open or invite-only sign-up. You can limit sign-up to your email domains.", href: "getting-started" },
+  { title: "A marketing website", text: "Publish your brand site on your own domain, with no CMS to run. Each page is a file that your agents write and update. Customers see your brand before they sign in. Pages, the built-in site app, is on the way.", href: "apps" },
+  { title: "A logged-in premium experience", text: "Members sign in with an email code and land in their own workspace. Put apps behind a plan, and take payment with Stripe. Sign-up can be open or invite-only.", href: "getting-started" },
   { title: "Companies, roles and workspaces", text: "One install holds many companies. Owners, admins, members and guests. Workspaces limit what a member sees.", href: "companies" },
   { title: "Plans and billing", text: "Stripe on a hosted site, or a license key on your own deploy. One price per company, with no seats.", href: "plans" },
   { title: "An admin area for the site owner", text: "A super admin sets the branding and turns apps on or off for the whole site. Each company owner picks what each role can do.", href: "permissions" },
@@ -16,9 +17,9 @@ const items = [
 <section id="foundation" aria-labelledby="foundation-title">
   <Wrapper class="py-24">
     <div class="max-w-2xl">
-      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">The application foundation</p>
-      <Heading id="foundation-title" class="mt-4" muted="Your apps add the rest.">Ready on day one.</Heading>
-      <p class="mt-6 text-base text-muted-foreground">Account flows, permissions and live updates are already connected. You keep your time for your own features.</p>
+      <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">The platform</p>
+      <Heading id="foundation-title" class="mt-4" muted="Your apps add the rest.">Website and app in one.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">Show your brand. Serve paying members. Add apps when you need them, or build your own.</p>
     </div>
     <div class="mt-16 grid grid-cols-1 gap-px border-y border-muted bg-muted md:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (

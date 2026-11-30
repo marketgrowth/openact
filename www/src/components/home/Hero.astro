@@ -6,7 +6,7 @@ import Badge from "../ui/Badge.astro";
 import Wrapper from "../ui/Wrapper.astro";
 import DitherOrb from "../art/DitherOrb.astro";
 import { DEMO_URL, DEPLOY_URL, DOCS_URL } from "../../site";
-const pills = ["Authentication", "Stripe billing", "Companies & roles", "Super admin"];
+const pills = ["No CMS", "Paid premium access", "Your own apps", "AI agents"];
 ---
 <section class="relative overflow-hidden" data-track-location="hero">
   <div class="absolute inset-x-0 bottom-0 h-[34rem] mask-radial-from-50% mask-radial-to-90% sm:h-[40rem] lg:h-[46rem]">
@@ -16,14 +16,15 @@ const pills = ["Authentication", "Stripe billing", "Companies & roles", "Super a
     <div class="flex max-w-3xl flex-col items-start">
       <p class="flex items-center gap-3 text-xs tracking-wide text-muted-foreground">
         <Badge variant="outline">Open source</Badge>
-        The stack for business apps built with AI agents
+        One platform for your brand site and your premium app
       </p>
       <h1 class="mt-6 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-        <span class="block">Business apps for your company.</span>{" "}
-        <span class="block text-muted-foreground">Running on your own Cloudflare.</span>
+        <span class="block">Show your brand.</span>
+        <span class="block">Sell premium access.</span>
+        <span class="block text-muted-foreground">One platform.</span>
       </h1>
       <p class="mt-6 max-w-xl text-base text-muted-foreground">
-        A lightweight stack where compute, files, live updates and email work together. Workers run the code. D1 holds the data. R2 holds the files. Durable Objects keep every page live. Your coding agent builds on rules, an MCP endpoint and a design system.
+        Deploy one platform for the whole digital experience. Customers see your brand on a marketing website. Members sign in to a paid premium app. The site has no CMS, so deploys are fast and dependencies are few. Your agents manage the content the way you want it built.
       </p>
       <ul class="mt-8 flex flex-wrap gap-2" role="list">
         {pills.map((pill) => <li><Badge variant="outline">{pill}</Badge></li>)}
