@@ -1,4 +1,5 @@
 import { handleContribute, isContributeRoute, type ContributeEnv } from "./contribute.ts";
+import { isHomeRoute, isVariantAddress, serveHome } from "./ab.ts";
 import { CONTACT_API, handleContact, type ContactEnv } from "./contact.ts";
 import { handleProducer, PRODUCER_API, type ProducerEnv } from "./producer.ts";
 import { CHECKOUT_API, handleCheckout, type CheckoutEnv } from "./checkout.ts";
@@ -6,7 +7,7 @@ import { EVENT_API, handleEvent, type EventEnv } from "./event.ts";
 
 /*
  * The openact-site Worker at https://openact.ing.
- * It sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer) and the Contact form (/api/contact), starts the Director checkout (/api/checkout), logs demo clicks (/api/event) and serves the files that Astro builds into dist/.
+ * It picks the home page hero for the A/B test (/), sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer) and the Contact form (/api/contact), starts the Director checkout (/api/checkout), logs demo clicks (/api/event) and serves the files that Astro builds into dist/.
  * The Promptbook (design.html) lives at https://design.openact.ing. That host shows it at "/", and openact.ing/design sends people there.
  * The files under /design/ (promptbook.md and promptbook.json) stay on both hosts, because the docs and agents link to them.
  */
@@ -35,6 +36,8 @@ export default {
       url.pathname = url.pathname.slice(0, -1);
       return Response.redirect(url.toString(), 301);
     }
+    if (isVariantAddress(url.pathname)) return Response.redirect(`${url.origin}/`, 302);
+    if (isHomeRoute(request, url.pathname)) return serveHome(request, env.ASSETS);
     if (isContributeRoute(url.pathname)) return handleContribute(request, env);
     if (url.pathname === CONTACT_API) return handleContact(request, env);
     if (url.pathname === PRODUCER_API) return handleProducer(request, env);
