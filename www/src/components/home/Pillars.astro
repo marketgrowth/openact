@@ -6,17 +6,17 @@ import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import { DOCS_URL } from "../../site";
 const pillars = [
-  { title: "Iterate faster", text: "One command runs the app on your computer, with a local D1 database. Change a file, see the result, and run the checks before you deploy." },
-  { title: "A modern React stack", text: "React 19, TypeScript, Tailwind CSS 4 and shadcn/ui, with Cloudflare services already connected." },
-  { title: "A lightweight foundation", text: "Hono on Workers, D1 for data and R2 for files. You own all the code. Nothing is hidden in a service that you rent." },
-  { title: "Deep AI agent integration", text: "Rules for coding agents in AGENTS.md, an MCP endpoint for agents that use your apps, and the Promptbook design rules." }
+  { title: "One home for your brand", text: "Your website and your member app share one deploy, one sign-in and one design. Customers see the same brand before and after they log in." },
+  { title: "Your members get their own app", text: "Each member signs in to a workspace for your business. Owners choose which apps each role can use." },
+  { title: "Your own account, your own data", text: "Everything runs on your Cloudflare account. You own the code, the data and the domain. Nothing is hidden in a service that you rent." },
+  { title: "Built for AI agents", text: "Agents write pages and do work for your members, with approval steps. Your coding agent builds new apps on rules, an MCP endpoint and a design system." }
 ];
 ---
 <section id="why" aria-labelledby="why-title">
   <Wrapper class="py-24">
     <div class="max-w-2xl">
       <Heading id="why-title" muted="A small core with clear rules.">Why teams pick OpenAct.</Heading>
-      <p class="mt-6 text-base text-muted-foreground">A short feedback loop. A focused codebase. Tools that give coding agents the context they need.</p>
+      <p class="mt-6 text-base text-muted-foreground">Reach customers with a website. Serve members with an app. Use one platform for both.</p>
     </div>
     <dl class="mt-16 grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-12 lg:grid-cols-4 lg:gap-x-8">
       {pillars.map((p) => (
@@ -26,6 +26,6 @@ const pillars = [
         </div>
       ))}
     </dl>
-    <Button href={`${DOCS_URL}/getting-started`} variant="muted" size="base" class="mt-12">Explore the development workflow <Icon name="arrow-right" /></Button>
+    <Button href={`${DOCS_URL}/getting-started`} variant="muted" size="base" class="mt-12">Explore how it works <Icon name="arrow-right" /></Button>
   </Wrapper>
 </section>

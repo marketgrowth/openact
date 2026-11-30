@@ -14,12 +14,12 @@ import Button from "../components/ui/Button.astro";
     <div data-status="unavailable" hidden>
       <h1 class="text-3xl font-medium tracking-tight text-foreground md:text-4xl">Checkout is not open yet.</h1>
       <p class="mt-4 text-base text-muted-foreground">You were not charged. Try the live demo now. It has Docs and Advisory on.</p>
-      <Button href="/#pricing" variant="default" size="base" class="mt-8">Back to pricing</Button>
+      <Button href="/pricing" variant="default" size="base" class="mt-8">Back to pricing</Button>
     </div>
     <div data-status="error" hidden>
       <h1 class="text-3xl font-medium tracking-tight text-foreground md:text-4xl">Stripe did not start the checkout.</h1>
       <p class="mt-4 text-base text-muted-foreground">You were not charged. Go back to pricing and try again in a minute.</p>
-      <Button href="/#pricing" variant="default" size="base" class="mt-8">Back to pricing</Button>
+      <Button href="/pricing" variant="default" size="base" class="mt-8">Back to pricing</Button>
     </div>
   </Wrapper>
 </Site>
