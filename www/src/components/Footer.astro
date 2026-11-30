@@ -6,7 +6,7 @@ import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, LICENSE_URL } from "../site";
 
 interface Props {
-  page: "home" | "open-source" | "features" | "contribute" | "other";
+  page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "other";
 }
 const { page } = Astro.props;
 const home = page === "open-source" ? "" : "/open-source";
@@ -22,7 +22,9 @@ const columns = [
     links: [
       { label: "Features", href: "/features", current: page === "features" },
       { label: "Demo", href: DEMO_URL },
-      { label: "Pricing", href: page === "home" ? "#pricing" : "/#pricing" },
+      { label: "Pricing", href: "/pricing", current: page === "pricing" },
+      { label: "Apps Catalog", href: `${DOCS_URL}/directory` },
+      { label: "Apps Roadmap", href: "/apps-roadmap", current: page === "roadmap" },
       { label: "Build your own apps", href: "/build" },
       { label: "Producer", href: "/producer" },
       { label: "Contribute", href: "/contribute", current: page === "contribute", open: page !== "contribute" }

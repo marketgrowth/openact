@@ -1,0 +1,94 @@
+---
+// The Apps Roadmap at https://openact.ing/apps-roadmap. It lists every planned app, official and third-party. The list is in src/roadmap.ts.
+import Site from "../layouts/Site.astro";
+import Wrapper from "../components/ui/Wrapper.astro";
+import Heading from "../components/ui/Heading.astro";
+import Badge from "../components/ui/Badge.astro";
+import Button from "../components/ui/Button.astro";
+import { DOCS_URL, GITHUB_URL } from "../site";
+import { OFFICIAL_APPS, THIRD_PARTY_APPS, type Stage } from "../roadmap";
+const stages: { name: Stage; text: string }[] = [
+  { name: "Designed", text: "A written plan exists. Code starts later." },
+  { name: "Exploring", text: "A first idea or design exists. No code yet." },
+  { name: "Reserved", text: "The name is held for an official app. No design yet." }
+];
+---
+<Site
+  page="roadmap"
+  path="/apps-roadmap"
+  title="OpenAct Apps Roadmap: planned apps, official and third-party"
+  description="See every app planned for OpenAct, from Pages and Webinar to Contacts and Support, plus planned apps from other publishers. Each app shows its stage and plan."
+  ogTitle="The OpenAct Apps Roadmap"
+  ogDescription="Every planned OpenAct app, official and third-party, with its stage and plan."
+>
+  <section aria-labelledby="roadmap-title">
+    <Wrapper class="pt-36 pb-16 sm:pt-40">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs tracking-wide text-muted-foreground uppercase">Apps Roadmap</p>
+        <Heading tag="h1" size="hero" id="roadmap-title" class="mt-4" muted="Here is what comes next.">Apps on the way.</Heading>
+        <p class="mt-6 max-w-xl text-base text-muted-foreground">These apps are planned. The list has official apps and apps from other publishers. Dates are not promised. Apps that are ready now are in the <a class="text-foreground underline underline-offset-4" href={`${DOCS_URL}/directory`}>Apps Catalog</a>.</p>
+        <dl class="mt-8 grid gap-3 text-sm sm:grid-cols-3">
+          {stages.map((s) => (
+            <div class="border-t border-muted pt-3">
+              <dt class="text-foreground">{s.name}</dt>
+              <dd class="mt-1 text-muted-foreground">{s.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Wrapper>
+  </section>
+
+  <section id="official" aria-labelledby="official-title">
+    <Wrapper class="py-16">
+      <Heading id="official-title" muted="Built and kept by MarketGrowth.">Official apps.</Heading>
+      <ul role="list" class="mt-12 grid grid-cols-1 gap-px border-y border-muted bg-muted md:grid-cols-2 lg:grid-cols-3">
+        {OFFICIAL_APPS.map((app) => (
+          <li class="flex flex-col bg-background p-6 sm:p-8">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-base font-medium text-foreground">{app.name}</h3>
+              <Badge variant="outline">{app.stage}</Badge>
+            </div>
+            <p class="mt-3 text-sm text-muted-foreground">{app.text}</p>
+            <p class="mt-auto pt-6 font-mono text-xs text-muted-foreground">{app.plan}</p>
+          </li>
+        ))}
+      </ul>
+    </Wrapper>
+  </section>
+
+  <section id="third-party" aria-labelledby="third-party-title">
+    <Wrapper class="py-16">
+      <div class="max-w-2xl">
+        <Heading id="third-party-title" muted="Built by other publishers.">Third-party apps.</Heading>
+        <p class="mt-6 text-base text-muted-foreground">Anyone can list an app in the Apps Catalog. Paid third-party apps are not supported yet.</p>
+      </div>
+      <ul role="list" class="mt-12 grid grid-cols-1 gap-px border-y border-muted bg-muted md:grid-cols-2 lg:grid-cols-3">
+        {THIRD_PARTY_APPS.map((app) => (
+          <li class="flex flex-col bg-background p-6 sm:p-8">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-base font-medium text-foreground">{app.name}</h3>
+              <Badge variant="outline">{app.stage}</Badge>
+            </div>
+            <p class="mt-3 text-sm text-muted-foreground">{app.text}</p>
+            <p class="mt-auto pt-6 font-mono text-xs text-muted-foreground">By {app.publisher}</p>
+          </li>
+        ))}
+      </ul>
+    </Wrapper>
+  </section>
+
+  <section id="suggest" aria-labelledby="suggest-title">
+    <Wrapper class="py-24">
+      <div class="max-w-2xl">
+        <Heading id="suggest-title" muted="Or build it yourself.">Want an app on this list?</Heading>
+        <p class="mt-6 text-base text-muted-foreground">Open a pull request to list your app. Or build it with your coding agent on the free core.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          <Button href={`${DOCS_URL}/directory`} variant="accent" size="sm">List your app</Button>
+          <Button href="/build" variant="muted" size="sm">Build your own apps</Button>
+          <Button href={GITHUB_URL} variant="link" size="sm" class="px-3">GitHub</Button>
+        </div>
+      </div>
+    </Wrapper>
+  </section>
+</Site>

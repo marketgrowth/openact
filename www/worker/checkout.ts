@@ -38,7 +38,7 @@ function sessionForm(origin: string, plan: DirectorPlan): URLSearchParams {
     "custom_fields[0][label][type]": "custom",
     "custom_fields[0][label][custom]": "Site address, such as app.example.com",
     success_url: `${origin}/checkout?status=thanks&plan=${plan}`,
-    cancel_url: `${origin}/#pricing`,
+    cancel_url: `${origin}/pricing`,
     "metadata[source]": "openact-director",
     "metadata[plan]": plan,
     "subscription_data[metadata][source]": "openact-director",
