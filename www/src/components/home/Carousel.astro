@@ -3,9 +3,10 @@
 // and rounded cards with a screenshot on top and a title and text below. Each screenshot has a light and a dark file.
 import Wrapper from "../ui/Wrapper.astro";
 import Icon from "../ui/Icon.astro";
-interface Slide { title: string; text: string; img: string; height: number; alt: string }
-interface Props { id: string; title: string; exploreLabel: string; exploreHref: string; slides: Slide[] }
-const { id, title, exploreLabel, exploreHref, slides } = Astro.props;
+interface TreeLine { depth: number; name: string; note?: string }
+interface Slide { title: string; text: string; img?: string; height?: number; alt?: string; tree?: TreeLine[] }
+interface Props { id: string; title: string; intro?: string; exploreLabel: string; exploreHref: string; slides: Slide[] }
+const { id, title, intro, exploreLabel, exploreHref, slides } = Astro.props;
 ---
 <section id={id} aria-labelledby={`${id}-title`}>
   <Wrapper class="py-16">
@@ -23,14 +24,26 @@ const { id, title, exploreLabel, exploreHref, slides } = Astro.props;
           <a href={exploreHref} class="hidden h-11 items-center gap-2 rounded-full border border-muted px-5 text-sm text-foreground transition-colors duration-300 hover:bg-muted sm:inline-flex">{exploreLabel}<Icon name="arrow-right" class="size-4" /></a>
         </div>
       </div>
+      {intro && <p class="mt-6 max-w-2xl text-base text-muted-foreground">{intro}</p>}
       <div data-carousel-track class="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" tabindex="0" role="group" aria-label={`${title} screens`}>
         {slides.map((s, i) => (
           <article class="flex shrink-0 basis-[88%] snap-start flex-col overflow-hidden rounded-3xl border border-muted bg-background md:basis-[62%]">
             <div class="relative overflow-hidden bg-gradient-down px-6 pt-10 sm:px-10">
-              <div class="overflow-hidden rounded-t-xl border border-b-0 border-muted bg-background shadow-2xl">
-                <img class="only-light block aspect-[16/10] h-auto w-full object-cover object-top" src={`/images/${s.img}-light.webp`} width="1440" height={s.height} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
-                <img class="only-dark aspect-[16/10] h-auto w-full object-cover object-top" data-md="skip" src={`/images/${s.img}-dark.webp`} width="1440" height={s.height} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
-              </div>
+              {s.tree ? (
+                <div class="overflow-hidden rounded-t-xl border border-b-0 border-muted bg-background p-5 sm:aspect-[16/10] font-mono text-xs leading-6 text-foreground shadow-2xl sm:px-8 sm:py-6 sm:text-sm sm:leading-7" role="img" aria-label={s.alt}>
+                  {s.tree.map((t) => (
+                    <p class="flex gap-3 whitespace-nowrap" style={`padding-left:${t.depth * 1.25}rem`}>
+                      <span class={t.name.endsWith("/") ? "text-foreground" : "text-muted-foreground"}>{t.name}</span>
+                      {t.note && <span class="truncate text-muted-foreground">{t.note}</span>}
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <div class="overflow-hidden rounded-t-xl border border-b-0 border-muted bg-background shadow-2xl">
+                  <img class="only-light block aspect-[16/10] h-auto w-full object-cover object-top" src={`/images/${s.img}-light.webp`} width="1440" height={s.height} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
+                  <img class="only-dark aspect-[16/10] h-auto w-full object-cover object-top" data-md="skip" src={`/images/${s.img}-dark.webp`} width="1440" height={s.height} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
+                </div>
+              )}
             </div>
             <div class="px-6 py-8 sm:px-10">
               <h3 class="text-lg font-medium text-foreground">{s.title}</h3>
