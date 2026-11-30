@@ -1,31 +1,6 @@
 ---
-// The home page at https://openact.ing. Each section is a component in src/components/home/.
-// The page sells one platform for a marketing website and a member app. The layout follows MakerKit's Cloudflare page, in the OpenAct look: hero, screens, stack, reasons, parts, hosting, plans, questions and a closing call.
-// The old home page, with the demo tour and the Director apps, is at /open-source (src/pages/open-source.astro).
-import Site from "../layouts/Site.astro";
-import Hero from "../components/home/Hero.astro";
-import Screens from "../components/home/Screens.astro";
-import Specs from "../components/home/Specs.astro";
-import Pillars from "../components/home/Pillars.astro";
-import Foundation from "../components/home/Foundation.astro";
-import Pair from "../components/home/Pair.astro";
-import Questions from "../components/home/Questions.astro";
-import Closer from "../components/home/Closer.astro";
+// The home page at https://openact.ing. The Worker serves version A here, or version B of the hero for half of the visitors (worker/ab.ts).
+// The sections are in src/components/home/HomePage.astro. Version B is built as /v/hero-b, which the Worker never shows by its own address.
+import HomePage from "../components/home/HomePage.astro";
 ---
-<Site
-  page="home"
-  path="/"
-  title="OpenAct: your brand site and premium app on your own Cloudflare"
-  description="OpenAct is one open source platform for your marketing website and your paid premium app. Fast deploys, and agents that manage content. It runs on your own Cloudflare account."
-  ogTitle="Show your brand. Sell premium access. One platform."
-  ogDescription="A brand site and a paid premium app on your own Cloudflare account. Open source."
->
-  <Hero />
-  <Screens />
-  <Specs />
-  <Pillars />
-  <Foundation />
-  <Pair />
-  <Questions />
-  <Closer />
-</Site>
+<HomePage variant="a" />
