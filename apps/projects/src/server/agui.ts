@@ -4,7 +4,7 @@ import { AGENT_LEVEL_LABELS, ROLE_LABELS, STATUSES, type AgentLevel, type AiPoli
 import { CUSTOM_EVENTS, EventType, UI_TOOLS, type AguiEvent, type Interrupt, type Message, type ResumeEntry, type ScopeNotice } from "../shared/agui";
 import { APPROVAL_TTL_MINUTES, BACKEND_TOOLS, BACKEND_TOOL_NAMES, atLeast, effectiveLevel, needsApproval, parsePolicy, toolAllowedByPolicy, toolsForLevel } from "../shared/agent-policy";
 import { requireRole, visibleProjectIds } from "./data";
-import { fromAguiMessages, withToolResults, type AgentMsg, type ToolCall, type ToolDef } from "./agent/messages";
+import { fromAguiMessages, modelNotice, withToolResults, type AgentMsg, type ToolCall, type ToolDef } from "./agent/messages";
 import { aiSetup, runModel } from "./agent/model";
 import { isFollowUp, messageToCheck, scopeAction, scopeReply, scopeRule, scopeSummary } from "./agent/scope";
 import { checkScope } from "./agent/scope-run";
@@ -267,6 +267,18 @@ aguiRoutes.post("/:id/agent", async (c) => {
           await send({ type: EventType.TEXT_MESSAGE_END, messageId });
         }
         msgs.push({ role: "assistant", content: out.text, toolCalls: out.toolCalls, ...(out.replay ? { replay: out.replay } : {}) });
+        // A cut-off or empty reply must never end the run in silence.
+        const notice = modelNotice(out);
+        if (notice) {
+          console.warn(`[openact] agent turn gave no usable answer: ${out.truncated ? "output cut off" : "empty output"}`);
+          const noticeId = newId();
+          await send({ type: EventType.TEXT_MESSAGE_START, messageId: noticeId, role: "assistant" });
+          await send({ type: EventType.TEXT_MESSAGE_CONTENT, messageId: noticeId, delta: notice });
+          await send({ type: EventType.TEXT_MESSAGE_END, messageId: noticeId });
+          await finishChanged();
+          await send({ type: EventType.RUN_FINISHED, threadId, runId, outcome: { type: "success" } });
+          return;
+        }
         if (!out.toolCalls.length) {
           await finishChanged();
           await send({ type: EventType.RUN_FINISHED, threadId, runId, outcome: { type: "success" } });
