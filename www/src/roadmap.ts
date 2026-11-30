@@ -7,7 +7,7 @@ export interface RoadmapApp { name: string; text: string; stage: Stage; plan: st
 export interface ThirdPartyApp { name: string; publisher: string; text: string; stage: Stage }
 
 export const OFFICIAL_APPS: RoadmapApp[] = [
-  { name: "Pages", text: "Marketing pages on your own domain, with no CMS. Each page is one file. Agents write and update pages, with versions, forms and SEO files.", stage: "Designed", plan: "Plan to be set" },
+  { name: "Pages", text: "Marketing pages on your own domain. Each page is one file. Agents write and update pages, with versions, forms and SEO files.", stage: "Designed", plan: "Plan to be set" },
   { name: "Webinar", text: "Evergreen webinars with a room, polls and offers. An AI agent and your team answer questions in the chat.", stage: "Designed", plan: "Director" },
   { name: "Academy", text: "Courses that an agent writes for each learner, with a coach, real work to submit and progress on every step.", stage: "Designed", plan: "Director" },
   { name: "Inbox", text: "Team inboxes on your own domain, for people and for agents. Contractors get addresses, and removed people leave an archive.", stage: "Designed", plan: "Free core, paid hosted mail" },
