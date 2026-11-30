@@ -1,7 +1,8 @@
 /*
- * The Contribute page at https://openact.ing/contribute.
+ * The contribution form: the Contribute page at https://openact.ing/contribute and the side drawer on every other page.
+ * The drawer loads this file the first time it opens. The markup is www/src/components/ContributeForm.astro.
  * It reads the payment options from /api/contribute, starts Stripe Checkout, and pays in USDC with a browser wallet (x402 v2).
- * The Worker is landing/src/contribute.ts. The amount rules match parseUsd in src/shared/contribute.ts.
+ * The Worker is www/worker/contribute.ts. The amount rules match parseUsd in src/shared/contribute.ts.
  */
 
 const API = "/api/contribute";
@@ -184,7 +185,7 @@ async function payByCard() {
     const res = await fetch(`${API}/checkout`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: currentDollars(), frequency: frequency() })
+      body: JSON.stringify({ amount: currentDollars(), frequency: frequency(), destination: $('input[name="destination"]:checked')?.value })
     });
     const data = await readJson(res);
     if (!res.ok || !data?.url) throw new Error(data?.error || "Stripe did not start the checkout. Try again.");
@@ -240,7 +241,9 @@ function setUp(o) {
     show($("[data-testnet]"), c.testnet);
     $("[data-crypto-intro]").textContent = `Sign one payment in your wallet on ${c.networkName}. The payment uses the x402 protocol. You pay no network fee.`;
     $("[data-pay-to]").textContent = c.payTo;
-    $("[data-agent-curl]").textContent = `curl -i "${c.endpoint}?amount=5"`;
+    // The agent section is on the Contribute page only, not in the drawer.
+    const curl = $("[data-agent-curl]");
+    if (curl) curl.textContent = `curl -i "${c.endpoint}?amount=5"`;
   }
 
   for (const input of $$('input[name="amount"], input[name="frequency"]')) input.addEventListener("change", render);

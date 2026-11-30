@@ -20,6 +20,18 @@ export const PRESETS_USD = [10, 25, 50, 100] as const;
 
 export type Frequency = "once" | "monthly";
 
+/** Where a card contribution goes. The first one is the default. The Contribute form and the checkout use this list. */
+export const CONTRIBUTE_DESTINATIONS = [
+  { id: "openact", label: "Help build OpenAct Core and free apps", goal: "OpenAct Core and free apps" },
+  { id: "lyra", label: "Help build the Lyra Music Foundation learning portal using OpenAct", goal: "the Lyra Music Foundation learning portal" },
+  { id: "missiontold", label: "Help build the Mission:Told media portal using OpenAct", goal: "the Mission:Told media portal" }
+] as const;
+
+export type ContributeDestination = (typeof CONTRIBUTE_DESTINATIONS)[number]["id"];
+
+/** Finds a destination by id. */
+export const contributeDestination = (id: unknown) => CONTRIBUTE_DESTINATIONS.find((d) => d.id === id);
+
 /** What the page needs to know. The website Worker sends it from GET /api/contribute. */
 export interface ContributeOptions {
   /** True when Stripe Checkout is set up. */
