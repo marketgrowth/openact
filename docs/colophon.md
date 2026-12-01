@@ -1,6 +1,6 @@
 # Colophon
 
-How OpenAct is made. OpenAct is an open source framework for agentic business apps on Cloudflare, with a Projects app for Kanban, Gantt and calendar views. MarketGrowth makes it and shares it under the Apache License 2.0.
+How OpenAct is made. OpenAct is an open source framework for agentic business apps on Cloudflare, with a Projects app for Kanban, Gantt and calendar views. MarketGrowth makes it and shares it under the Mozilla Public License 2.0 (core) and the Apache License 2.0 (SDK and starter apps).
 
 The app shows the same page at `/colophon`. It has no icon on the app rail, so open it by its address. Keep the two in step with `package.json` when versions change, and add a build log row for each new milestone.
 
@@ -131,5 +131,5 @@ The shadcn/ui design system, with OpenAct's own colors for status, priority and 
 ## Source and license
 
 - Source: [github.com/marketgrowth/openact](https://github.com/marketgrowth/openact)
-- License: Apache License 2.0. Copyright 2026 MarketGrowth. See [LICENSE](https://github.com/marketgrowth/openact/blob/main/LICENSE) and [NOTICE](https://github.com/marketgrowth/openact/blob/main/NOTICE).
+- License: Mozilla Public License 2.0 for the core. Apache License 2.0 for the SDK, the specifications and the starter apps. Copyright 2026 MarketGrowth. See [Licensing](licensing.md), [LICENSE](https://github.com/marketgrowth/openact/blob/main/LICENSE) and [NOTICE](https://github.com/marketgrowth/openact/blob/main/NOTICE).
 - Maker: [MarketGrowth](https://marketgrowth.io)

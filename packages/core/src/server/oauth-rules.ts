@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /*
  * Rules for agent sign-in (OAuth 2.1). Pure module: no database and no Hono, so tests can run it.
  *

@@ -1,0 +1,27 @@
+OpenAct Proprietary License notice
+
+Copyright 2026 MarketGrowth. All rights reserved.
+
+This notice applies to premium applications, enterprise features and any other
+component that MarketGrowth marks with the identifier
+LicenseRef-OpenAct-Proprietary or LicenseRef-OpenAct-Director.
+
+No component under this notice is in the public repository
+marketgrowth/openact. These components live in private repositories, such as
+marketgrowth/openact-director.
+
+You may use, read, copy or change a component under this notice only as a
+separate written agreement with MarketGrowth allows. Examples of such an
+agreement are:
+
+  - The OpenAct Director License 1.0, which is in each premium app's LICENSE
+    file and applies with a Director or Producer plan.
+  - A commercial agreement with MarketGrowth.
+
+Without such an agreement, you have no license to the component.
+
+Versions of a component that MarketGrowth released under an open source license
+keep that license. MarketGrowth cannot take it back.
+
+To ask for an agreement, write to the contact in
+https://docs.openact.ing/legal/commercial-license

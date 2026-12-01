@@ -3,15 +3,27 @@ Copyright 2026 MarketGrowth
 
 This product includes software developed by MarketGrowth (https://marketgrowth.io).
 
-OpenAct is licensed under the Apache License, Version 2.0. See the LICENSE file.
-This covers the core (packages/core), the UI kit (packages/ui), the Projects app
-(apps/projects), the examples and every other file in this repository.
+OpenAct uses more than one license. Each file has one license. The file
+REUSE.toml lists the license of every path. The folder LICENSES has the texts.
+Read LICENSING.md for the full map.
 
-The paid apps (Docs, Advisory and eSign) are not in this repository. They are
-under the OpenAct Director License 1.0, in the private repository
-marketgrowth/openact-director. Versions of them in this repository's history keep
-the license they were released under. Docs versions released before
-November 10, 2026 stay under the Apache License 2.0.
+- Core platform: Mozilla Public License 2.0. This is the default. See the LICENSE
+  file. It covers the core server (packages/core), the web shell (packages/ui),
+  the host (src), the website (www) and every file that has no other license.
+- Developer SDK, MCP server and agent tools, public APIs, specifications,
+  documentation, starter apps and examples: Apache License 2.0. See
+  LICENSES/Apache-2.0.txt and the LICENSE file in each starter app folder.
+- Premium apps (Docs, Advisory and eSign) and enterprise features are not in this
+  repository. They are proprietary and live in private repositories, such as
+  marketgrowth/openact-director. They are under the OpenAct Director License 1.0
+  or a commercial agreement.
+- Brand and trademarks: owned by MarketGrowth. No license to a trademark comes
+  with the code. See TRADEMARKS.md.
+
+Versions that MarketGrowth released before November 30, 2026 stay under the
+license that they were released under. This includes the Apache License 2.0 for
+the whole repository. Docs versions released before November 10, 2026 also stay
+under the Apache License 2.0.
 
 ---
 
@@ -41,3 +53,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The Arc components in packages/ui/src/arc come from the Arc library
+(https://github.com/kuratlielia/arc-library) and are used under the MIT License.
+Copyright (c) 2026 Elia Kuratli. See packages/ui/src/arc/LICENSE.

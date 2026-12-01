@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // The OpenAct Promptbook command. See docs/design-system.md.
 //   npm run design -- check              Test the cues that a script can test.
 //   npm run design -- seed <app-id> <hue> Make an app accent from one hue (0 to 360).

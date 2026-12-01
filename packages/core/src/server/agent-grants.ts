@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { Env } from "./env";
 
 /** Disconnects every agent of a person in one company. Runs when the person leaves the company. */

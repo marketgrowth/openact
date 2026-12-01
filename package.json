@@ -2,7 +2,7 @@
   "name": "openact",
   "version": "0.2.0",
   "description": "An open source framework for agentic business apps on Cloudflare Workers, D1, R2 and Durable Objects. It comes with a Projects app for Kanban, Gantt and calendar views.",
-  "license": "Apache-2.0",
+  "license": "MPL-2.0 AND Apache-2.0 AND MIT",
   "author": "MarketGrowth (https://marketgrowth.io)",
   "homepage": "https://github.com/marketgrowth/openact",
   "repository": {
@@ -30,6 +30,7 @@
     "deploy": "npm run db:migrate:remote && npm run search:setup && wrangler deploy",
     "openact": "node scripts/openact.mjs",
     "license": "node scripts/license.mjs",
+    "sbom": "node scripts/sbom.mjs",
     "design": "node scripts/design.mjs",
     "arc": "node scripts/arc.mjs",
     "ai:check": "node --experimental-strip-types scripts/ai-check.ts",
