@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /*
  * Bring your own AI.
  * The deploy has a default AI (AI_PROVIDER and AI_MODEL). A company owner can replace it for the company.

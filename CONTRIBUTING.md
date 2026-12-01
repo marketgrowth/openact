@@ -48,6 +48,16 @@ npm run build
 
 ## Licenses
 
-Everything in this repository is under the Apache License 2.0. You agree that your work is shared under the Apache License 2.0, as section 5 of the license describes. See [NOTICE](NOTICE).
+Each part of this repository has its own license. The folder sets it. The core platform is under the Mozilla Public License 2.0. The SDK, the specifications, the starter apps and the examples are under the Apache License 2.0. Read [LICENSING.md](LICENSING.md) and [NOTICE](NOTICE).
+
+Your contribution is shared under the license of the folder that it changes.
+
+**Contributor License Agreement.** An outside contributor must accept the [Contributor License Agreement](CLA.md) before we merge a pull request. You keep your copyright. The agreement lets MarketGrowth license your work under other terms, such as a commercial license. Maintainers and staff have separate agreements. Do not send code that you do not have the right to share, or code under a copyleft license such as the GPL.
+
+**New files.** Put each new file in the folder of its component. If the path is new, add it to [REUSE.toml](REUSE.toml). `npm test` runs `test/licensing.test.ts`. It checks the license map.
+
+**New dependencies.** Run `npm run sbom -- --check`. Read [docs/sbom.md](docs/sbom.md).
+
+**Premium code.** Never add paid app code to this repository. Read [docs/code-separation.md](docs/code-separation.md).
 
 The paid apps (Docs, Advisory and eSign) are in a private repository. To report a problem with one of them, open an issue here.

@@ -9,7 +9,7 @@ OpenAct is an open source platform on Cloudflare. It runs your marketing website
 - **Agents that know their limits.** The Projects agent acts for a person and never does more than their role allows. Risky changes wait for approval.
 - **Cloudflare from end to end.** Workers, D1, R2, Durable Objects, Vectorize and Workers AI, on your own account.
 
-MarketGrowth makes OpenAct and shares the core, the UI and the Projects app under the Apache License 2.0. Docs, Advisory and eSign are paid apps under the OpenAct Director License. They are not in this repository. A Director or Producer plan includes them. Read about [plans](https://docs.openact.ing/plans).
+MarketGrowth makes OpenAct. The core is under the Mozilla Public License 2.0. The SDK, the specifications and the starter apps, such as Projects, are under the Apache License 2.0. Docs, Advisory and eSign are paid apps under the OpenAct Director License. They are not in this repository. A Director or Producer plan includes them. Read about [plans](https://docs.openact.ing/plans).
 
 Read the documentation at [docs.openact.app](https://docs.openact.app).
 
@@ -349,8 +349,19 @@ Each paid plan has one annual price. The owner of the site buys a plan in **Site
 
 ## License
 
-The core (`packages/core`), the UI kit (`packages/ui`), the Projects app (`apps/projects`) and the examples are under the Apache License 2.0. See [LICENSE](LICENSE).
+OpenAct uses one license for each part. Read [LICENSING.md](LICENSING.md) for the full map.
+
+| Component | License |
+| --- | --- |
+| Core platform | [Mozilla Public License 2.0](LICENSE) |
+| Developer SDK, MCP server and agent tools, public APIs and specifications | Apache License 2.0 |
+| Starter apps (Projects, Library, WorkSpent, CMS) and examples | Apache License 2.0 |
+| Premium apps and enterprise features | Proprietary. Not in this repository. |
+| Core under a commercial agreement | See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
+| Brand and trademarks | Owned by MarketGrowth. See [TRADEMARKS.md](TRADEMARKS.md) |
+
+The file [REUSE.toml](REUSE.toml) gives the license of every path. Versions that MarketGrowth released before November 30, 2026 stay under the Apache License 2.0.
 
 The paid apps (Docs, Advisory and eSign) are not in this repository. They are under the OpenAct Director License, in the private repository `marketgrowth/openact-director`. Earlier versions in this repository's history keep the license they were released under: Docs versions released before November 10, 2026 stay under the Apache License 2.0, and later versions stay under the OpenAct Director License.
 
-See [NOTICE](NOTICE). Copyright 2026 MarketGrowth.
+See [NOTICE](NOTICE). Copyright 2026 MarketGrowth. The [Terms of Service](https://docs.openact.ing/legal/terms-of-service) and the [Terms of Use](https://docs.openact.ing/legal/terms-of-use) cover the hosted services, the website and the demo.

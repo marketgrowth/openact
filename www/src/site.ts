@@ -4,7 +4,7 @@ export const DEMO_URL = "https://a.openact.ing";
 export const DOCS_URL = "https://docs.openact.ing";
 export const DESIGN_URL = "https://design.openact.ing";
 export const GITHUB_URL = "https://github.com/marketgrowth/openact";
-export const LICENSE_URL = "https://github.com/marketgrowth/openact/blob/main/LICENSE";
+export const LICENSE_URL = "https://github.com/marketgrowth/openact/blob/main/LICENSING.md";
 export const DEPLOY_URL = "https://deploy.workers.cloudflare.com/?url=https://github.com/marketgrowth/openact";
 export const OG_IMAGE =`${SITE_URL}/images/og.png`;
 export const OG_IMAGE_ALT = "The OpenAct Projects board with Backlog, To do, In progress and Review columns";

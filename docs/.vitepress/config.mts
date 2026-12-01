@@ -68,12 +68,25 @@ export default defineConfig({
           { text: "AG-UI agent protocol", link: "/reference/ag-ui" }
         ]
       },
+      {
+        text: "Legal",
+        items: [
+          { text: "Licensing", link: "/licensing" },
+          { text: "Code separation", link: "/code-separation" },
+          { text: "Software Bill of Materials", link: "/sbom" },
+          { text: "Terms of Service", link: "/legal/terms-of-service" },
+          { text: "Terms of Use", link: "/legal/terms-of-use" },
+          { text: "Trademark policy", link: "/legal/trademark-policy" },
+          { text: "Contributor License Agreement", link: "/legal/cla" },
+          { text: "Commercial license", link: "/legal/commercial-license" }
+        ]
+      },
       { text: "About", items: [{ text: "Contributions", link: "/contribute" }, { text: "Colophon", link: "/colophon" }] }
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/marketgrowth/openact" }],
     editLink: { pattern: "https://github.com/marketgrowth/openact/edit/main/docs/:path", text: "Edit this page on GitHub" },
     search: { provider: "local" },
     outline: { level: [2, 3], label: "On this page" },
-    footer: { message: "Apache License 2.0. Made by MarketGrowth.", copyright: "Copyright 2026 MarketGrowth" }
+    footer: { message: "MPL 2.0 core. Apache 2.0 SDK and starter apps. Made by MarketGrowth.", copyright: "Copyright 2026 MarketGrowth" }
   }
 });

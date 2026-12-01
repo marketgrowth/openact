@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /*
  * App permissions. Pure module, used by the Worker, the web app and tests.
  *

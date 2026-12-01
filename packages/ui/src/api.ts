@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 export class ApiError extends Error {
   constructor(
     public status: number,

@@ -45,7 +45,7 @@ export default function markdownPages() {
           join(out, "llms.txt"),
           `# OpenAct
 
-> OpenAct is an open source framework for business apps on Cloudflare. It comes with a Projects app and runs in your own Cloudflare account. Apache License 2.0.
+> OpenAct is an open source framework for business apps on Cloudflare. It comes with a Projects app and runs in your own Cloudflare account. Core under the Mozilla Public License 2.0. SDK and starter apps under the Apache License 2.0.
 
 OpenAct is made by MarketGrowth CX LLC. The demo runs at https://a.openact.ing and resets every night. The docs are at https://docs.openact.ing.
 

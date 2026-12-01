@@ -42,7 +42,7 @@ const columns = [
     title: "Deploy",
     links: [
       { label: "Deploy to Cloudflare", href: DEPLOY_URL },
-      { label: "Apache License 2.0", href: LICENSE_URL },
+      { label: "Licensing", href: LICENSE_URL },
       { label: "Demo", href: DEMO_URL, rule: true },
       { label: "Contact", href: "#contact" }
     ]
@@ -83,7 +83,14 @@ const columns = [
         </div>
       </div>
       <div class="mt-24 flex flex-wrap items-center justify-between gap-4 border-t border-muted pt-6">
-        <p class="text-sm text-muted-foreground">Copyright 2026 MarketGrowth CX LLC.</p>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <p class="text-sm text-muted-foreground">Copyright 2026 MarketGrowth CX LLC.</p>
+          <nav aria-label="Legal" class="flex flex-wrap gap-x-4 gap-y-2">
+            <a href={`${DOCS_URL}/legal/terms-of-service`} class="text-sm text-muted-foreground duration-300 hover:text-foreground">Terms of Service</a>
+            <a href={`${DOCS_URL}/legal/terms-of-use`} class="text-sm text-muted-foreground duration-300 hover:text-foreground">Terms of Use</a>
+            <a href={`${DOCS_URL}/legal/trademark-policy`} class="text-sm text-muted-foreground duration-300 hover:text-foreground">Trademarks</a>
+          </nav>
+        </div>
         <ThemeSwitcher variant="segmented" />
       </div>
     </div>

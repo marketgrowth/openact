@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /*
  * AG-UI (Agent-User Interaction protocol) events, shared by every OpenAct app.
  * Spec: https://docs.ag-ui.com
