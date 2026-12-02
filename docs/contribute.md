@@ -57,7 +57,7 @@ Do these steps in order. Test each payment method before you switch it to live.
 
 ### 1. Deploy
 
-Workers Builds builds and deploys `www/` to `openact-site` from the `demo` branch. Read `DEMO.md` and `www/README.md`. To deploy it by hand, run `npm install` and then `npm run deploy` in `www/`.
+Workers Builds builds and deploys `www/` to `openact-site` from the `main` branch. Read `DEMO.md` and `www/README.md`. To deploy it by hand, run `npm install` and then `npm run deploy` in `www/`.
 
 Open `https://openact.ing/contribute`. With no settings, the page says that contributions are not set up yet.
 
