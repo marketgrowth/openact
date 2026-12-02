@@ -18,7 +18,15 @@ const shared = [
 ];
 const yearly = DIRECTOR_PRICES.yearly;
 const monthly = DIRECTOR_PRICES.monthly;
-const producer = ["Launch: we set up OpenAct on your Cloudflare account", "Ramp: we build your primary custom app with you", "Director access for one year", "50% off for nonprofits"];
+const launch = [
+  "Initial discovery and technical consulting",
+  "Set up of the OpenAct webapp on your own Cloudflare account",
+  "Help with payments, email delivery and your code repository",
+  "Connect your agent to your repository",
+  "Guidance on building your primary app",
+  "Director access for one year"
+];
+const ramp = ["Everything in Launch", "We architect your primary app", "We build your primary app with you **"];
 ---
 <section id="pricing" aria-labelledby="pricing-title">
   <Wrapper class="py-24">
@@ -68,18 +76,36 @@ const producer = ["Launch: we set up OpenAct on your Cloudflare account", "Ramp:
           ))}
         </ul>
       </div>
-      <div class="flex flex-col border-t border-muted pt-6">
-        <h3 class="text-base text-foreground">Producer</h3>
-        <p class="mt-10 text-4xl font-medium tracking-tight text-foreground">
-          From $900<span class="font-sans text-sm font-normal tracking-normal text-muted-foreground"> · Launch</span>
+      <div class="flex flex-col border-t border-muted pt-6" data-billing>
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-base text-foreground">Producer</h3>
+          <div class="inline-flex w-fit rounded-lg border border-muted p-0.5" role="group" aria-label="Producer option">
+            <button type="button" data-billing-set="launch" aria-pressed="true" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Launch</button>
+            <button type="button" data-billing-set="ramp" aria-pressed="false" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Ramp</button>
+          </div>
+        </div>
+        <p class="mt-8 text-4xl font-medium tracking-tight text-foreground" data-billing-panel="launch">
+          $1,800<span class="font-sans text-sm font-normal tracking-normal text-muted-foreground"> · Launch</span>
+        </p>
+        <p class="mt-8 hidden text-4xl font-medium tracking-tight text-foreground" data-billing-panel="ramp">
+          Custom quote<span class="font-sans text-sm font-normal tracking-normal text-muted-foreground"> · Ramp</span>
         </p>
         <p class="mt-3 text-sm text-foreground">Custom Apps as a Service. We do the work with you.</p>
-        <Button href="/producer" variant="muted" size="base" class="mt-8 w-full">See Producer</Button>
-        <ul role="list" class="mt-10 flex flex-col gap-4 text-sm text-muted-foreground">
-          {producer.map((b) => (
+        <Button href="/producer#book" variant="accent" size="base" class="mt-8 w-full">Book a free consult</Button>
+        <Button href="/producer" variant="muted" size="base" class="mt-2 w-full">Learn more</Button>
+        <ul role="list" class="mt-10 flex flex-col gap-4 text-sm text-foreground" data-billing-panel="launch">
+          {launch.map((b) => (
             <li class="flex gap-4"><Icon name="check" class="mt-0.5 size-4 shrink-0" />{b}</li>
           ))}
         </ul>
+        <div class="hidden" data-billing-panel="ramp">
+          <ul role="list" class="mt-10 flex flex-col gap-4 text-sm text-foreground">
+            {ramp.map((b) => (
+              <li class="flex gap-4"><Icon name="check" class="mt-0.5 size-4 shrink-0" />{b}</li>
+            ))}
+          </ul>
+          <p class="mt-4 text-sm text-muted-foreground">** Subject to clear scope and reasonable complexity.</p>
+        </div>
       </div>
     </div>
     <p class="mt-12 max-w-2xl text-sm text-muted-foreground">
