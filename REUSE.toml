@@ -2,6 +2,7 @@
 # When more than one annotation matches a path, the last one wins. The most
 # specific rules are at the bottom.
 # License text files (LICENSE, LICENSES/) are the texts themselves and have no entry.
+# The only exceptions to the default are third-party files that keep their own license.
 # Read docs/licensing.md before you change this file. test/licensing.test.ts checks it.
 
 version = 1
@@ -9,73 +10,11 @@ SPDX-PackageName = "OpenAct"
 SPDX-PackageSupplier = "MarketGrowth"
 SPDX-PackageDownloadLocation = "https://github.com/marketgrowth/openact"
 
-# Core platform: Mozilla Public License 2.0. This is the default for every file.
+# Everything that MarketGrowth writes: Mozilla Public License 2.0. This is the default for every file.
 [[annotations]]
 path = "**"
 SPDX-FileCopyrightText = "2026 MarketGrowth"
 SPDX-License-Identifier = "MPL-2.0"
-
-# Developer SDK: Apache License 2.0.
-[[annotations]]
-path = [
-  "packages/core/src/shared/types.ts",
-  "packages/core/src/shared/access.ts",
-  "packages/core/src/shared/permissions.ts",
-  "packages/core/src/shared/ai.ts",
-  "packages/core/src/shared/agent-safety.ts",
-  "packages/core/src/shared/agui.ts",
-  "packages/core/src/shared/index.ts",
-  "packages/core/src/server/index.ts",
-  "packages/core/src/server/apps.ts",
-  "packages/core/src/server/util.ts",
-  "packages/core/src/server/env.ts",
-  "packages/ui/src/index.ts",
-  "packages/ui/src/apps.tsx",
-  "packages/ui/src/api.ts",
-  "packages/ui/src/app-paths.ts",
-  "packages/ui/src/settings-paths.ts",
-  "scripts/openact.mjs",
-  "scripts/arc.mjs",
-  "scripts/design.mjs",
-  "scripts/design-lib.mjs"
-]
-SPDX-FileCopyrightText = "2026 MarketGrowth"
-SPDX-License-Identifier = "Apache-2.0"
-
-# MCP server and agent integration tools: Apache License 2.0.
-[[annotations]]
-path = [
-  "packages/core/src/server/mcp-rpc.ts",
-  "packages/core/src/server/oauth-rules.ts",
-  "packages/core/src/server/agents.ts",
-  "packages/core/src/server/agent-grants.ts",
-  "docs/agent-access.md"
-]
-SPDX-FileCopyrightText = "2026 MarketGrowth"
-SPDX-License-Identifier = "Apache-2.0"
-
-# Public APIs, specifications and documentation: Apache License 2.0.
-[[annotations]]
-path = [
-  "docs/**",
-  "directory/**",
-  "packages/ui/promptbook.json",
-  "packages/ui/arc.json"
-]
-SPDX-FileCopyrightText = "2026 MarketGrowth"
-SPDX-License-Identifier = "Apache-2.0"
-
-# Starter applications and examples: Apache License 2.0.
-[[annotations]]
-path = [
-  "apps/projects/**",
-  "apps/library/**",
-  "apps/workspent/**",
-  "apps/cms/**",
-  "examples/**"
-]
-SPDX-FileCopyrightText = "2026 MarketGrowth"
-SPDX-License-Identifier = "Apache-2.0"
 
 # Third-party code that keeps its own license.
 [[annotations]]

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 import type { AppConfig, CompanyDetail, PaidPlan, User } from "@openact/core/shared";
 import type { RouteParams } from "./app-paths.ts";

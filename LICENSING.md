@@ -1,18 +1,16 @@
 # OpenAct licensing
 
-This page is the one source of truth for how OpenAct is licensed. It follows one rule: open source where openness helps adoption, proprietary where MarketGrowth sells the work.
+This page is the one source of truth for how OpenAct is licensed. It follows one rule: all the code that MarketGrowth publishes here is under one open source license, the MPL 2.0. The paid apps are proprietary.
 
-Effective date: November 30, 2026. This page is not legal advice. Read the license texts for the exact terms.
+Effective date: December 2, 2026. This page is not legal advice. Read the license texts for the exact terms.
 
 ## The license map
 
 | Component | License | Where it lives |
 | --- | --- | --- |
-| OpenAct core platform | Mozilla Public License 2.0 (MPL 2.0) | This repository |
-| Developer SDK | Apache License 2.0 | This repository |
-| MCP server and agent integration tools | Apache License 2.0 | This repository |
-| Public APIs and specifications | Apache License 2.0 | This repository |
-| Starter applications | Apache License 2.0 | This repository |
+| OpenAct core platform, SDK, MCP server and agent tools, public APIs, specifications, documentation | Mozilla Public License 2.0 (MPL 2.0) | This repository |
+| Starter applications and examples | Mozilla Public License 2.0 (MPL 2.0) | This repository |
+| Third-party UI code (shadcn/ui and Arc) | MIT, kept as it is | This repository |
 | Premium applications | Proprietary | Private repository |
 | Enterprise features | Proprietary | Private repository |
 | Alternative core commercial license | Commercial agreement | By request |
@@ -24,31 +22,27 @@ The file `REUSE.toml` lists the license of every path. A test checks it. This ta
 
 | Component | Paths |
 | --- | --- |
-| Core platform | `packages/core` (server, migrations and plan rules), `packages/ui` (shell, theme, hooks and helpers), `src`, `www`, `scripts/license.mjs`, `test`, and every file that has no other license |
-| Developer SDK | The public entry points of `@openact/core` and `@openact/ui`: `packages/core/src/shared` (types, permissions, access, AI, AG-UI and agent safety), `packages/core/src/server` (`index.ts`, `apps.ts`, `util.ts`, `env.ts`), `packages/ui/src` (`index.ts`, `apps.tsx`, `api.ts`, `app-paths.ts`, `settings-paths.ts`), and the tools `scripts/openact.mjs`, `scripts/arc.mjs`, `scripts/design.mjs`, `scripts/design-lib.mjs` |
-| MCP server and agent tools | `packages/core/src/server` (`mcp-rpc.ts`, `oauth-rules.ts`, `agents.ts`, `agent-grants.ts`) |
-| Public APIs and specifications | `docs`, `directory`, `packages/ui/promptbook.json`, `packages/ui/arc.json` |
-| Starter applications | `apps/projects`, `apps/library`, `apps/workspent`, `apps/cms`, `examples` |
+| MPL 2.0 | Every path, except the third-party code below. This includes `packages/core`, `packages/ui`, `apps`, `examples`, `docs`, `directory`, `src`, `www`, `scripts` and `test` |
 | Third-party code | `packages/ui/src/components` (shadcn/ui, MIT) and `packages/ui/src/arc` (Arc, MIT) keep their own licenses |
 
-Each Apache file in a folder that is mostly MPL has a line at the top: `SPDX-License-Identifier: Apache-2.0`.
+No file needs an SPDX line at the top. A file with no line is under MPL 2.0.
 
 ## What each license means for you
 
-### MPL 2.0 (core platform)
+### MPL 2.0
 
-- You can use, change and deploy the core, also for a business and also for money.
-- You can combine the core with your own code, in any license, including proprietary.
+- You can use, change and deploy the code, also for a business and also for money.
+- You can combine the code with your own code, in any license, including proprietary.
 - If you change a file that is under MPL 2.0, and you share the result with other people, you must share the changed file under MPL 2.0.
 - Your own new files are yours. You pick the license.
-- Running a changed core as a hosted service does not, alone, make you share the changes. Sharing a copy of the code does.
+- Running changed code as a hosted service does not, alone, make you share the changes. Sharing a copy of the code does.
 
-### Apache 2.0 (SDK, MCP tools, specifications, starter apps)
+### The SDK, the starter apps and the examples
 
-- You can use, change, share and sell the code, including in proprietary products.
-- Keep the copyright notice and the license text.
-- Apache 2.0 includes a patent license from each contributor.
-- An app that you build with the SDK is your work. You pick its license. You can sell it.
+- These are under MPL 2.0 too. The rules above apply to them.
+- An app that you build with the SDK is your work. You pick its license. Your own files can be proprietary.
+- If you copy a starter app or an example into your own repository and change its files, those changed files stay under MPL 2.0. Share a changed file when you share the code.
+- New files that you add next to them are yours.
 
 ### Proprietary (premium apps and enterprise features)
 
@@ -66,7 +60,8 @@ The names OpenAct, OpenAct Director and OpenAct Producer, and the logo, belong t
 
 ## What did not change
 
-- Every version that MarketGrowth released before November 30, 2026 stays under the Apache License 2.0. This includes the whole repository at that time. MarketGrowth cannot take that license back. You can keep using, changing and sharing those versions under Apache 2.0.
+- Every version that MarketGrowth released before December 2, 2026 stays under the license that it was released under. This includes the Apache License 2.0 for the SDK, the MCP tools, the specifications, the documentation, the starter apps and the examples. MarketGrowth cannot take that license back. You can keep using, changing and sharing those versions under Apache 2.0.
+- Before November 30, 2026, the whole repository was under the Apache License 2.0. Those versions stay under it.
 - Docs versions released before November 10, 2026 stay under the Apache License 2.0.
 - Third-party code keeps its own license. See `NOTICE`.
 - Your apps and your data are yours.
@@ -86,7 +81,7 @@ MarketGrowth keeps the core and the product open and sellable with these five pr
 ## How to add a file or an app
 
 1. Put the file in the folder of its component. The folder sets the license.
-2. If the path is new, add it to `REUSE.toml` in the same pull request.
+2. Do not add an Apache or other license to your own files. Every file that MarketGrowth writes is under MPL 2.0. Only third-party code keeps its own license, and it is listed in `REUSE.toml`.
 3. Run `npm test`. The licensing test fails when a path or a `package.json` license does not match.
 4. Never add a premium or enterprise file to this repository.
 

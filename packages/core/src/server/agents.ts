@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { Hono, type Context } from "hono";
 import type { AppEnv, Env } from "./env";
 import type { User } from "../shared/types";

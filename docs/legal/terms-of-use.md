@@ -18,7 +18,7 @@ You can:
 1. Read the website, the docs and the public repository.
 2. Try the public demo to test OpenAct.
 3. Use the code under the license that applies to each part. Read [Licensing](../licensing.md).
-4. Use the documentation under the Apache License 2.0.
+4. Use the documentation under the Mozilla Public License 2.0.
 5. Link to our pages.
 
 ## 2. What the licenses do not give you

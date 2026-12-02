@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: Apache-2.0
 // Arc components for @openact/ui.
 //
 // Arc (https://github.com/kuratlielia/arc-library, MIT) is a library of React components with motion built in.

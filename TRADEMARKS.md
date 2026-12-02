@@ -1,6 +1,6 @@
 # OpenAct trademark policy
 
-MarketGrowth owns the OpenAct brand. The code license (MPL 2.0 or Apache 2.0) gives you rights to the code. It does not give you any right to the brand. This policy says how you can use the brand.
+MarketGrowth owns the OpenAct brand. The code license (MPL 2.0) gives you rights to the code. It does not give you any right to the brand. This policy says how you can use the brand.
 
 Effective date: November 30, 2026.
 

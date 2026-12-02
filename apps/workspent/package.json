@@ -2,7 +2,7 @@
   "name": "@openact/app-workspent",
   "version": "0.1.0",
   "description": "WorkSpent, OpenAct time tracking: Projects for client work with a timer, rates and client approval, and Shifts for PIN clock-in, schedules and payroll export.",
-  "license": "Apache-2.0",
+  "license": "MPL-2.0",
   "type": "module",
   "exports": {
     "./server": "./src/server/index.ts",

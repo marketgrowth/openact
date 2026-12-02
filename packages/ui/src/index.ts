@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /*
  * @openact/ui: the web shell and UI kit that apps build on.
  * shadcn/ui components are at @openact/ui/components/<name>, and cn() is at @openact/ui/lib/utils.

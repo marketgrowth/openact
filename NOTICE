@@ -7,12 +7,11 @@ OpenAct uses more than one license. Each file has one license. The file
 REUSE.toml lists the license of every path. The folder LICENSES has the texts.
 Read LICENSING.md for the full map.
 
-- Core platform: Mozilla Public License 2.0. This is the default. See the LICENSE
-  file. It covers the core server (packages/core), the web shell (packages/ui),
-  the host (src), the website (www) and every file that has no other license.
-- Developer SDK, MCP server and agent tools, public APIs, specifications,
-  documentation, starter apps and examples: Apache License 2.0. See
-  LICENSES/Apache-2.0.txt and the LICENSE file in each starter app folder.
+- Everything that MarketGrowth writes: Mozilla Public License 2.0. See the
+  LICENSE file. It covers the core server (packages/core), the web shell
+  (packages/ui), the SDK, the MCP server and agent tools, the specifications,
+  the documentation, the starter apps, the examples, the host (src), the
+  website (www) and every file that has no other license.
 - Premium apps (Docs, Advisory and eSign) and enterprise features are not in this
   repository. They are proprietary and live in private repositories, such as
   marketgrowth/openact-director. They are under the OpenAct Director License 1.0
@@ -20,9 +19,11 @@ Read LICENSING.md for the full map.
 - Brand and trademarks: owned by MarketGrowth. No license to a trademark comes
   with the code. See TRADEMARKS.md.
 
-Versions that MarketGrowth released before November 30, 2026 stay under the
+Versions that MarketGrowth released before December 2, 2026 stay under the
 license that they were released under. This includes the Apache License 2.0 for
-the whole repository. Docs versions released before November 10, 2026 also stay
+the SDK, the MCP tools, the specifications, the documentation, the starter apps
+and the examples. Before November 30, 2026, the whole repository was under the
+Apache License 2.0. Docs versions released before November 10, 2026 also stay
 under the Apache License 2.0.
 
 ---

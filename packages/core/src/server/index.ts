@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /*
  * @openact/core/server: what apps may use on the server.
  * Apps import only from here, never from files inside the core.

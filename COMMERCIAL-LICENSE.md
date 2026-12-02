@@ -32,7 +32,7 @@ A commercial agreement helps when:
 
 - Premium apps and enterprise features. They have their own terms, such as the OpenAct Director License 1.0 and the [plans](https://docs.openact.ing/plans).
 - Third-party code. It keeps its own license. See `NOTICE`.
-- Versions that MarketGrowth released under the Apache License 2.0 before November 30, 2026. Those stay under Apache 2.0.
+- Versions that MarketGrowth released under the Apache License 2.0 before December 2, 2026. Those stay under Apache 2.0.
 
 ## Why MarketGrowth can offer it
 
