@@ -9,7 +9,7 @@ The OpenAct core, the UI and the Projects app are free and open source. Paid app
 
 | Plan | For | What you get |
 | --- | --- | --- |
-| **Free** | Everyone | The core under the Mozilla Public License 2.0, and the SDK and the [Projects](getting-started.md) app under the Apache License 2.0 |
+| **Free** | Everyone | The core, the SDK and the [Projects](getting-started.md) app, all under the Mozilla Public License 2.0 |
 | **Director** | Growing organizations | Everything in Free, plus [Docs](docs-app.md), [Advisory](advisory-app.md) and [eSign](esign-app.md). More paid apps will join Director. |
 | **Producer** | Custom apps as a service | Everything in Director. A done-for-you service: we install and manage OpenAct, and we work with you to build your primary custom app. |
 
@@ -279,11 +279,10 @@ npm run license -- inspect oa1....
 
 | Part | License |
 | --- | --- |
-| Core platform (`packages/core`, `packages/ui`, host, website) | [Mozilla Public License 2.0](https://github.com/marketgrowth/openact/blob/main/LICENSE) |
-| Developer SDK, MCP and agent tools, specifications, starter apps (Projects, Library, WorkSpent, CMS), examples | Apache License 2.0 |
+| Core platform (`packages/core`, `packages/ui`, host, website), developer SDK, MCP and agent tools, specifications, starter apps (Projects, Library, WorkSpent, CMS), examples | [Mozilla Public License 2.0](https://github.com/marketgrowth/openact/blob/main/LICENSE) |
 | Docs, Advisory and eSign (private repository) | OpenAct Director License 1.0, in each app's `LICENSE` file |
 
-The OpenAct Director License lets a licensee read and change the code of paid apps, and run them for development and testing. Production use needs a Director or Producer plan. Versions of Docs released before November 10, 2026 stay under the Apache License 2.0. Every version of the whole repository that was released before November 30, 2026 also stays under the Apache License 2.0.
+The OpenAct Director License lets a licensee read and change the code of paid apps, and run them for development and testing. Production use needs a Director or Producer plan. Versions of Docs released before November 10, 2026 stay under the Apache License 2.0. Every version of the whole repository that was released before November 30, 2026 also stays under the Apache License 2.0. So do the SDK, the specifications and the starter apps that were released before December 2, 2026.
 
 Read [Licensing](licensing.md) for the full map, the [Terms of Service](legal/terms-of-service.md) for plans and billing, and the [commercial license](legal/commercial-license.md) for the core.
 

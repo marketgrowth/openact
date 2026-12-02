@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /*
  * The Model Context Protocol over Streamable HTTP, without sessions. Pure module: tests run it with fake tools.
  *

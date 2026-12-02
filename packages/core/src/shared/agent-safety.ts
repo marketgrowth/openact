@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /*
  * Agent safety rules that every app shares. Read docs/security.md.
  *

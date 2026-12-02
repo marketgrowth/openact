@@ -2,7 +2,7 @@
   "name": "@openact/app-library",
   "version": "0.1.0",
   "description": "The OpenAct Library app: one body of reference content for a whole site. Sources with a plain-language summary, and dated updates. Super admins write and publish. Every company reads.",
-  "license": "Apache-2.0",
+  "license": "MPL-2.0",
   "type": "module",
   "exports": {
     "./server": "./src/server/index.ts",

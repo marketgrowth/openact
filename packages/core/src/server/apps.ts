@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import type { Hono } from "hono";
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv, Env } from "./env";

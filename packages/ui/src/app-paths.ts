@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /*
  * Which app a path belongs to, and where each app starts.
  * The app rail uses these rules to light the active app and show its panel.

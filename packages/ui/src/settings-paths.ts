@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /*
  * The sections of the Settings page. The side panel lists them, and each one has its own path.
  * Company sections: /settings/company/<id>. Personal account sections: /settings/account/<id>.

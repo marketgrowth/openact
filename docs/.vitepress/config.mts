@@ -87,6 +87,6 @@ export default defineConfig({
     editLink: { pattern: "https://github.com/marketgrowth/openact/edit/main/docs/:path", text: "Edit this page on GitHub" },
     search: { provider: "local" },
     outline: { level: [2, 3], label: "On this page" },
-    footer: { message: "MPL 2.0 core. Apache 2.0 SDK and starter apps. Made by MarketGrowth.", copyright: "Copyright 2026 MarketGrowth" }
+    footer: { message: "Open source under the MPL 2.0. Made by MarketGrowth.", copyright: "Copyright 2026 MarketGrowth" }
   }
 });

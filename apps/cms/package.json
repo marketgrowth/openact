@@ -2,7 +2,7 @@
   "name": "@openact/app-cms",
   "version": "0.1.0",
   "description": "The OpenAct CMS app: opens a company's EmDash CMS admin inside OpenAct, next to the app rail.",
-  "license": "Apache-2.0",
+  "license": "MPL-2.0",
   "type": "module",
   "exports": {
     "./server": "./src/server/index.ts",

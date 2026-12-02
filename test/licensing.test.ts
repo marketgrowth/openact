@@ -78,22 +78,29 @@ test("every license in REUSE.toml has a text in LICENSES", () => {
   assert.ok(existsSync(join(root, "LICENSES", "LicenseRef-OpenAct-Proprietary.txt")));
 });
 
-test("the default license is MPL-2.0 and the starter apps are Apache-2.0", () => {
+test("everything that MarketGrowth writes is MPL-2.0, and third-party files keep their own license", () => {
   assert.equal(licenseOf("packages/core/src/server/worker.ts"), "MPL-2.0");
   assert.equal(licenseOf("packages/core/src/server/plans.ts"), "MPL-2.0");
   assert.equal(licenseOf("packages/core/src/shared/plans.ts"), "MPL-2.0");
   assert.equal(licenseOf("packages/core/src/server/billing.ts"), "MPL-2.0");
   assert.equal(licenseOf("src/worker.ts"), "MPL-2.0");
-  assert.equal(licenseOf("apps/projects/src/server/index.ts"), "Apache-2.0");
-  assert.equal(licenseOf("examples/hello/package.json"), "Apache-2.0");
-  assert.equal(licenseOf("packages/core/src/server/mcp-rpc.ts"), "Apache-2.0");
-  assert.equal(licenseOf("packages/core/src/server/apps.ts"), "Apache-2.0");
-  assert.equal(licenseOf("docs/plans.md"), "Apache-2.0");
+  assert.equal(licenseOf("apps/projects/src/server/index.ts"), "MPL-2.0");
+  assert.equal(licenseOf("examples/hello/package.json"), "MPL-2.0");
+  assert.equal(licenseOf("packages/core/src/server/mcp-rpc.ts"), "MPL-2.0");
+  assert.equal(licenseOf("packages/core/src/server/apps.ts"), "MPL-2.0");
+  assert.equal(licenseOf("docs/plans.md"), "MPL-2.0");
   assert.equal(licenseOf("packages/ui/src/components/button.tsx"), "MIT");
   assert.equal(licenseOf("packages/ui/src/arc/foo/index.tsx"), "MIT");
 });
 
-test("the license gate is never under the Apache License", () => {
+test("REUSE.toml uses only MPL-2.0 and the MIT files of other people", () => {
+  assert.deepEqual([...new Set(annotations.map((a) => a.license))].sort(), ["MIT", "MPL-2.0"]);
+  for (const a of annotations.filter((x) => x.license === "MIT")) {
+    for (const p of a.paths) assert.ok(p.startsWith("packages/ui/src/"), `${p} is MIT. Only third-party UI code keeps MIT.`);
+  }
+});
+
+test("the license gate stays under the MPL 2.0", () => {
   // AGENTS.md rule 16: the plan gate and the license keys stay in the MPL 2.0 core.
   for (const p of [
     "packages/core/src/server/permissions.ts",
@@ -110,8 +117,8 @@ test("every package.json license matches REUSE.toml", () => {
   const appPkgs = walk("apps").concat(walk("examples")).filter((p) => p.endsWith("/package.json") && p.split("/").length === 3);
   for (const p of appPkgs) {
     const pkg = JSON.parse(read(p));
-    assert.equal(pkg.license, "Apache-2.0", `${p} is a starter app or an example and must be Apache-2.0`);
-    assert.equal(licenseOf(p), "Apache-2.0", p);
+    assert.equal(pkg.license, "MPL-2.0", `${p} is a starter app or an example and must be MPL-2.0`);
+    assert.equal(licenseOf(p), "MPL-2.0", p);
   }
   const rootPkg = JSON.parse(read("package.json"));
   assert.ok(rootPkg.license.includes("MPL-2.0"), "the root package must include MPL-2.0");
@@ -123,24 +130,20 @@ test("every package.json license matches REUSE.toml", () => {
 });
 
 test("a file with an SPDX line matches REUSE.toml", () => {
-  const checked: string[] = [];
   for (const rel of walk("")) {
     if (!/\.(ts|tsx|mjs|js)$/.test(rel) || rel.startsWith("www/") || rel.startsWith("LICENSES/")) continue;
     const head = readFileSync(join(root, rel), "utf8").slice(0, 300);
     const m = head.match(/SPDX-License-Identifier:\s*([A-Za-z0-9.\-]+)/);
     if (!m) continue;
-    checked.push(rel);
     assert.equal(m[1], licenseOf(rel), `${rel} has the SPDX line ${m[1]}, but REUSE.toml says ${licenseOf(rel)}`);
   }
-  assert.ok(checked.length >= 20, "the Apache SDK files carry an SPDX line");
 });
 
-test("every Apache file in a package that is mostly MPL has an SPDX line", () => {
-  for (const rel of walk("packages").concat(walk("scripts"))) {
-    if (!/\.(ts|tsx|mjs)$/.test(rel) || rel.includes("/node_modules/")) continue;
-    if (licenseOf(rel) !== "Apache-2.0") continue;
+test("no source file carries an Apache SPDX line", () => {
+  for (const rel of walk("packages").concat(walk("scripts"), walk("apps"), walk("src"))) {
+    if (!/\.(ts|tsx|mjs|js)$/.test(rel)) continue;
     const head = readFileSync(join(root, rel), "utf8").slice(0, 300);
-    assert.match(head, /SPDX-License-Identifier:\s*Apache-2\.0/, `${rel} needs the line "// SPDX-License-Identifier: Apache-2.0"`);
+    assert.ok(!/SPDX-License-Identifier:\s*Apache/.test(head), `${rel} has an Apache SPDX line. Everything is MPL-2.0.`);
   }
 });
 

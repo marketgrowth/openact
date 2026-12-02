@@ -48,7 +48,7 @@ npm run build
 
 ## Licenses
 
-Each part of this repository has its own license. The folder sets it. The core platform is under the Mozilla Public License 2.0. The SDK, the specifications, the starter apps and the examples are under the Apache License 2.0. Read [LICENSING.md](LICENSING.md) and [NOTICE](NOTICE).
+Each part of this repository has its own license. The folder sets it. All the code that MarketGrowth writes is under the Mozilla Public License 2.0. Third-party UI code keeps its MIT license. Read [LICENSING.md](LICENSING.md) and [NOTICE](NOTICE).
 
 Your contribution is shared under the license of the folder that it changes.
 

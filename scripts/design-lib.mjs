@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 // The OpenAct Promptbook tools: checks, app seeds and the published copy at https://openact.ing/design.
 // The command line is scripts/design.mjs. test/design.test.ts runs the same checks with the unit tests.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from "node:fs";

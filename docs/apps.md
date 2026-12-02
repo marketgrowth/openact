@@ -379,7 +379,7 @@ Update `testedCore` each time you test with a new core release.
 
 You choose the license of your app. OpenAct does not force one on you.
 
-- Importing `@openact/core` and `@openact/ui` does not change your license. The SDK entry points are under the Apache License 2.0. The core platform is under the Mozilla Public License 2.0, and it asks you to share only the changes that you make to its own files.
+- Importing `@openact/core` and `@openact/ui` does not change your license. The SDK entry points and the core platform are under the Mozilla Public License 2.0. It asks you to share only the changes that you make to those files. Your own new files stay yours.
 - Put a `LICENSE` file and a `"license"` field in your app's `package.json`. Use an SPDX identifier, such as `MIT`, `Apache-2.0` or `Proprietary`.
 - You can sell your app. You can keep it closed.
 - Do not copy code from the paid apps, and do not use the OpenAct name or logo as your app's name. Read the [trademark policy](legal/trademark-policy.md).
