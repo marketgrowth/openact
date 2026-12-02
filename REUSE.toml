@@ -68,10 +68,7 @@ SPDX-License-Identifier = "Apache-2.0"
 # Starter applications and examples: Apache License 2.0.
 [[annotations]]
 path = [
-  "apps/projects/**",
-  "apps/library/**",
-  "apps/workspent/**",
-  "apps/cms/**",
+  "apps/**",
   "examples/**"
 ]
 SPDX-FileCopyrightText = "2026 MarketGrowth"
