@@ -126,13 +126,13 @@ The form has a honeypot box and a limit of 5 posts per hour from one IP address.
 
 ## Deploy
 
-Workers Builds deploys this folder to the `openact-site` Worker when the `demo` branch changes:
+Workers Builds deploys this folder to the `openact-site` Worker when the `main` branch changes:
 
 | Setting | Value |
 | --- | --- |
 | Root directory | `/www` |
 | Build command | `npm run build` |
-| Deploy command | `test "$WORKERS_CI_BRANCH" = demo && npx wrangler deploy` |
+| Deploy command | `test "$WORKERS_CI_BRANCH" = main && npx wrangler deploy` |
 | Build watch paths | include `www/*` and `src/shared/contribute.ts` |
 
 To deploy by hand from your computer:

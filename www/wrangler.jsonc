@@ -3,7 +3,7 @@
   // The Worker also answers the contribution routes (/api/contribute) for openact.ing/contribute.
   // Set the contribution settings as secrets: npx wrangler secret put STRIPE_SECRET_KEY --config www/wrangler.jsonc
   // The demo app is a separate Worker (openact-demo) at https://a.openact.ing.
-  // Workers Builds deploys this folder from the demo branch. See DEMO.md and README.md.
+  // Workers Builds deploys this folder from the main branch. See DEMO.md and README.md.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "openact-site",
   "main": "worker/index.ts",
