@@ -34,17 +34,23 @@ const own = [
 const budget = [
   { title: "Add up your tool bills", text: "List each tool that you rent for one job." },
   { title: "Pick the job one app can do", text: "Start with the tool that fits you least." },
-  { title: "Move that budget", text: "A $4,800 app is $400 a month over one year. Compare that with your bills." }
+  { title: "Move that budget", text: "Launch is $900. Compare that with what you pay each year for rented tools." }
 ];
-const includes = [
-  "We install and manage OpenAct",
-  "Agents build your primary custom app with you",
-  "Updates, fixes and new features through the year",
-  "Everything in Director: Docs, Advisory and more",
-  "No seats: invite your whole team"
+const launch = [
+  "Initial discovery and technical consulting",
+  "Set up of the OpenAct web app on your own Cloudflare account",
+  "Help with payments, email delivery and your code repository",
+  "We connect your agent to your repository",
+  "Guidance on building your primary app",
+  "Director access for one year"
+];
+const ramp = [
+  "Everything in Launch",
+  "We architect your primary app",
+  "We collaborate with you to build your primary app **"
 ];
 const faqs = [
-  { q: "What does it cost?", a: "A custom app is $4,800. Nonprofits get 50% off. The app has no seats, so a bigger team costs nothing extra." },
+  { q: "What does it cost?", a: "Launch is $900. Ramp adds the build of your primary app, and we quote it after a scoping call. Nonprofits get 50% off. The app has no seats, so a bigger team costs nothing extra." },
   { q: "Who owns the app?", a: "You do. The app runs on your OpenAct site, and your data stays in your company." },
   { q: "What is a primary custom app?", a: "It is the one app that does the main work of your business. Examples are client intake, a program tracker or a staffing app." },
   { q: "Can I start free and move up?", a: "Yes. Start with the free core. Move to Director or Producer when you are ready. Your data stays." },
@@ -54,7 +60,7 @@ const faqs = [
 <Site
   path="/producer"
   title="OpenAct Producer: custom apps as a service"
-  description="Stop renting tools from many vendors. OpenAct Producer builds one custom app that you own, for $4,800. Agents build it for your workflow. Your data stays in your own secure site."
+  description="Stop renting tools from many vendors. OpenAct Producer builds one custom app that you own. Launch is $900. Agents build it for your workflow. Your data stays in your own secure site."
   ogTitle="OpenAct Producer: we build your custom app with you"
   ogDescription="A done-for-you studio on OpenAct. We run the install and build your primary custom app with you. You own it."
 >
@@ -63,7 +69,7 @@ const faqs = [
     title="Build the web application your business needs to operate today."
     muted="We can help."
     lead="Today you rent tools from many vendors. Each vendor holds a piece of your data. With Producer, you move that budget into one app that you own. Agents build it for your workflow. It runs on your own secure Cloudflare account, code, database and AI gateway included."
-    note="Custom app: $4,800. Nonprofits get 50% off."
+    note="Launch: $900. Ramp: custom quote. Nonprofits get 50% off."
   >
     <Button href="#book" variant="accent" size="sm">Book a scoping call</Button>
     <Button href="#ideas" variant="muted" size="sm">See what you could build</Button>
@@ -138,20 +144,40 @@ const faqs = [
   <section id="plan" aria-labelledby="plan-title">
     <Wrapper class="py-24">
       <div class="max-w-2xl">
-        <Heading id="plan-title" muted="$4,800 per custom app.">What Producer includes.</Heading>
-        <p class="mt-6 text-base text-muted-foreground">Compare that with what you pay each year for the tools that it replaces. Nonprofits get 50% off.</p>
+        <Heading id="plan-title" muted="Start with Launch. Add Ramp when you are ready.">Choose how we work with you.</Heading>
+        <p class="mt-6 text-base text-muted-foreground">Launch gets your site live and your agent connected. Ramp adds the build of your primary app. Nonprofits get 50% off.</p>
       </div>
-      <div class="mt-16 grid grid-cols-1 gap-y-12 lg:grid-cols-3">
+      <div class="mt-16 grid grid-cols-1 gap-y-12 lg:grid-cols-3" data-billing>
         <div class="flex flex-col lg:pr-8">
-          <h3 class="flex items-center gap-4 text-base text-foreground">Producer <Badge>Done for you</Badge></h3>
-          <p class="mt-12 text-2xl font-medium tracking-tight text-foreground md:text-3xl lg:text-4xl">$4,800<span class="text-sm font-normal tracking-normal text-muted-foreground"> · per custom app</span></p>
-          <p class="mt-3 text-sm text-foreground">Custom Apps as a Service.</p>
+          <div class="flex items-center justify-between gap-4">
+            <h3 class="flex items-center gap-4 text-base text-foreground">Producer <Badge>Done for you</Badge></h3>
+            <div class="inline-flex w-fit rounded-lg border border-muted p-0.5" role="group" aria-label="Producer option">
+              <button type="button" data-billing-set="launch" aria-pressed="true" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Launch</button>
+              <button type="button" data-billing-set="ramp" aria-pressed="false" class="cursor-pointer rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors duration-300 aria-pressed:bg-muted aria-pressed:text-foreground">Ramp</button>
+            </div>
+          </div>
+          <p class="mt-12 text-2xl font-medium tracking-tight text-foreground md:text-3xl lg:text-4xl" data-billing-panel="launch">
+            $900<span class="text-sm font-normal tracking-normal text-muted-foreground"> · Launch</span>
+          </p>
+          <p class="mt-12 hidden text-2xl font-medium tracking-tight text-foreground md:text-3xl lg:text-4xl" data-billing-panel="ramp">
+            Custom quote<span class="text-sm font-normal tracking-normal text-muted-foreground"> · Ramp</span>
+          </p>
+          <p class="mt-3 text-sm text-foreground" data-billing-panel="launch">Get live on your own Cloudflare account.</p>
+          <p class="mt-3 hidden text-sm text-foreground" data-billing-panel="ramp">Launch, and we build your primary app with you.</p>
           <Button href="#book" variant="default" size="base" class="mt-8 w-full">Book a scoping call</Button>
           <Button href={`${DOCS_URL}/plans`} variant="muted" size="base" class="mt-2 w-full">Read about the plans</Button>
         </div>
-        <ul role="list" class="flex flex-col border-b border-muted text-base text-foreground lg:col-span-2">
-          {includes.map((item) => <li class="flex gap-4 border-t border-muted py-5"><Icon name="check" class="mt-1 size-4 shrink-0" />{item}</li>)}
-        </ul>
+        <div class="lg:col-span-2">
+          <ul role="list" class="flex flex-col border-b border-muted text-base text-foreground" data-billing-panel="launch">
+            {launch.map((item) => <li class="flex gap-4 border-t border-muted py-5"><Icon name="check" class="mt-1 size-4 shrink-0" />{item}</li>)}
+          </ul>
+          <div class="hidden" data-billing-panel="ramp">
+            <ul role="list" class="flex flex-col border-b border-muted text-base text-foreground">
+              {ramp.map((item) => <li class="flex gap-4 border-t border-muted py-5"><Icon name="check" class="mt-1 size-4 shrink-0" />{item}</li>)}
+            </ul>
+            <p class="mt-4 text-sm text-muted-foreground">** Subject to clear scope and reasonable complexity.</p>
+          </div>
+        </div>
       </div>
     </Wrapper>
   </section>
@@ -169,5 +195,8 @@ const faqs = [
   </Cta>
 
   <ScopingDrawer />
+  <script>
+    import "../scripts/billing.ts";
+  </script>
   <script is:inline slot="end" src="/producer.js"></script>
 </Site>
