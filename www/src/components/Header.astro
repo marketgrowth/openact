@@ -6,7 +6,6 @@
 // On screens under 1024px, the menu button opens a sheet with one accordion section per menu.
 // This is our own build for Astro, written from the published description, not Arc's code.
 // public/theme.js runs the theme button. src/scripts/view.ts runs the Human and AI switch.
-import Logo from "./Logo.astro";
 import Button from "./ui/Button.astro";
 import Badge from "./ui/Badge.astro";
 import Icon from "./ui/Icon.astro";
@@ -81,14 +80,13 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
 <header id="site-header" class="fixed inset-x-0 top-0 z-100">
   <div id="nav-bar" class="relative transition duration-300 data-solid:bg-background/90 data-solid:backdrop-blur-md">
     <Wrapper class="relative">
-      <div class="flex h-16 items-center justify-between gap-4">
-        <a href={abs("/")} class="flex shrink-0 items-center gap-2.5 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
-          <Logo class="size-6" />
+      <div class="flex h-16 items-center gap-4">
+        <a href={abs("/")} class="flex shrink-0 items-start gap-1 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
           OpenAct
-          <Badge variant="gold" class="ml-0.5 px-2 py-0 text-[0.625rem] tracking-wider" title="OpenAct is in beta. Expect bugs.">BETA</Badge>
+          <Badge variant="gold" class="mt-0.5 px-1.5 py-0 text-[0.5rem] leading-3 tracking-wider" title="OpenAct is in beta. Expect bugs.">BETA</Badge>
         </a>
 
-        <nav aria-label="Main" id="mm-row" class="relative hidden h-full items-center gap-1 lg:flex">
+        <nav aria-label="Main" id="mm-row" class="relative hidden h-full items-center gap-1 lg:ml-6 lg:flex">
           <span id="mm-highlight" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-0 h-8 w-0 rounded-lg bg-muted opacity-0"></span>
           {menus.map((menu) => (
             <button
@@ -148,14 +146,14 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
           </div>
         </nav>
 
-        <div class="hidden shrink-0 items-center justify-end gap-1.5 lg:flex">
+        <div class="ml-auto hidden shrink-0 items-center justify-end gap-1.5 lg:flex">
           <a href={GITHUB_URL} class="mr-1 text-sm text-foreground duration-300 hover:text-muted-foreground">GitHub</a>
           <ViewSwitcher />
           <ThemeSwitcher />
           <Button href={DEMO_URL} variant="default" size="sm" class="ml-1">Try the demo</Button>
         </div>
 
-        <div class="flex items-center gap-1 lg:hidden">
+        <div class="ml-auto flex items-center gap-1 lg:hidden">
           <ThemeSwitcher />
           <Button iconOnly size="sm" id="menu-toggle" aria-label="Open the menu" aria-expanded="false" aria-controls="mobile-menu">
             <span id="menu-icon"><Icon name="menu" class="size-4" /></span>

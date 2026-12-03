@@ -1,6 +1,5 @@
 ---
 // The site footer, from the Buio theme: the wordmark, link columns, and a bottom row with the theme switcher.
-import Logo from "./Logo.astro";
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, LICENSE_URL, OSS_URL } from "../site";
@@ -60,8 +59,7 @@ const columns = [
     <div class="border-t border-muted py-12">
       <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
         <div>
-          <a href={abs("/")} class="inline-flex items-center gap-2.5 text-xl font-medium tracking-tight text-foreground" aria-label="OpenAct home">
-            <Logo class="size-5" />
+          <a href={abs("/")} class="inline-flex items-center text-xl font-medium tracking-tight text-foreground" aria-label="OpenAct home">
             OpenAct
           </a>
           <p class="mt-6 max-w-xs text-sm text-muted-foreground">Your brand site and premium app, open source on Cloudflare. Easily ported to Vercel.</p>
