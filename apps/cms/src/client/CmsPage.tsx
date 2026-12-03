@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Icon, Link, Notice, PageBody, SiteHeader, api, errorText, useWorkspace } from "@openact/ui";
 import { Button } from "@openact/ui/components/button";
-import { API, CMS_SETTINGS, adminUrl, type CmsSite } from "../shared/rules";
+import { API, CMS_SETTINGS, adminUrl, frameAllow, type CmsSite } from "../shared/rules";
 
 /*
  * What the framed EmDash admin may do. It runs scripts and keeps its own sign-in (same-origin to itself),
  * sends forms, opens sign-in windows and downloads files. It cannot navigate the OpenAct page.
  */
 const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals";
-
-/** EmDash signs in with passkeys. The frame needs these to use them, and the clipboard for copy buttons. */
-const ALLOW = "publickey-credentials-get *; publickey-credentials-create *; clipboard-write";
 
 /** The CMS page: the company's EmDash admin in a frame. */
 export default function CmsPage() {
@@ -27,6 +24,8 @@ export default function CmsPage() {
   useEffect(load, [load]);
 
   const admin = site?.siteUrl ? adminUrl(site.siteUrl) : null;
+  // EmDash signs in with passkeys. The frame may use them for the EmDash site's own address only.
+  const allow = site?.siteUrl ? frameAllow(site.siteUrl) : undefined;
 
   return (
     <>
@@ -55,7 +54,7 @@ export default function CmsPage() {
             title="EmDash admin"
             className="w-full flex-1 border-0 bg-background"
             sandbox={SANDBOX}
-            allow={ALLOW}
+            allow={allow}
             referrerPolicy="no-referrer"
           />
         </div>

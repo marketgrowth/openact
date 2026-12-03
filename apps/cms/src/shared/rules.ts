@@ -58,3 +58,19 @@ export function cleanSiteUrl(raw: unknown): { url: string } | { problem: string 
 
 /** The EmDash admin for a site address from cleanSiteUrl. */
 export const adminUrl = (siteUrl: string): string => `${siteUrl}${ADMIN_PATH}`;
+
+/**
+ * The `allow` value for the EmDash frame. EmDash signs in with passkeys, so the frame needs the WebAuthn
+ * features, and the clipboard for its copy buttons. Each is given to the EmDash site's own address only,
+ * not to every address. The address comes from cleanSiteUrl, so it is a valid web address.
+ * Register the admin passkey on the EmDash site's own domain: a passkey is tied to its exact domain.
+ */
+export function frameAllow(siteUrl: string): string {
+  let origin: string;
+  try {
+    origin = new URL(siteUrl).origin;
+  } catch {
+    return "clipboard-write";
+  }
+  return `publickey-credentials-get ${origin}; publickey-credentials-create ${origin}; clipboard-write`;
+}
