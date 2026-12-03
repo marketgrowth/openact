@@ -13,16 +13,19 @@ import Icon from "./ui/Icon.astro";
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import ViewSwitcher from "./ui/ViewSwitcher.astro";
-import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL } from "../site";
+import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, OSS_URL } from "../site";
 
 interface Props {
   /** The page that shows the header. "open-source" links to sections on the same page. */
   page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "other";
+  /** Set on pages that another host serves, such as oss.openact.ing. Links to pages on openact.ing then use this address. */
+  origin?: string;
 }
-const { page } = Astro.props;
+const { page, origin = "" } = Astro.props;
+const abs = (href: string) => (origin && href.startsWith("/") ? origin + href : href);
 const home = page === "open-source" ? "" : "/open-source";
 
-type IconName = "layout-grid" | "presentation" | "files" | "tag" | "code" | "briefcase" | "book-open" | "palette" | "git-branch";
+type IconName = "layout-grid" | "presentation" | "files" | "tag" | "code" | "briefcase" | "book-open" | "palette" | "git-branch" | "git-fork";
 type MenuLink = { label: string; description: string; href: string; icon: IconName; newTab?: boolean };
 type Menu = { id: string; label: string; groups: { title: string; links: MenuLink[] }[]; footer: { text: string; href?: string; cta?: string } };
 const menus: Menu[] = [
@@ -55,9 +58,15 @@ const menus: Menu[] = [
         title: "Build",
         links: [
           { label: "Build your own apps", description: "Your agent builds on the core", href: "/build", icon: "code" },
-          { label: "Producer", description: "We build your app with you", href: "/producer", icon: "briefcase" },
+          { label: "Producer", description: "We build your app with you", href: "/producer", icon: "briefcase" }
+        ]
+      },
+      {
+        title: "Developers",
+        links: [
+          { label: "Documentation", description: "Guides for app builders and site owners", href: DOCS_URL, icon: "book-open" },
           { label: "Design system", description: "The Promptbook for app makers", href: DESIGN_URL, icon: "palette", newTab: true },
-          { label: "GitHub", description: "The code, MPL 2.0", href: GITHUB_URL, icon: "git-branch" }
+          { label: "Open source", description: "The MPL 2.0 code and how to help", href: OSS_URL, icon: "git-fork", newTab: true }
         ]
       }
     ],
@@ -73,7 +82,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
   <div id="nav-bar" class="relative transition duration-300 data-solid:bg-background/90 data-solid:backdrop-blur-md">
     <Wrapper class="relative">
       <div class="flex h-16 items-center justify-between gap-4">
-        <a href="/" class="flex shrink-0 items-center gap-2.5 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
+        <a href={abs("/")} class="flex shrink-0 items-center gap-2.5 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
           <Logo class="size-6" />
           OpenAct
           <Badge variant="gold" class="ml-0.5 px-2 py-0 text-[0.625rem] tracking-wider" title="OpenAct is in beta. Expect bugs.">BETA</Badge>
@@ -94,7 +103,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
             </button>
           ))}
           {links.map((link) => (
-            <a href={link.href} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
+            <a href={abs(link.href)} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
           ))}
 
           <!-- The one floating panel that every menu shares -->
@@ -111,7 +120,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
                           {group.links.map((link) => (
                             <li>
                               <a
-                                href={link.href}
+                                href={abs(link.href)}
                                 data-mm-link
                                 target={link.newTab ? "_blank" : undefined}
                                 rel={link.newTab ? "noopener" : undefined}
@@ -170,7 +179,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
             <ul class="pb-4">
               {menu.groups.flatMap((g) => g.links).map((link) => (
                 <li>
-                  <a href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined} class="flex gap-3 rounded-lg px-1 py-2.5">
+                  <a href={abs(link.href)} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined} class="flex gap-3 rounded-lg px-1 py-2.5">
                     <Icon name={link.icon} class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     <span>
                       <span class="block text-sm text-foreground">{link.label}</span>{" "}
@@ -183,7 +192,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
           </details>
         ))}
         {links.map((link) => (
-          <a href={link.href} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
+          <a href={abs(link.href)} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
         ))}
       </div>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-4">

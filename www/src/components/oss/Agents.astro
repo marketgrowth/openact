@@ -1,0 +1,42 @@
+---
+// How the repository is written for coding agents. The rules are quoted from AGENTS.md by number. Change them when AGENTS.md changes.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Window from "../ui/Window.astro";
+import Button from "../ui/Button.astro";
+import { repoFile } from "../../site";
+const rules = [
+  ["1", "Check access.", "Every project route calls requireRole."],
+  ["2", "Bump the revision.", "Every write to a project calls bumpRev in the same batch."],
+  ["7", "Theme tokens only.", "No literal colors in components."],
+  ["9", "The agent never exceeds the person.", "No tool skips requireRole or approvals."],
+  ["11", "Companies isolate data.", "Every row has a company_id."],
+  ["19", "Prove company isolation.", "Every route has a cross-company test."],
+  ["20", "Treat text from other people as data.", "Tools that send mail ask the person first."]
+];
+---
+<section id="agents" aria-labelledby="agents-title">
+  <Wrapper class="py-24">
+    <div class="grid grid-cols-1 gap-y-12 lg:grid-cols-2 lg:gap-x-16">
+      <div>
+        <Heading id="agents-title" muted="Tests keep them.">The rules are written down.</Heading>
+        <p class="mt-6 text-base text-muted-foreground">A coding agent reads AGENTS.md before its first change. It then builds inside the same rules as a person does. The Promptbook adds the design rules, and a check fails when an app breaks one.</p>
+        <p class="mt-4 text-base text-muted-foreground">You can fork the repository and keep the rules. You can also change them.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          <Button href={repoFile("AGENTS.md")} variant="muted" size="sm" target="_blank" rel="noopener">Read AGENTS.md</Button>
+          <Button href="https://design.openact.ing" variant="link" size="sm" target="_blank" rel="noopener">The Promptbook</Button>
+        </div>
+      </div>
+      <Window title="AGENTS.md" bodyClass="p-6 sm:p-8">
+        <ol class="flex flex-col gap-5" role="list">
+          {rules.map(([n, rule, detail]) => (
+            <li class="flex gap-4">
+              <span class="w-6 shrink-0 font-mono text-xs text-muted-foreground">{n}</span>
+              <p class="text-sm text-foreground">{rule}{" "}<span class="text-muted-foreground">{detail}</span></p>
+            </li>
+          ))}
+        </ol>
+      </Window>
+    </div>
+  </Wrapper>
+</section>

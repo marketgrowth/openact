@@ -3,12 +3,15 @@
 import Logo from "./Logo.astro";
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
-import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, LICENSE_URL } from "../site";
+import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, LICENSE_URL, OSS_URL } from "../site";
 
 interface Props {
   page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "other";
+  /** Set on pages that another host serves, such as oss.openact.ing. Links to pages on openact.ing then use this address. */
+  origin?: string;
 }
-const { page } = Astro.props;
+const { page, origin = "" } = Astro.props;
+const abs = (href: string) => (origin && href.startsWith("/") ? origin + href : href);
 const home = page === "open-source" ? "" : "/open-source";
 // The second Developers link points to the docs page that fits the page.
 const guide =
@@ -35,6 +38,7 @@ const columns = [
       { label: "Docs", href: DOCS_URL },
       guide,
       { label: "Design system", href: DESIGN_URL, newTab: true },
+      { label: "Open source", href: OSS_URL, newTab: true },
       { label: "GitHub", href: GITHUB_URL }
     ]
   },
@@ -54,7 +58,7 @@ const columns = [
     <div class="border-t border-muted py-12">
       <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
         <div>
-          <a href="/" class="inline-flex items-center gap-2.5 text-xl font-medium tracking-tight text-foreground" aria-label="OpenAct home">
+          <a href={abs("/")} class="inline-flex items-center gap-2.5 text-xl font-medium tracking-tight text-foreground" aria-label="OpenAct home">
             <Logo class="size-5" />
             OpenAct
           </a>
@@ -68,7 +72,7 @@ const columns = [
                 {col.links.map((link: { label: string; href: string; current?: boolean; newTab?: boolean; open?: boolean; rule?: boolean }) => (
                   <li class:list={link.rule && "mt-4 border-t border-muted pt-4"}>
                     <a
-                      href={link.href}
+                      href={abs(link.href)}
                       data-contribute-open={link.open ? "" : undefined}
                       aria-current={link.current ? "page" : undefined}
                       target={link.newTab ? "_blank" : undefined}

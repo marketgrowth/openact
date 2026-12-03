@@ -1,0 +1,53 @@
+---
+// The open source landing page. The Worker serves it at https://oss.openact.ing (worker/index.ts).
+// Each section is a component in src/components/oss/. Facts come from README.md, LICENSING.md, CONTRIBUTING.md and AGENTS.md. Change the page when they change.
+import Site from "../layouts/Site.astro";
+import Faq from "../components/ui/Faq.astro";
+import Hero from "../components/oss/Hero.astro";
+import Repo from "../components/oss/Repo.astro";
+import License from "../components/oss/License.astro";
+import Start from "../components/oss/Start.astro";
+import Core from "../components/oss/Core.astro";
+import Agents from "../components/oss/Agents.astro";
+import Stack from "../components/oss/Stack.astro";
+import Governance from "../components/oss/Governance.astro";
+import Contribute from "../components/oss/Contribute.astro";
+import Beyond from "../components/oss/Beyond.astro";
+import Closer from "../components/oss/Closer.astro";
+import { OSS_URL, repoFile } from "../site";
+const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+const faqs = [
+  { q: "Is OpenAct open source?", a: "Yes. All the code that MarketGrowth publishes in the repository is under the Mozilla Public License 2.0. Third-party UI code keeps its MIT license. The paid apps are proprietary, and they are not in the repository." },
+  { q: "Can I use it for my business?", a: "Yes. The MPL 2.0 lets you use, change and deploy the code. You can do this for a business, and you can earn money with it. There is no seat limit." },
+  { q: "Do I have to share my changes?", a: "You share a file that you changed only when it is an MPL file and you share the code with other people. Your own new files are yours, in any license. Running changed code as a hosted service does not, alone, make you share the changes." },
+  { q: "Are the apps I build open source too?", a: "Only if you choose that. An app that you build with the SDK is your work, and you pick its license. If you copy a starter app and change its files, those changed files stay under the MPL 2.0." },
+  { q: "What if I cannot follow the sharing rule?", a: `Ask MarketGrowth for a commercial agreement for the core. Read ${link(repoFile("COMMERCIAL-LICENSE.md"), "the commercial license page")}.` },
+  { q: "What about older versions?", a: "A version that MarketGrowth released before December 2, 2026 stays under the license it was released with. The SDK, the specifications, the starter apps and the examples were under the Apache License 2.0. You can keep using those versions under it." },
+  { q: "Can I use the OpenAct name and logo?", a: `A code license does not give you a trademark license. Read ${link(repoFile("TRADEMARKS.md"), "the trademark policy")} before you use the name or the logo.` },
+  { q: "Where are Docs, Advisory and eSign?", a: "They are paid apps under the OpenAct Director License. They live in a private repository. When a paid app needs a change in the core, that change lands in the public repository as an SDK change." },
+  { q: "Why does MarketGrowth ask for a CLA?", a: "The agreement lets MarketGrowth license your contribution under other terms, such as a commercial license. You keep your copyright. It also keeps the core open and sellable at the same time." }
+];
+---
+<Site
+  page="other"
+  path="/"
+  host={OSS_URL}
+  markdown="/oss.md"
+  title="OpenAct Open Source: the MPL 2.0 platform for business apps on Cloudflare"
+  description="OpenAct is open source under the Mozilla Public License 2.0. Read the code, deploy it to your own Cloudflare account, change it and help build it."
+  ogTitle="OpenAct Open Source"
+  ogDescription="The core, the UI kit, the SDK and the Projects app are open source under the MPL 2.0. Deploy them to your own Cloudflare account."
+>
+  <Hero />
+  <Repo />
+  <License />
+  <Start />
+  <Core />
+  <Agents />
+  <Stack />
+  <Governance />
+  <Contribute />
+  <Beyond />
+  <Faq id="faq" title="Questions about the license." intro="Short answers. LICENSING.md in the repository is the one source of truth." items={faqs} />
+  <Closer />
+</Site>

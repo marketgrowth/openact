@@ -3,7 +3,11 @@ export const SITE_URL = "https://openact.ing";
 export const DEMO_URL = "https://a.openact.ing";
 export const DOCS_URL = "https://docs.openact.ing";
 export const DESIGN_URL = "https://design.openact.ing";
+export const OSS_URL = "https://oss.openact.ing";
 export const GITHUB_URL = "https://github.com/marketgrowth/openact";
+/** A file in the repository, such as repoFile("CONTRIBUTING.md"). */
+export const repoFile = (path: string) => `https://github.com/marketgrowth/openact/blob/main/${path}`;
+export const ISSUES_URL = "https://github.com/marketgrowth/openact/issues";
 export const LICENSE_URL = "https://github.com/marketgrowth/openact/blob/main/LICENSING.md";
 export const DEPLOY_URL = "https://deploy.workers.cloudflare.com/?url=https://github.com/marketgrowth/openact";
 export const OG_IMAGE =`${SITE_URL}/images/og.png`;

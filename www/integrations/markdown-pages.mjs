@@ -1,6 +1,6 @@
 // Writes a Markdown copy of each page, and llms.txt, after the site builds.
 // The copies use the same converter as the AI view in the browser (src/scripts/markdown.mjs), so they match the page.
-//   /index.md, /features.md, /open-source.md, /build.md, /producer.md, /pricing.md, /apps-roadmap.md, /contribute.md  and  /llms.txt
+//   /oss.md (the oss.openact.ing page), /index.md, /features.md, /open-source.md, /build.md, /producer.md, /pricing.md, /apps-roadmap.md, /contribute.md  and  /llms.txt
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -16,7 +16,9 @@ const PAGES = [
   { html: "producer.html", md: "producer.md", path: "/producer", about: "Producer, the done-for-you plan: we build your custom app with you" },
   { html: "pricing.html", md: "pricing.md", path: "/pricing", about: "the plans (free core, Director at $249 a year or $39 a month, Producer) and what Cloudflare hosting costs" },
   { html: "apps-roadmap.html", md: "apps-roadmap.md", path: "/apps-roadmap", about: "every planned app, official and third-party, with its stage and plan" },
-  { html: "contribute.html", md: "contribute.md", path: "/contribute", about: "how to help build OpenAct" }
+  { html: "contribute.html", md: "contribute.md", path: "/contribute", about: "how to help build OpenAct" },
+  // oss.html is served at https://oss.openact.ing/. Its Markdown copy is /oss.md on that host.
+  { html: "oss.html", md: "oss.md", path: "/", origin: "https://oss.openact.ing", about: "the open source code, the MPL 2.0 license in plain words, how to deploy it and how to help" }
 ];
 
 export default function markdownPages() {
@@ -35,12 +37,12 @@ export default function markdownPages() {
           if (!main) throw new Error(`${page.html} has no <main>.`);
           const title = doc.querySelector("title")?.text ?? "OpenAct";
           const description = doc.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
-          const url = ORIGIN + (page.path === "/" ? "/" : page.path);
+          const url = (page.origin ?? ORIGIN) + (page.path === "/" ? "/" : page.path);
           const md = toMarkdown(main, url);
           writeFileSync(join(out, page.md), `Title: ${title}\nSource: ${url}\n\n> ${description}\n\n${md}`);
           written.push({ ...page, title });
         }
-        const list = written.map((p) => `- [${p.title}](${ORIGIN}/${p.md}): ${p.about}.`).join("\n");
+        const list = written.map((p) => `- [${p.title}](${p.origin ?? ORIGIN}/${p.md}): ${p.about}.`).join("\n");
         writeFileSync(
           join(out, "llms.txt"),
           `# OpenAct
@@ -58,6 +60,7 @@ ${list}
 - [Docs](https://docs.openact.ing): guides for app builders and site owners.
 - [GitHub](https://github.com/marketgrowth/openact): the code.
 - [Design system](https://design.openact.ing): the Promptbook for app makers and their coding agents.
+- [Open source](https://oss.openact.ing): the MPL 2.0 code, the license in plain words and how to help.
 `
         );
         logger.info(`Wrote ${written.length} Markdown pages and llms.txt.`);

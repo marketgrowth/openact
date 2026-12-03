@@ -8,9 +8,9 @@ This folder is its own project. You can build and deploy it from here. You do no
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file for each page. `index.astro` is `/`, `open-source.astro` is `/open-source`, `contribute.astro` is `/contribute`, `design.astro` is `/design`, `build.astro` is `/build`, `producer.astro` is `/producer`, `404.astro` is the page for an address that does not exist. |
+| `src/pages/` | One file for each page. `index.astro` is `/`, `open-source.astro` is `/open-source`, `contribute.astro` is `/contribute`, `design.astro` is `/design`, `oss.astro` is the page at https://oss.openact.ing, `build.astro` is `/build`, `producer.astro` is `/producer`, `404.astro` is the page for an address that does not exist. |
 | `src/layouts/Site.astro` | The layout for marketing pages: head tags, fonts, the theme, header and footer. |
-| `src/components/` | The header, the footer and the logo. `ui/` holds the shadcn/ui-style parts (Button, Badge, Heading, Faq, Window, ThemeSwitcher). `art/` holds the dithered WebGL canvases and line shapes. `home/` has one file for each home page section. `open-source/` has one file for each section of the open source page. `build/` holds the parts that `/build` and `/producer` share, such as `Ideas.astro` ("What you could build"). |
+| `src/components/` | The header, the footer and the logo. `ui/` holds the shadcn/ui-style parts (Button, Badge, Heading, Faq, Window, ThemeSwitcher). `art/` holds the dithered WebGL canvases and line shapes. `home/` has one file for each home page section. `open-source/` has one file for each section of the open source page. `oss/` has one file for each section of the page at oss.openact.ing. `build/` holds the parts that `/build` and `/producer` share, such as `Ideas.astro` ("What you could build"). |
 | `src/styles/` | `global.css` holds Tailwind CSS and the theme tokens, in shadcn/ui names (`background`, `foreground`, `muted`, `muted-foreground` and more), for the light and dark themes. `drawer.css` and `contribute.css` belong to one part each. |
 | `src/scripts/` | Scripts that components share, such as `tabs.ts`. |
 | `scripts/` | `make-art.py` makes the still dithered pictures in `public/images/art/`. `check-orphans.py` checks for orphan words. |
@@ -26,6 +26,16 @@ Astro builds the pages into `dist/`. The rules in `public/_headers` allow script
 - `no-orphans.mjs` keeps the last two words of a heading or paragraph together.
 - `spaced-blocks.mjs` puts a line break between block tags that touch, such as `</li><li>`. Lists made with `.map()` have no space between items. Inside one item, put `{" "}` between two spans that hold separate words.
 - `markdown-pages.mjs` writes `index.md`, `build.md`, `producer.md`, `contribute.md` and `llms.txt` for AI agents.
+
+## The open source page at oss.openact.ing
+
+`src/pages/oss.astro` is the open source landing page. The Worker serves it at https://oss.openact.ing, the way it serves the Promptbook at design.openact.ing. The route is in `wrangler.jsonc`, and `worker/index.ts` maps `/` on that host to `/oss`. The address `openact.ing/oss` sends people to the new host.
+
+- The oss host serves the whole site, so the header, footer and drawers work there. Header and footer links to other openact.ing pages use full addresses, because the page passes `host` to `layouts/Site.astro`.
+- The header (Build menu) and the footer (Developers) link to the page in a new tab, under Design system. The address is `OSS_URL` in `src/site.ts`.
+- The facts on the page come from `README.md`, `LICENSING.md`, `CONTRIBUTING.md` and `AGENTS.md`. Change the page when they change.
+- The Markdown copy is `/oss.md`. `llms.txt` lists it.
+- The sitemap lists openact.ing pages only. Add oss.openact.ing to Search Console as its own property.
 
 ## The header and the AI view
 

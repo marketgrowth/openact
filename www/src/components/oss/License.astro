@@ -1,0 +1,62 @@
+---
+// The license, in plain words. The text follows LICENSING.md, the one source of truth.
+// Change it when LICENSING.md changes. It is not legal advice, and the page says so.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Icon from "../ui/Icon.astro";
+import { repoFile } from "../../site";
+const columns = [
+  {
+    label: "Mozilla Public License 2.0",
+    title: "The code that MarketGrowth publishes.",
+    text: "The core, the SDK, the MCP server and agent tools, the public APIs, the specifications, the docs, the starter apps and the examples.",
+    points: [
+      "Use it, change it and deploy it. A business can do this, and can earn money with it.",
+      "Combine it with your own code in any license, also a proprietary one.",
+      "Share a changed MPL file under the MPL when you share the code.",
+      "Your own new files are yours. You pick their license.",
+      "Running changed code as a hosted service does not, alone, make you share it."
+    ]
+  },
+  {
+    label: "MIT",
+    title: "Third-party UI code.",
+    text: "The shadcn/ui and Arc components keep their own MIT license. OpenAct does not change it.",
+    points: ["They live in packages/ui/src/components and packages/ui/src/arc.", "The NOTICE file lists each third-party license.", "Arc files are written by a command. Do not edit them by hand."]
+  },
+  {
+    label: "Proprietary",
+    title: "The paid apps.",
+    text: "Docs, Advisory and eSign are under the OpenAct Director License. They are not in this repository.",
+    points: ["They live in a private repository.", "A licensee can read and change the code of a paid app.", "Production use needs a Director or Producer plan."]
+  }
+];
+---
+<section id="license" aria-labelledby="license-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <Heading id="license-title" muted="In plain words.">One license for the open code.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">Every path in the repository has a license. The file REUSE.toml lists them, and a test checks the list. Your apps and your data are yours.</p>
+    </div>
+    <div class="mt-16 grid grid-cols-1 gap-y-16 md:grid-cols-3 md:gap-x-8 lg:gap-x-12">
+      {columns.map((c) => (
+        <article class="flex flex-col border-t border-muted pt-6">
+          <p class="font-mono text-xs text-muted-foreground">{c.label}</p>
+          <h3 class="mt-4 text-lg font-medium text-foreground">{c.title}</h3>
+          <p class="mt-3 text-sm text-muted-foreground">{c.text}</p>
+          <ul class="mt-6 flex flex-col gap-3 text-sm text-foreground" role="list">
+            {c.points.map((p) => (
+              <li class="flex gap-3"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />{p}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+    <div class="mt-16 grid grid-cols-1 gap-8 border-t border-muted pt-8 text-sm text-muted-foreground md:grid-cols-2">
+      <p>Versions that MarketGrowth released before December 2, 2026 stay under the license they were released with. This includes the Apache License 2.0 for the SDK, the specifications and the starter apps. MarketGrowth cannot take that license back.</p>
+      <p>
+        You cannot follow the MPL sharing rule for changed core files? Ask for a <a class="text-foreground underline underline-offset-4" href={repoFile("COMMERCIAL-LICENSE.md")}>commercial agreement</a>. This page is not legal advice. Read <a class="text-foreground underline underline-offset-4" href={repoFile("LICENSING.md")}>LICENSING.md</a> for the exact terms.
+      </p>
+    </div>
+  </Wrapper>
+</section>

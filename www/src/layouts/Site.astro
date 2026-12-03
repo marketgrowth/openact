@@ -25,9 +25,14 @@ interface Props {
   mainClass?: string;
   /** Keep the page out of search results. */
   noindex?: boolean;
+  /** For a page that another host serves, such as https://oss.openact.ing. The address of that host. Header and footer links to openact.ing pages then use full addresses. */
+  host?: string;
+  /** The Markdown copy of the page. The default is the page path with .md. */
+  markdown?: string;
 }
-const { title, description, path, ogTitle = title, ogDescription = description, page = "other", mainClass, noindex = false } = Astro.props;
-const url = `${SITE_URL}${path}`;
+const { title, description, path, ogTitle = title, ogDescription = description, page = "other", mainClass, noindex = false, host, markdown } = Astro.props;
+const url = `${host ?? SITE_URL}${path}`;
+const markdownPath = markdown ?? (path === "/" ? "/index.md" : `${path}.md`);
 ---
 <!doctype html>
 <html lang="en">
@@ -41,7 +46,7 @@ const url = `${SITE_URL}${path}`;
     <!-- Sets the theme before the page paints. Keep it first, and keep it a plain script (not a module). -->
     <script is:inline src="/theme.js"></script>
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
-    {!noindex && <link rel="alternate" type="text/markdown" href={path === "/" ? "/index.md" : `${path}.md`} title="This page in Markdown" />}
+    {!noindex && <link rel="alternate" type="text/markdown" href={markdownPath} title="This page in Markdown" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -59,13 +64,13 @@ const url = `${SITE_URL}${path}`;
   </head>
   <body class="flex min-h-svh flex-col">
     <a class="skip" href="#main">Skip to the content</a>
-    <Header page={page} />
+    <Header page={page} origin={host ? SITE_URL : undefined} />
     <main id="main" class:list={["relative grow", mainClass]}>
       <slot />
     </main>
     <!-- The AI view: this page as Markdown (src/scripts/view.ts fills it). Hidden until someone picks AI. -->
     <pre id="ai-view" hidden class="mx-auto w-full max-w-3xl grow px-4 pt-28 pb-24 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-foreground sm:px-8"></pre>
-    <Footer page={page} />
+    <Footer page={page} origin={host ? SITE_URL : undefined} />
     {page !== "contribute" && <ContributeDrawer />}
     <ContactDrawer />
     <slot name="end" />

@@ -1,0 +1,29 @@
+---
+// The hero of oss.openact.ing: the dithered field behind a centered headline.
+import Button from "../ui/Button.astro";
+import Wrapper from "../ui/Wrapper.astro";
+import DitherField from "../art/DitherField.astro";
+import { DEPLOY_URL, GITHUB_URL } from "../../site";
+---
+<section class="relative overflow-hidden" data-track-location="oss-hero">
+  <div class="absolute inset-x-0 bottom-0 h-[30rem] mask-radial-from-50% mask-radial-to-90% sm:h-[36rem]">
+    <DitherField class="size-full" />
+  </div>
+  <Wrapper class="relative flex flex-col pt-36 pb-52 sm:pt-44 sm:pb-64 lg:min-h-[44rem]">
+    <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
+      <p class="font-mono text-xs tracking-wide text-muted-foreground">OpenAct Open Source · MPL 2.0</p>
+      <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+        <span class="block">The code is open.</span>{" "}
+        <span class="block text-muted-foreground">Run it. Change it. Own it.</span>
+      </h1>
+      <p class="mt-6 max-w-xl text-base text-muted-foreground">
+        OpenAct is an open source platform on Cloudflare. The core, the UI kit, the SDK and the Projects app are free under the Mozilla Public License 2.0. You deploy them to your own account. You keep the code and the data.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-2">
+        <Button href={GITHUB_URL} variant="accent" size="sm" target="_blank" rel="noopener">View on GitHub</Button>
+        <Button href={DEPLOY_URL} variant="muted" size="sm">Deploy to Cloudflare</Button>
+      </div>
+      <p class="mt-4 text-xs text-muted-foreground">No seat limits. No password to leak. OpenAct is in beta, so expect bugs.</p>
+    </div>
+  </Wrapper>
+</section>

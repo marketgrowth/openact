@@ -1,0 +1,41 @@
+---
+// How to help. The steps follow CONTRIBUTING.md. Change them when it changes.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Button from "../ui/Button.astro";
+import { ISSUES_URL, SITE_URL, repoFile } from "../../site";
+const steps = [
+  { title: "Start with an issue for a large change.", text: "Describe the problem and your plan. A small fix can go straight to a pull request." },
+  { title: "Set up and run it.", text: "Run npm install, then npm run dev. Open localhost:8787. Sign-in codes print in the terminal." },
+  { title: "Check your change.", text: "Run npm run typecheck, npm test and npm run build. All three must pass." },
+  { title: "Open a pull request.", text: "Keep it to one topic. Say how you tested it. Add light and dark screenshots for a change to the web app." },
+  { title: "Accept the CLA.", text: "An outside contributor accepts the Contributor License Agreement before the merge." }
+];
+---
+<section id="contribute" aria-labelledby="contribute-title">
+  <Wrapper class="py-24">
+    <div class="grid grid-cols-1 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-x-16">
+      <div>
+        <Heading id="contribute-title" muted="Fix it, or build the next app.">Help build OpenAct.</Heading>
+        <p class="mt-6 text-base text-muted-foreground">Bug fixes, docs and new apps are all welcome. You can also pay for the work. Contributions go through Stripe, or through USDC with x402.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          <Button href={repoFile("CONTRIBUTING.md")} variant="accent" size="sm" target="_blank" rel="noopener">Read CONTRIBUTING.md</Button>
+          <Button href={ISSUES_URL} variant="muted" size="sm" target="_blank" rel="noopener">Open an issue</Button>
+          <Button href={`${SITE_URL}/contribute`} variant="muted" size="sm">Fund the work</Button>
+        </div>
+        <p class="mt-6 text-sm text-muted-foreground">Found a security problem? Do not open a public issue. Read <a class="text-foreground underline underline-offset-4" href={repoFile("SECURITY.md")} target="_blank" rel="noopener">SECURITY.md</a>.</p>
+      </div>
+      <ol class="flex flex-col divide-y divide-muted border-y border-muted" role="list">
+        {steps.map((s, i) => (
+          <li class="flex gap-4 py-6">
+            <span class="w-6 shrink-0 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h3 class="text-base font-medium text-foreground">{s.title}</h3>
+              <p class="mt-1 text-sm text-muted-foreground">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </Wrapper>
+</section>
