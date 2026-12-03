@@ -4,10 +4,10 @@ import Wrapper from "../ui/Wrapper.astro";
 import Heading from "../ui/Heading.astro";
 import { DOCS_URL, repoFile } from "../../site";
 const practices = [
-  { title: "Contributor License Agreement", text: "You keep your copyright. The agreement lets MarketGrowth license your work under other terms, such as a commercial license.", href: repoFile("CLA.md"), label: "Read the CLA" },
+  { title: "Contributor License Agreement", text: "You keep your copyright. The agreement lets the project license your work under other terms, such as a commercial license.", href: repoFile("CLA.md"), label: "Read the CLA" },
   { title: "IP assignment agreements", text: "Employees and contractors assign their work to the company, so the company can license it.", href: repoFile("legal/ip-assignment-template.md"), label: "Read the template" },
   { title: "Software Bill of Materials", text: "A list of every third-party dependency and its license. A command checks it for each new dependency.", href: `${DOCS_URL}/sbom`, label: "Read the SBOM" },
-  { title: "Trademark protection", text: "The names OpenAct, OpenAct Director and OpenAct Producer, and the logo, belong to MarketGrowth. A code license does not include them.", href: repoFile("TRADEMARKS.md"), label: "Read the policy" },
+  { title: "Trademark protection", text: "The names OpenAct, OpenAct Director and OpenAct Producer, and the logo, are protected trademarks. A code license does not include them.", href: repoFile("TRADEMARKS.md"), label: "Read the policy" },
   { title: "Clear code separation", text: "A fixed line divides open source code from proprietary code. A paid app never lands in this repository.", href: `${DOCS_URL}/code-separation`, label: "Read the rules" }
 ];
 ---
@@ -15,7 +15,7 @@ const practices = [
   <Wrapper class="py-24">
     <div class="max-w-2xl">
       <Heading id="governance-title" muted="Five practices keep it that way.">The project stays open on purpose.</Heading>
-      <p class="mt-6 text-base text-muted-foreground">MarketGrowth makes OpenAct and sells the paid apps. These practices keep the core open and the business clear.</p>
+      <p class="mt-6 text-base text-muted-foreground">OpenAct has paid apps next to the open core. These practices keep the core open and the business clear.</p>
     </div>
     <dl class="mt-16 grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-8 lg:grid-cols-5 lg:gap-x-6">
       {practices.map((p) => (

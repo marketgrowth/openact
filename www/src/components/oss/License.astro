@@ -8,7 +8,7 @@ import { repoFile } from "../../site";
 const columns = [
   {
     label: "Mozilla Public License 2.0",
-    title: "The code that MarketGrowth publishes.",
+    title: "The code in the repository.",
     text: "The core, the SDK, the MCP server and agent tools, the public APIs, the specifications, the docs, the starter apps and the examples.",
     points: [
       "Use it, change it and deploy it. A business can do this, and can earn money with it.",
@@ -52,9 +52,8 @@ const columns = [
         </article>
       ))}
     </div>
-    <div class="mt-16 grid grid-cols-1 gap-8 border-t border-muted pt-8 text-sm text-muted-foreground md:grid-cols-2">
-      <p>Versions that MarketGrowth released before December 2, 2026 stay under the license they were released with. This includes the Apache License 2.0 for the SDK, the specifications and the starter apps. MarketGrowth cannot take that license back.</p>
-      <p>
+    <div class="mt-16 border-t border-muted pt-8 text-sm text-muted-foreground">
+      <p class="max-w-2xl">
         You cannot follow the MPL sharing rule for changed core files? Ask for a <a class="text-foreground underline underline-offset-4" href={repoFile("COMMERCIAL-LICENSE.md")}>commercial agreement</a>. This page is not legal advice. Read <a class="text-foreground underline underline-offset-4" href={repoFile("LICENSING.md")}>LICENSING.md</a> for the exact terms.
       </p>
     </div>

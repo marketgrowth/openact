@@ -9,8 +9,10 @@ interface Props {
   page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "other";
   /** Set on pages that another host serves, such as oss.openact.ing. Links to pages on openact.ing then use this address. */
   origin?: string;
+  /** Show the copyright line. Pages on another host, such as oss.openact.ing, turn it off. */
+  copyright?: boolean;
 }
-const { page, origin = "" } = Astro.props;
+const { page, origin = "", copyright = true } = Astro.props;
 const abs = (href: string) => (origin && href.startsWith("/") ? origin + href : href);
 const home = page === "open-source" ? "" : "/open-source";
 // The second Developers link points to the docs page that fits the page.
@@ -88,7 +90,7 @@ const columns = [
       </div>
       <div class="mt-24 flex flex-wrap items-center justify-between gap-4 border-t border-muted pt-6">
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <p class="text-sm text-muted-foreground">Copyright 2026 MarketGrowth CX LLC.</p>
+          {copyright && <p class="text-sm text-muted-foreground">Copyright 2026 MarketGrowth CX LLC.</p>}
           <nav aria-label="Legal" class="flex flex-wrap gap-x-4 gap-y-2">
             <a href={`${DOCS_URL}/legal/terms-of-service`} class="text-sm text-muted-foreground duration-300 hover:text-foreground">Terms of Service</a>
             <a href={`${DOCS_URL}/legal/terms-of-use`} class="text-sm text-muted-foreground duration-300 hover:text-foreground">Terms of Use</a>

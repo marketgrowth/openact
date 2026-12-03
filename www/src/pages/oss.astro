@@ -17,15 +17,14 @@ import Closer from "../components/oss/Closer.astro";
 import { OSS_URL, repoFile } from "../site";
 const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const faqs = [
-  { q: "Is OpenAct open source?", a: "Yes. All the code that MarketGrowth publishes in the repository is under the Mozilla Public License 2.0. Third-party UI code keeps its MIT license. The paid apps are proprietary, and they are not in the repository." },
+  { q: "Is OpenAct open source?", a: "Yes. All the code in the repository is under the Mozilla Public License 2.0. Third-party UI code keeps its MIT license. The paid apps are proprietary, and they are not in the repository." },
   { q: "Can I use it for my business?", a: "Yes. The MPL 2.0 lets you use, change and deploy the code. You can do this for a business, and you can earn money with it. There is no seat limit." },
   { q: "Do I have to share my changes?", a: "You share a file that you changed only when it is an MPL file and you share the code with other people. Your own new files are yours, in any license. Running changed code as a hosted service does not, alone, make you share the changes." },
   { q: "Are the apps I build open source too?", a: "Only if you choose that. An app that you build with the SDK is your work, and you pick its license. If you copy a starter app and change its files, those changed files stay under the MPL 2.0." },
-  { q: "What if I cannot follow the sharing rule?", a: `Ask MarketGrowth for a commercial agreement for the core. Read ${link(repoFile("COMMERCIAL-LICENSE.md"), "the commercial license page")}.` },
-  { q: "What about older versions?", a: "A version that MarketGrowth released before December 2, 2026 stays under the license it was released with. The SDK, the specifications, the starter apps and the examples were under the Apache License 2.0. You can keep using those versions under it." },
+  { q: "What if I cannot follow the sharing rule?", a: `Ask for a commercial agreement for the core. Read ${link(repoFile("COMMERCIAL-LICENSE.md"), "the commercial license page")}.` },
   { q: "Can I use the OpenAct name and logo?", a: `A code license does not give you a trademark license. Read ${link(repoFile("TRADEMARKS.md"), "the trademark policy")} before you use the name or the logo.` },
   { q: "Where are Docs, Advisory and eSign?", a: "They are paid apps under the OpenAct Director License. They live in a private repository. When a paid app needs a change in the core, that change lands in the public repository as an SDK change." },
-  { q: "Why does MarketGrowth ask for a CLA?", a: "The agreement lets MarketGrowth license your contribution under other terms, such as a commercial license. You keep your copyright. It also keeps the core open and sellable at the same time." }
+  { q: "Why is there a CLA?", a: "The agreement lets the project license your contribution under other terms, such as a commercial license. You keep your copyright. It also keeps the core open and sellable at the same time." }
 ];
 ---
 <Site
