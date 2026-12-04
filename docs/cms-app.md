@@ -29,7 +29,7 @@ The CMS icon (a globe, for a website) is the last app on the rail, below its own
 - **Reload** loads the admin again.
 - **Open in new tab** opens the admin outside OpenAct.
 
-Sign in to EmDash with your EmDash account. EmDash uses passkeys, and they work in the frame.
+Sign in to EmDash with your EmDash account. EmDash uses passkeys, and they work in the frame. OpenAct lets the frame use passkeys for your EmDash site's address only. Register the admin passkey on the EmDash site's own domain (for example `onepurse.org`), not on a `workers.dev` address, because a passkey is tied to its exact domain.
 
 ## Who sees it
 

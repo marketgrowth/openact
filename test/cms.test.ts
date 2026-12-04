@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adminUrl, cleanSiteUrl } from "../apps/cms/src/shared/rules.ts";
+import { adminUrl, cleanSiteUrl, frameAllow } from "../apps/cms/src/shared/rules.ts";
 
 const ok = (raw: unknown) => {
   const r = cleanSiteUrl(raw);
@@ -50,4 +50,19 @@ test("other bad addresses are refused", () => {
 test("the admin lives at /_emdash/admin/", () => {
   assert.equal(adminUrl("https://cms.example.com"), "https://cms.example.com/_emdash/admin/");
   assert.equal(adminUrl("https://example.com/blog"), "https://example.com/blog/_emdash/admin/");
+});
+
+test("the frame may use passkeys for the EmDash site's own address only", () => {
+  assert.equal(
+    frameAllow("https://onepurse.org"),
+    "publickey-credentials-get https://onepurse.org; publickey-credentials-create https://onepurse.org; clipboard-write"
+  );
+  // A base path does not change the origin. A port does.
+  assert.equal(frameAllow("https://example.com/blog"), frameAllow("https://example.com"));
+  assert.match(frameAllow("http://localhost:4321"), /publickey-credentials-get http:\/\/localhost:4321;/);
+  assert.doesNotMatch(frameAllow("https://onepurse.org"), /\*/);
+});
+
+test("a bad address gives the frame no passkey rights", () => {
+  assert.equal(frameAllow("not a url"), "clipboard-write");
 });
