@@ -263,6 +263,17 @@ export function ProjectPage({ projectId, view, me, config }: { projectId: string
     }
   };
 
+  const attachFromDocs = async (taskId: string, docId: string) => {
+    try {
+      const r = await api<{ attachment: Attachment; rev: number }>(`/api/tasks/${taskId}/attachments/docs`, { method: "POST", body: { docId } });
+      noteRev(r.rev);
+      patchLocal((d) => ({ ...d, attachments: [...d.attachments, r.attachment] }));
+      toast("File attached from Docs.");
+    } catch (e) {
+      toast(errorText(e));
+    }
+  };
+
   const deleteAttachment = async (id: string) => {
     try {
       const r = await api<{ rev: number }>(`/api/attachments/${id}`, { method: "DELETE" });
@@ -577,6 +588,7 @@ export function ProjectPage({ projectId, view, me, config }: { projectId: string
             onSave={saveTask}
             onDelete={deleteTask}
             onUpload={upload}
+            onAttachFromDocs={attachFromDocs}
             onDeleteAttachment={deleteAttachment}
           />
         )}

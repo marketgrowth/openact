@@ -213,6 +213,13 @@ const CASES: Case[] = [
   { route: "PATCH /api/tasks/:taskId", path: (a) => `/api/tasks/${a.taskId}`, who: "betaMember", body: () => ({ title: "Taken" }), expect: "denied" },
   { route: "DELETE /api/tasks/:taskId", path: (a) => `/api/tasks/${a.taskId}`, expect: "denied" },
   { route: "POST /api/tasks/:taskId/attachments", path: (a) => `/api/tasks/${a.taskId}/attachments`, body: () => file("planted.png"), expect: "denied" },
+  { route: "GET /api/tasks/:taskId/docs", path: (a) => `/api/tasks/${a.taskId}/docs`, expect: "denied" },
+  {
+    route: "POST /api/tasks/:taskId/attachments/docs",
+    path: (a) => `/api/tasks/${a.taskId}/attachments/docs`,
+    body: () => ({ docId: "not-a-doc" }),
+    expect: "denied"
+  },
   { route: "PATCH /api/columns/:columnId", path: (a) => `/api/columns/${a.columnId}`, body: () => ({ name: "Taken" }), expect: "denied" },
   { route: "DELETE /api/columns/:columnId", path: (a) => `/api/columns/${a.columnId}`, expect: "denied" },
   { route: "GET /api/attachments/:id", path: (a) => `/api/attachments/${a.attachmentId}`, expect: "denied" },

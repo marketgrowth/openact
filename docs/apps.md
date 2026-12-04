@@ -129,7 +129,7 @@ const lib = appService<DocsLibraryService>("docs", "library");
 const on = lib && (await companyAppState(env, companyId)).enabled("docs");
 ```
 
-`appService` returns `undefined` when the app is not installed. Check that the app is on for the company, and check your own permissions, before you use a service. A service does not check access. [eSign](esign-app.md) reads and saves PDFs in Docs this way.
+`appService` returns `undefined` when the app is not installed. Check that the app is on for the company, and check your own permissions, before you use a service. A service does not check access. [eSign](esign-app.md) reads and saves PDFs in Docs this way. Projects uses the same link: when Docs is on and the person can see docs, the task drawer shows **Choose from Docs** next to **Attach a file**. The person picks a PDF from the library, and the task gets its own copy. Without Docs, the button is not there.
 
 ### Server side
 
