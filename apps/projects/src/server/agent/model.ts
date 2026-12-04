@@ -116,7 +116,7 @@ export async function failed(res: Response, setup: AiSetup): Promise<HttpError> 
   return new HttpError(502, "The AI service did not answer. Try again in a minute.");
 }
 
-export async function runModel(env: Env, setup: AiSetup, msgs: AgentMsg[], tools: ToolDef[], maxTokens = 1200, kind: ModelKind = "agent"): Promise<ModelOutput> {
+export async function runModel(env: Env, setup: AiSetup, msgs: AgentMsg[], tools: ToolDef[], maxTokens = 4000, kind: ModelKind = "agent"): Promise<ModelOutput> {
   const p = setup.provider;
   if (p === "dev-scripted") return runDevScripted(msgs);
   const model = kind === "scope" ? setup.scopeModel : setup.model;

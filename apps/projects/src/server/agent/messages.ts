@@ -35,6 +35,17 @@ export interface ModelOutput {
   text: string;
   toolCalls: ToolCall[];
   replay?: ProviderReplay;
+  /** True when the provider stopped because the output limit ended the reply. Tool calls from a cut reply are dropped. */
+  truncated?: boolean;
+}
+
+export const CUT_OFF_NOTICE = "The answer was cut off. Try a smaller request.";
+export const EMPTY_NOTICE = "The agent did not return an answer. Try again, or ask for one step at a time.";
+
+/** What to tell the person when a model turn gave them nothing to act on. An empty string means the turn is fine. */
+export function modelNotice(out: ModelOutput): string {
+  if (out.truncated) return CUT_OFF_NOTICE;
+  return !out.text.trim() && !out.toolCalls.length ? EMPTY_NOTICE : "";
 }
 
 const NOT_RUN = "This action did not run.";
@@ -176,12 +187,18 @@ export function toAnthropic(msgs: AgentMsg[], tools: ToolDef[]) {
 }
 
 export function parseAnthropic(data: unknown): ModelOutput {
-  const blocks = ((data as { content?: unknown[] })?.content ?? []) as Array<{ type?: string; text?: string; id?: string; name?: string; input?: unknown }>;
+  const d = data as { content?: unknown[]; stop_reason?: unknown };
+  const blocks = (d?.content ?? []) as Array<{ type?: string; text?: string; id?: string; name?: string; input?: unknown }>;
+  // max_tokens means the reply ended mid-way. A tool call from it can have partial input, so none of them run.
+  const truncated = d?.stop_reason === "max_tokens";
   return {
     text: blocks.filter((b) => b.type === "text").map((b) => b.text ?? "").join(""),
-    toolCalls: blocks
-      .filter((b) => b.type === "tool_use" && typeof b.name === "string")
-      .map((b) => ({ id: b.id || genId(), name: b.name!, args: parseArgs(b.input) }))
+    toolCalls: truncated
+      ? []
+      : blocks
+          .filter((b) => b.type === "tool_use" && typeof b.name === "string")
+          .map((b) => ({ id: b.id || genId(), name: b.name!, args: parseArgs(b.input) })),
+    ...(truncated ? { truncated: true } : {})
   };
 }
 
