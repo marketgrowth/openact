@@ -60,7 +60,7 @@ export const LATE_SYNC_MAX_MS = 24 * 3_600_000;
 /* Flags                                                               */
 /* ------------------------------------------------------------------ */
 
-export interface FlagLimits {
+export interface NumericLimits {
   /** Flag a day with more hours than this. */
   dayHours: number;
   /** Flag a week (Sunday to Saturday) with more hours than this. */
@@ -71,9 +71,18 @@ export interface FlagLimits {
   missedOutHours: number;
 }
 
-export const DEFAULT_LIMITS: FlagLimits = { dayHours: 8, weekHours: 40, mealAfterHours: 5, missedOutHours: 14 };
+export interface FlagLimits extends NumericLimits {
+  /**
+   * A volunteer location. Nobody is paid, so the day, week and meal flags stay off.
+   * The missed clock-in, missed clock-out, late and questioned flags still work.
+   * Set only when true, so the saved limits of a staff location do not change.
+   */
+  volunteer?: boolean;
+}
 
-export const LIMIT_RANGES: Record<keyof FlagLimits, { min: number; max: number; label: string }> = {
+export const DEFAULT_LIMITS: NumericLimits = { dayHours: 8, weekHours: 40, mealAfterHours: 5, missedOutHours: 14 };
+
+export const LIMIT_RANGES: Record<keyof NumericLimits, { min: number; max: number; label: string }> = {
   dayHours: { min: 1, max: 24, label: "Hours in a day" },
   weekHours: { min: 1, max: 168, label: "Hours in a week" },
   mealAfterHours: { min: 1, max: 24, label: "Hours before a meal break" },
@@ -89,12 +98,13 @@ export function readLimits(json: string | null | undefined): FlagLimits {
   } catch {
     raw = {};
   }
-  const out = { ...DEFAULT_LIMITS };
-  for (const k of Object.keys(DEFAULT_LIMITS) as Array<keyof FlagLimits>) {
+  const out: FlagLimits = { ...DEFAULT_LIMITS };
+  for (const k of Object.keys(DEFAULT_LIMITS) as Array<keyof NumericLimits>) {
     const n = raw[k];
     const r = LIMIT_RANGES[k];
     if (typeof n === "number" && Number.isFinite(n) && n >= r.min && n <= r.max) out[k] = n;
   }
+  if (raw.volunteer === true) out.volunteer = true;
   return out;
 }
 
@@ -102,14 +112,18 @@ export function readLimits(json: string | null | undefined): FlagLimits {
 export function cleanLimits(v: unknown): { limits: FlagLimits } | { problem: string } {
   if (!v || typeof v !== "object" || Array.isArray(v)) return { problem: "Send the flag limits as an object." };
   const raw = v as Record<string, unknown>;
-  const out = { ...DEFAULT_LIMITS };
-  for (const k of Object.keys(DEFAULT_LIMITS) as Array<keyof FlagLimits>) {
+  const out: FlagLimits = { ...DEFAULT_LIMITS };
+  for (const k of Object.keys(DEFAULT_LIMITS) as Array<keyof NumericLimits>) {
     if (raw[k] === undefined) continue;
     const n = raw[k];
     const r = LIMIT_RANGES[k];
     if (typeof n !== "number" || !Number.isFinite(n) || n < r.min || n > r.max)
       return { problem: `${r.label} must be a number from ${r.min} to ${r.max}.` };
     out[k] = Math.round(n * 4) / 4;
+  }
+  if (raw.volunteer !== undefined) {
+    if (typeof raw.volunteer !== "boolean") return { problem: "Volunteer location must be true or false." };
+    if (raw.volunteer) out.volunteer = true;
   }
   return { limits: out };
 }
@@ -398,7 +412,7 @@ function totals(s: Shift, limits: FlagLimits): void {
     const mealBy = limits.mealAfterHours * 60;
     const firstBreak = s.breaks[0];
     const breakInTime = firstBreak && minutesBetween(s.inAt, firstBreak.start) <= mealBy;
-    if (s.minutes > mealBy && !breakInTime && !s.flags.includes("no_meal")) s.flags.push("no_meal");
+    if (!limits.volunteer && s.minutes > mealBy && !breakInTime && !s.flags.includes("no_meal")) s.flags.push("no_meal");
   } else {
     s.minutes = 0;
   }
@@ -457,10 +471,11 @@ export function personSheet(personId: string, shifts: Shift[], period: Period, l
   }
   const days: DayTotal[] = [...byDay.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, minutes]) => ({ date, minutes, overMinutes: Math.max(0, minutes - Math.round(limits.dayHours * 60)) }));
+    .map(([date, minutes]) => ({ date, minutes, overMinutes: limits.volunteer ? 0 : Math.max(0, minutes - Math.round(limits.dayHours * 60)) }));
   // A week can cross two periods. Its minutes over the limit count once, in the period that holds its Saturday.
   // Its shifts get the flag in both periods.
-  const weekLimit = Math.round(limits.weekHours * 60);
+  // A volunteer location has no week limit.
+  const weekLimit = limits.volunteer ? Infinity : Math.round(limits.weekHours * 60);
   const weeksOver: Record<string, number> = {};
   for (const [w, minutes] of byWeek) if (minutes > weekLimit && inPeriod(addDays(w, 6), period)) weeksOver[w] = minutes - weekLimit;
   const inside = shifts.filter((s) => inPeriod(s.date, period));

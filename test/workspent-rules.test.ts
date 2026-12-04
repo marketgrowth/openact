@@ -189,3 +189,34 @@ test("CSV cells are quoted when needed, and formulas do not run", () => {
   assert.equal(csvCell(7.5), "7.5");
   assert.equal(csvRow(["a", 1, "b\nc"]), 'a,1,"b\nc"');
 });
+
+test("a volunteer location turns off the day, week and meal flags and keeps the others", () => {
+  const vol = { ...DEFAULT_LIMITS, volunteer: true };
+  // Nine and a half hours with no meal break, six days in a row: every pay flag would fire at a staff location.
+  const punches: PunchRow[] = [];
+  for (let d = 15; d <= 20; d++) punches.push(P("in", `2026-11-${d}T08:00:00Z`), P("out", `2026-11-${d}T17:30:00Z`));
+  const shifts = buildShifts(punches, "UTC", vol, NOW);
+  assert.ok(shifts.every((s) => s.flags.length === 0));
+  const sheet = personSheet("x", shifts, { start: "2026-11-15", end: "2026-11-28" }, vol);
+  assert.equal(sheet.minutes, 6 * 570);
+  assert.equal(sheet.overDayMinutes, 0);
+  assert.equal(sheet.overWeekMinutes, 0);
+  assert.equal(sheet.flagCount, 0);
+  // A missed clock-in still gets its flag, so a coordinator can fix it.
+  const missed = buildShifts([P("out", "2026-11-18T12:00:00Z")], "UTC", vol, NOW);
+  assert.deepEqual(missed[0]!.flags, ["missed_in"]);
+  // The same punches at a staff location still flag.
+  const staff = buildShifts(punches, "UTC", DEFAULT_LIMITS, NOW);
+  assert.ok(staff.every((s) => s.flags.includes("no_meal")));
+});
+
+test("the volunteer limit is saved only when it is true", () => {
+  assert.deepEqual(readLimits('{"volunteer": true}'), { ...DEFAULT_LIMITS, volunteer: true });
+  assert.deepEqual(readLimits('{"volunteer": "yes"}'), DEFAULT_LIMITS);
+  const on = cleanLimits({ volunteer: true });
+  assert.ok("limits" in on && on.limits.volunteer === true);
+  const off = cleanLimits({ volunteer: false });
+  assert.ok("limits" in off && !("volunteer" in off.limits));
+  const bad = cleanLimits({ volunteer: "yes" });
+  assert.ok("problem" in bad && /true or false/.test(bad.problem));
+});

@@ -85,6 +85,10 @@ Flags help managers check the hours. They do not decide pay. Each location sets 
 
 A week can cross two pay periods. Its hours over the limit count once, in the period that holds its Saturday.
 
+### Volunteer locations
+
+A location can be a **volunteer location**. Nobody is paid there, so the day, week and meal flags stay off. The timesheet hides the "Over a day" and "Over a week" columns. The missed clock-in, missed clock-out, sent late and questioned flags still work. Pick this in **Locations and devices**, in the flags section. Other apps set it with `isVolunteer` in the sync service.
+
 ### Fix the hours
 
 A manager can add a missed clock-in, clock-out or break, change a time, add a whole shift, delete a wrong punch, clock someone in or out now, and make a new PIN. Every fix follows these rules:
@@ -220,6 +224,24 @@ if (sync) {
 ```
 
 The other app keeps its own record. WorkSpent keeps the PIN and the hours. A second call with the same `sourceKey` updates the same row.
+
+Set `isVolunteer: true` on `upsertLocation` to make a [volunteer location](#volunteer-locations). Leave it out to keep the saved choice. `false` turns it off.
+
+### Read the hours
+
+`hoursFor` returns the finished shifts of the people that one app made. Open shifts are left out.
+
+```ts
+const hours = await sync.hoursFor(env, companyId, {
+  sourceApp: "vms",
+  sourceKeys: ["vol-1", "vol-2"], // optional: leave it out to read every person of the app who has hours
+  from: "2026-11-01", // local dates, 366 days at most
+  to: "2026-11-30"
+});
+// [{ sourceKey: "vol-1", minutes: 270, approvedMinutes: 270, shifts: [{ date, locationKey, inAt, outAt, minutes, approved }] }]
+```
+
+A shift is `approved` when a manager approved the pay period that holds its date. The service reads only people made by `sourceApp`, so an app never sees the hours of another app's people.
 
 ## Data
 

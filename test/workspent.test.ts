@@ -319,3 +319,48 @@ test("other apps add locations and people through the sync service", async () =>
   assert.equal(w.d.one<{ n: number }>("SELECT COUNT(*) AS n FROM workspent_person_locations WHERE person_id = ?", p.id).n, 0);
   await assert.rejects(sync.upsertLocation(env, w.companyId, { sourceApp: "directcare", sourceKey: "x", name: "Bad", timeZone: "Mars/Base" }), /timeZone/);
 });
+
+test("a volunteer location from another app keeps its choice, and hoursFor reads finished shifts with their approval", async () => {
+  const w = await world();
+  await w.ok(w.owner, "PATCH", `/api/companies/${w.companyId}/apps/workspent`, { enabled: true });
+  const sync = appService<WorkSpentSync>("workspent", "sync")!;
+  const env = w.d.env as never;
+  const site = await sync.upsertLocation(env, w.companyId, { sourceApp: "vms", sourceKey: "site-1", name: "Food bank", timeZone: "UTC", isVolunteer: true });
+  const list = await w.ok(w.owner, "GET", `${w.c}/locations`);
+  assert.equal(list.locations.find((l: any) => l.id === site.id).limits.volunteer, true);
+  // A second call without isVolunteer keeps the choice. A call with false turns it off.
+  await sync.upsertLocation(env, w.companyId, { sourceApp: "vms", sourceKey: "site-1", name: "Food bank", timeZone: "UTC" });
+  assert.match(w.d.one<{ flags_json: string }>("SELECT flags_json FROM workspent_locations WHERE id = ?", site.id).flags_json, /"volunteer":true/);
+  await sync.upsertLocation(env, w.companyId, { sourceApp: "vms", sourceKey: "site-1", name: "Food bank", timeZone: "UTC", isVolunteer: false });
+  assert.doesNotMatch(w.d.one<{ flags_json: string }>("SELECT flags_json FROM workspent_locations WHERE id = ?", site.id).flags_json, /volunteer/);
+  await assert.rejects(sync.upsertLocation(env, w.companyId, { sourceApp: "vms", sourceKey: "site-1", name: "Food bank", timeZone: "UTC", isVolunteer: "yes" as never }), /isVolunteer/);
+
+  const ana = await sync.upsertPerson(env, w.companyId, { sourceApp: "vms", sourceKey: "vol-1", name: "Ana V.", locationKeys: ["site-1"] });
+  await sync.upsertPerson(env, w.companyId, { sourceApp: "vms", sourceKey: "vol-2", name: "Bo V.", locationKeys: ["site-1"] });
+  await sync.upsertPerson(env, w.companyId, { sourceApp: "directcare", sourceKey: "vol-1", name: "Staff with the same key", locationKeys: [] });
+  // New locations start a 2-week pay period on this week's Sunday. The period before it ends the day before.
+  const thisSunday = sundayBefore(day(0));
+  const earlier = (n: number) => new Date(Date.parse(thisSunday + "T00:00:00Z") - n * 86_400_000).toISOString().slice(0, 10);
+  const periodStart = earlier(14);
+  await w.ok(w.owner, "POST", `${w.c}/locations/${site.id}/shifts`, { personId: ana.id, date: earlier(7), inTime: "08:00", outTime: "12:30", reason: "Paper sign-in sheet" });
+  const from = earlier(14);
+  const to = earlier(1);
+  const open = await sync.hoursFor(env, w.companyId, { sourceApp: "vms", from, to });
+  assert.deepEqual(
+    open.map((p) => [p.sourceKey, p.minutes, p.approvedMinutes]),
+    [["vol-1", 270, 0]]
+  );
+  assert.equal(open[0]!.shifts[0]!.locationKey, "site-1");
+  assert.equal(open[0]!.shifts[0]!.approved, false);
+  // Another app's person with the same key never shows. A named person with no hours shows with zero.
+  const named = await sync.hoursFor(env, w.companyId, { sourceApp: "vms", sourceKeys: ["vol-2", "nobody"], from, to });
+  assert.deepEqual(named.map((p) => [p.sourceKey, p.minutes]), [["vol-2", 0]]);
+  await w.ok(w.owner, "POST", `${w.c}/locations/${site.id}/periods/${periodStart}/approve`);
+  const done = await sync.hoursFor(env, w.companyId, { sourceApp: "vms", from, to });
+  assert.deepEqual([done[0]!.minutes, done[0]!.approvedMinutes, done[0]!.shifts[0]!.approved], [270, 270, true]);
+  // Dates outside the window leave the shift out. Bad input is refused. Another company reads nothing.
+  assert.deepEqual(await sync.hoursFor(env, w.companyId, { sourceApp: "vms", from: thisSunday, to: thisSunday }), []);
+  await assert.rejects(sync.hoursFor(env, w.companyId, { sourceApp: "vms", from: to, to: from }), /from and to/);
+  await assert.rejects(sync.hoursFor(env, w.companyId, { sourceApp: "vms", from: "2024-01-01", to: "2026-01-01" }), /366 days/);
+  assert.deepEqual(await sync.hoursFor(env, "no-such-company", { sourceApp: "vms", from, to }), []);
+});

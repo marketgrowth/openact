@@ -205,8 +205,12 @@ export default function TimesheetsPage() {
                         <TableHead>Person</TableHead>
                         <TableHead className="text-right">Days</TableHead>
                         <TableHead className="text-right">Hours</TableHead>
-                        <TableHead className="hidden text-right md:table-cell">Over {d.location.limits.dayHours} a day</TableHead>
-                        <TableHead className="hidden text-right md:table-cell">Over {d.location.limits.weekHours} a week</TableHead>
+                        {!d.location.limits.volunteer && (
+                          <>
+                            <TableHead className="hidden text-right md:table-cell">Over {d.location.limits.dayHours} a day</TableHead>
+                            <TableHead className="hidden text-right md:table-cell">Over {d.location.limits.weekHours} a week</TableHead>
+                          </>
+                        )}
                         <TableHead className="hidden lg:table-cell">Flags</TableHead>
                         <TableHead>Status</TableHead>
                       </TableRow>
@@ -224,8 +228,12 @@ export default function TimesheetsPage() {
                             </TableCell>
                             <TableCell className="text-right tabular-nums">{r.sheet.days.filter((x) => x.minutes > 0).length}</TableCell>
                             <TableCell className="text-right tabular-nums">{hoursText(r.sheet.minutes)}</TableCell>
-                            <TableCell className="hidden text-right tabular-nums md:table-cell">{hoursText(r.sheet.overDayMinutes)}</TableCell>
-                            <TableCell className="hidden text-right tabular-nums md:table-cell">{hoursText(r.sheet.overWeekMinutes)}</TableCell>
+                            {!d.location.limits.volunteer && (
+                              <>
+                                <TableCell className="hidden text-right tabular-nums md:table-cell">{hoursText(r.sheet.overDayMinutes)}</TableCell>
+                                <TableCell className="hidden text-right tabular-nums md:table-cell">{hoursText(r.sheet.overWeekMinutes)}</TableCell>
+                              </>
+                            )}
                             <TableCell className="hidden lg:table-cell">
                               {all.length ? <FlagBadges flags={all} /> : <span className="text-sm text-muted-foreground">None</span>}
                             </TableCell>
