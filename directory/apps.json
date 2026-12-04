@@ -178,6 +178,18 @@
       "repo": "https://github.com/marketgrowth/openact-contacts"
     },
     {
+      "id": "vms",
+      "name": "Volunteers",
+      "summary": "Manage volunteers, partners, sites and shifts. Sign-ups, waivers and hours for nonprofits.",
+      "category": "People",
+      "status": "planned",
+      "plan": "director",
+      "publisher": "MarketGrowth",
+      "reserved": true,
+      "source": "github:marketgrowth/openact-vms",
+      "repo": "https://github.com/marketgrowth/openact-vms"
+    },
+    {
       "id": "events",
       "name": "Events",
       "summary": "Events with sign-ups, reminders and a shared calendar.",
