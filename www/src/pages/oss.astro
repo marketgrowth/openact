@@ -13,7 +13,6 @@ import Stack from "../components/oss/Stack.astro";
 import Governance from "../components/oss/Governance.astro";
 import Contribute from "../components/oss/Contribute.astro";
 import Beyond from "../components/oss/Beyond.astro";
-import Closer from "../components/oss/Closer.astro";
 import { OSS_URL, repoFile } from "../site";
 const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const faqs = [
@@ -48,5 +47,4 @@ const faqs = [
   <Contribute />
   <Beyond />
   <Faq id="faq" title="Questions about the license." intro="Short answers. LICENSING.md in the repository is the one source of truth." items={faqs} />
-  <Closer />
 </Site>
