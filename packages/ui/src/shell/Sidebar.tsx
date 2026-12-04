@@ -72,6 +72,8 @@ export function CompanyMark({ company, size = 32, className }: { company: Pick<C
 export interface AppSidebarProps {
   me: User;
   appName: string;
+  /** The partner's name on a partner host. It replaces the primary app's own name. */
+  partnerName?: string | null;
   /** The Submit issues link from Site settings > Branding. The rail shows its icon only when it is set. */
   issuesUrl?: string | null;
   apps: readonly ClientApp[];
@@ -137,7 +139,7 @@ export function AppSidebar(p: AppSidebarProps) {
   const onSettings = isSettingsPath(path);
   const active = onDirectory || onSettings ? undefined : activeApp(p.apps, path);
   const shellPage = onDirectory ? "apps" : onSettings ? "settings" : undefined;
-  const panelTitle = onDirectory ? "Apps" : onSettings ? "Settings" : (active?.name ?? p.appName);
+  const panelTitle = onDirectory ? "Apps" : onSettings ? "Settings" : (active ? (p.partnerName && active.id === p.primary ? p.partnerName : active.name) : p.appName);
   const commands = current && active ? (active.commands ?? []).filter((c) => c.inSidebar) : [];
   // Nav items that point at an app's own path (/a/<id>) go to the app's home, which can be "/".
   const navOf = (app: ClientApp) => (app.nav ?? []).map((n) => ({ ...n, path: resolveAppPath(app, p.apps, n.path) }));

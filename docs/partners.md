@@ -8,7 +8,7 @@ Use partner domains to white-label your apps. The partner sells them to its clie
 
 | Part | On a partner host |
 | --- | --- |
-| App name | The partner name, or the partner company's name |
+| App name | The product name that the partner set, else the name on the host, else the partner company's name. It shows in the sidebar, the browser tab, the page title, link previews (Open Graph tags) and emails. |
 | Logo and browser tab icon | The partner company's logo |
 | Sign-in page | "Sign in to" the partner name. Your heading, credit, background and legal links do not show. |
 | Emails | The sign-in code and invitation emails show the partner name. The sender name is the partner name. The sender address stays the address in `EMAIL_FROM`, so Resend still sends from your verified domain. |
@@ -16,6 +16,18 @@ Use partner domains to white-label your apps. The partner sells them to its clie
 | Submit issues and Contribute | Hidden |
 
 People sign in on each host on its own. A session on your host does not carry over to a partner host.
+
+## The product name
+
+The partner's owners and admins set the name in **Company settings > Clients > Product name**. It belongs to the partner company, not to one host name, so every host name of the partner shows it. An empty name shows the name on the host, then the company name.
+
+For each request, the name comes from the first of these that is set:
+
+1. The product name that the partner set.
+2. The name that a super admin typed for the host in **Site settings > Partner domains**.
+3. The partner company's name.
+
+On a partner host, the sidebar shows this name in place of the primary app's own name. The server also writes the name into the HTML head (title, description, `og:title`, `og:site_name`, `application-name`), so search engines and link previews show it before any script runs. The site's own host keeps the site name.
 
 ## One company for each client
 

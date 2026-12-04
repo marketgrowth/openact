@@ -361,6 +361,7 @@ function SignedIn({
       <AppSidebar
         me={me}
         appName={config.appName}
+        partnerName={config.partner?.name ?? null}
         issuesUrl={config.issuesUrl}
         apps={onApps}
         primary={primary}

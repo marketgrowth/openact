@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanHost, cleanPartnerName } from "../packages/core/src/shared/partners.ts";
 import { senderFor } from "../packages/core/src/server/email.ts";
-import { forgetPartners } from "../packages/core/src/server/partners.ts";
+import { brandHtml, forgetPartners } from "../packages/core/src/server/partners.ts";
 import { forgetPartnerLinks } from "../packages/core/src/server/partner-link.ts";
 import { aiOverride, companyAiChoice } from "../packages/core/src/server/company-ai.ts";
 import { companyServiceKey } from "../packages/core/src/server/company-keys.ts";
@@ -331,4 +331,87 @@ test("a super admin hands a client company over when its partner is gone", async
   assert.equal(await aiOverride(d.env as never, clientId, client.id), null);
   // Only a super admin can hand over.
   assert.equal((await d.call(agency, "GET", `/api/site/partners/company/${partnerId}/clients`)).status, 403);
+});
+
+test("the partner's owners and admins set the product name, and it shows on every host of the partner", async () => {
+  const { d, admin, agency, partnerId, onHost } = await setup();
+  // Before the partner sets a name, the name on the host shows. The partner sees what shows.
+  const before = await d.call(agency, "GET", `/api/companies/${partnerId}/clients`);
+  assert.equal((before.json as { productName: string }).productName, "");
+  assert.equal((before.json as { defaultName: string }).defaultName, "Brightline");
+
+  const set = await d.call(agency, "PUT", `/api/companies/${partnerId}/product-name`, { name: "  Brightline   Visibility " });
+  assert.equal(set.status, 200, set.text);
+  assert.equal((set.json as { productName: string }).productName, "Brightline Visibility");
+  forgetPartners();
+  const config = await onHost(null, "GET", "/api/config");
+  assert.equal(config.json!.appName, "Brightline Visibility");
+  assert.equal((config.json!.partner as { name: string }).name, "Brightline Visibility");
+  assert.equal((config.json!.signIn as { heading: string }).heading, "Sign in to Brightline Visibility.");
+
+  // A second host of the same partner shows the same name, because the name belongs to the company.
+  const second = await d.call(admin, "POST", "/api/site/partners", { host: "visibility.brightline.test", companyId: partnerId });
+  assert.equal(second.status, 201, second.text);
+  const other = await d.app.fetch(new Request("https://visibility.brightline.test/api/config", { headers: { origin: "https://visibility.brightline.test" } }), d.env as never, {
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+    props: {}
+  } as never);
+  assert.equal(((await other.json()) as { appName: string }).appName, "Brightline Visibility");
+
+  // The site's own host does not change.
+  assert.equal((await d.call(null, "GET", "/api/config")).json!.appName, "Test deploy");
+
+  // An empty name goes back to the name on the host.
+  assert.equal((await d.call(agency, "PUT", `/api/companies/${partnerId}/product-name`, { name: "" })).status, 200);
+  forgetPartners();
+  assert.equal((await onHost(null, "GET", "/api/config")).json!.appName, "Brightline");
+});
+
+test("only the partner's owners and admins set the product name, and it has a limit", async () => {
+  const { d, agency, partnerId } = await setup();
+  const member = d.person("member@brightline.test");
+  d.db.prepare("INSERT INTO company_members (company_id, user_id, role, created_at) VALUES (?, ?, 'member', ?)").run(partnerId, member.id, new Date().toISOString());
+  assert.equal((await d.call(member, "PUT", `/api/companies/${partnerId}/product-name`, { name: "Mine" })).status, 403);
+  const stranger = d.person("stranger@elsewhere.test");
+  assert.ok([403, 404].includes((await d.call(stranger, "PUT", `/api/companies/${partnerId}/product-name`, { name: "Mine" })).status));
+  assert.equal((await d.call(agency, "PUT", `/api/companies/${partnerId}/product-name`, { name: "x".repeat(41) })).status, 400);
+  // A company with no partner domain has no product name to set.
+  const plain = await d.call(stranger, "POST", "/api/companies", { name: "Plain Co" });
+  const plainId = (plain.json!.company as { id: string }).id;
+  assert.equal((await d.call(stranger, "PUT", `/api/companies/${plainId}/product-name`, { name: "Mine" })).status, 404);
+});
+
+test("the page head carries the partner's name, with the name escaped", async () => {
+  const calls: string[] = [];
+  class FakeRewriter {
+    on(selector: string, handlers: { element: (el: unknown) => void }) {
+      const el = {
+        setInnerContent: (v: string) => calls.push(`${selector} text ${v}`),
+        setAttribute: (k: string, v: string) => calls.push(`${selector} ${k}=${v}`),
+        append: (html: string) => calls.push(`${selector} append ${html}`)
+      };
+      handlers.element(el);
+      return this;
+    }
+    transform(res: Response) {
+      return res;
+    }
+  }
+  const g = globalThis as { HTMLRewriter?: unknown };
+  const saved = g.HTMLRewriter;
+  g.HTMLRewriter = FakeRewriter;
+  try {
+    const html = new Response("<html></html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+    brandHtml(html, 'Bright "<b>" & Co');
+    assert.ok(calls.includes('title text Bright "<b>" & Co'));
+    assert.ok(calls.some((c) => c.startsWith("head append") && c.includes('og:title" content="Bright &quot;&lt;b&gt;&quot; &amp; Co"') && c.includes("og:site_name")));
+    // Other responses pass through.
+    calls.length = 0;
+    const json = new Response("{}", { headers: { "content-type": "application/json" } });
+    assert.equal(brandHtml(json, "Brightline"), json);
+    assert.equal(calls.length, 0);
+  } finally {
+    g.HTMLRewriter = saved;
+  }
 });
