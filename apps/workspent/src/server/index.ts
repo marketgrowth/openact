@@ -14,7 +14,7 @@ import { PROJECT_TABLES, approveRoutes, projectRoutes } from "./projects.ts";
  * Read docs/workspent-app.md.
  */
 
-export type { WorkSpentSync, SyncLocation, SyncPerson } from "./service.ts";
+export type { WorkSpentSync, SyncLocation, SyncPerson, HoursQuery, HoursShift, PersonHours } from "./service.ts";
 
 async function deleteCompany(env: Env, companyId: string): Promise<void> {
   // Children first, so the foreign keys never block a delete.

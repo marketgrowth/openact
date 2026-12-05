@@ -280,6 +280,18 @@ export async function locationPunches(env: Env, companyId: string, locationId: s
   return (await env.DB.prepare(sql).bind(...args).all<PunchDbRow>()).results;
 }
 
+/** The punches of every person that another app made (sourceApp), at every location, between two UTC times. */
+export async function sourcePunches(env: Env, companyId: string, sourceApp: string, fromIso: string, toIso: string) {
+  return (
+    await env.DB.prepare(
+      `${PUNCH_SELECT} WHERE p.company_id = ? AND p.person_id IN (SELECT id FROM workspent_people WHERE company_id = ? AND source_app = ?)
+       AND p.punched_at >= ? AND p.punched_at <= ? ORDER BY p.punched_at`
+    )
+      .bind(companyId, companyId, sourceApp, fromIso, toIso)
+      .all<PunchDbRow>()
+  ).results;
+}
+
 /** The punches of a person in the last few days, at every location, for their clock state. */
 export async function recentPersonPunches(env: Env, companyId: string, personId: string, nowMs: number): Promise<PunchRow[]> {
   const from = new Date(nowMs - 4 * 86_400_000).toISOString();

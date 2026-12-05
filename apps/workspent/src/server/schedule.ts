@@ -150,7 +150,8 @@ scheduleRoutes.get("/companies/:id/locations/:lid/schedule", async (c) => {
     to,
     today: localDate(now, l.time_zone),
     now: new Date(now).toISOString(),
-    weekLimitMinutes: Math.round(readLimits(l.flags_json).weekHours * 60),
+    // A volunteer location has no week limit, so use the hours in a week. Nobody can pass it.
+    weekLimitMinutes: readLimits(l.flags_json).volunteer ? 168 * 60 : Math.round(readLimits(l.flags_json).weekHours * 60),
     people: people.results.map((p) => ({ id: p.id, name: p.name, isActive: p.is_active === 1 })),
     shifts,
     worked,

@@ -19,6 +19,7 @@ import {
   type DeviceInfo,
   type DeviceKind,
   type FlagLimits,
+  type NumericLimits,
   type LocationInfo,
   type PeriodKind
 } from "../shared/rules";
@@ -273,10 +274,18 @@ function LocationEditor({ companyId, location, canSetup, onChanged }: { companyI
             </div>
             <fieldset className="grid gap-3">
               <legend className="mb-2 text-sm font-medium">Flags on the timesheet</legend>
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={!!limits.volunteer} onCheckedChange={(v) => setLimits({ ...limits, volunteer: v === true })} />
+                Volunteer location: turn off the day, week and meal flags
+              </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <LimitField label="More than this many hours in a day" value={limits.dayHours} k="dayHours" onChange={(v) => setLimits({ ...limits, dayHours: v })} />
-                <LimitField label="More than this many hours in a week" value={limits.weekHours} k="weekHours" onChange={(v) => setLimits({ ...limits, weekHours: v })} />
-                <LimitField label="No meal break after this many hours" value={limits.mealAfterHours} k="mealAfterHours" onChange={(v) => setLimits({ ...limits, mealAfterHours: v })} />
+                {!limits.volunteer && (
+                  <>
+                    <LimitField label="More than this many hours in a day" value={limits.dayHours} k="dayHours" onChange={(v) => setLimits({ ...limits, dayHours: v })} />
+                    <LimitField label="More than this many hours in a week" value={limits.weekHours} k="weekHours" onChange={(v) => setLimits({ ...limits, weekHours: v })} />
+                    <LimitField label="No meal break after this many hours" value={limits.mealAfterHours} k="mealAfterHours" onChange={(v) => setLimits({ ...limits, mealAfterHours: v })} />
+                  </>
+                )}
                 <LimitField label="Missed clock-out after this many hours" value={limits.missedOutHours} k="missedOutHours" onChange={(v) => setLimits({ ...limits, missedOutHours: v })} />
               </div>
               <p className="text-xs text-muted-foreground">
@@ -393,7 +402,7 @@ function LocationEditor({ companyId, location, canSetup, onChanged }: { companyI
   );
 }
 
-function LimitField({ label, value, k, onChange }: { label: string; value: number; k: keyof FlagLimits; onChange: (v: number) => void }) {
+function LimitField({ label, value, k, onChange }: { label: string; value: number; k: keyof NumericLimits; onChange: (v: number) => void }) {
   const r = LIMIT_RANGES[k];
   return (
     <Field label={label} htmlFor={`ws-limit-${k}`}>
