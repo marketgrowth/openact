@@ -7,8 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy",
-    "deploy:staging": "SHOW_DRAFTS=1 astro build && wrangler deploy --config wrangler.staging.jsonc"
+    "deploy": "astro build && wrangler deploy"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

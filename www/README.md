@@ -157,16 +157,15 @@ npm run deploy
 
 The Worker also uses `src/shared/contribute.ts` from the repository root. Contribution settings are secrets on the `openact-site` Worker. Read `docs/contribute.md`.
 
-## Blog posts and staging
+## The journal at journal.openact.ing
 
-A post is a Markdown file in `src/content/blog/`. A post with `draft: true` stays out of the live build. A build with `SHOW_DRAFTS=1` shows drafts, marks the pages `noindex` and labels them "Draft". Only `/blog/*` allows the Facebook video frame (`public/_headers`).
+The journal is the blog. A post is a Markdown file in `src/content/blog/`. `src/content.config.ts` sets the front matter. `src/pages/blog/` builds the list and each post at `/blog/<file name>`. `src/blog.ts` picks the posts for a build.
 
-The staging site is the `openact-site-staging` Worker at https://staging.openact.ing (`wrangler.staging.jsonc`). It has no secrets, so the forms and payments answer "not set up". To deploy it by hand:
-
-```sh
-cd www
-npm run deploy:staging
-```
+- The Worker shows the list at https://journal.openact.ing. The route is in `wrangler.jsonc`, and `worker/index.ts` maps `/` on that host to `/blog`. Posts stay at `/blog/<file name>` on that host. On openact.ing, `/blog` sends people to the journal host.
+- Journal pages pass `host` to `layouts/Site.astro`, so the header and footer link to openact.ing pages with full addresses. They have no Markdown copy.
+- A post with `draft: true` stays out of the live build. A build with `SHOW_DRAFTS=1` (`SHOW_DRAFTS=1 npm run build`) shows drafts, marks the pages `noindex` and labels them "Draft". Use it to preview. To publish, remove `draft: true`.
+- Only `/blog/*` allows the Facebook video frame (`public/_headers`).
+- The journal is not in `public/sitemap.xml` yet.
 
 ## Writing rules
 
