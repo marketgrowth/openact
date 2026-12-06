@@ -1,0 +1,18 @@
+{
+  // The staging copy of the website at https://staging.openact.ing. It is the same Worker code as openact-site,
+  // built with SHOW_DRAFTS=1 so blog drafts show. It has no secrets, so the forms and payments answer "not set up".
+  // Deploy by hand from www/: npm run deploy:staging
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "openact-site-staging",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "staging.openact.ing", "custom_domain": true }]
+}

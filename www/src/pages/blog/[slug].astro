@@ -1,0 +1,39 @@
+---
+// One blog post at https://openact.ing/blog/<slug>. The text comes from src/content/blog/<slug>.md.
+// The featured image is for link previews and the post list. The post does not show it.
+import { render } from "astro:content";
+import Site from "../../layouts/Site.astro";
+import Wrapper from "../../components/ui/Wrapper.astro";
+import Heading from "../../components/ui/Heading.astro";
+import "../../styles/prose.css";
+import { getPosts, formatDate, SHOW_DRAFTS } from "../../blog";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { data } = post;
+---
+<Site
+  title={`${data.title}: OpenAct`}
+  description={data.description}
+  path={`/blog/${post.id}`}
+  noindex={data.draft || SHOW_DRAFTS}
+>
+  <Wrapper variant="narrow" class="pt-32 pb-24">
+    <p class="font-mono text-xs text-muted-foreground">
+      <a href="/blog" class="hover:underline">Blog</a> · {data.section}{data.draft && " · Draft"}
+    </p>
+    <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground leading-[1.08] sm:text-5xl">{data.title}</h1>
+    <p class="mt-5 text-lg text-muted-foreground">{data.deck}</p>
+    <p class="mt-6 text-sm text-muted-foreground">
+      By {data.author} · {formatDate(data.updatedDate ?? data.pubDate)}{data.readingTime && ` · ${data.readingTime}`}
+    </p>
+    <article class="prose mt-12">
+      <Content />
+    </article>
+  </Wrapper>
+</Site>

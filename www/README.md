@@ -9,6 +9,7 @@ This folder is its own project. You can build and deploy it from here. You do no
 | Path | What it is |
 | --- | --- |
 | `src/pages/` | One file for each page. `index.astro` is `/`, `open-source.astro` is `/open-source`, `contribute.astro` is `/contribute`, `design.astro` is `/design`, `oss.astro` is the page at https://oss.openact.ing, `build.astro` is `/build`, `producer.astro` is `/producer`, `404.astro` is the page for an address that does not exist. |
+| `src/content/blog/` | One Markdown file for each blog post. `src/content.config.ts` sets the front matter. `src/pages/blog/` builds the list at `/blog` and each post at `/blog/<file name>`. `src/blog.ts` picks the posts for a build. |
 | `src/layouts/Site.astro` | The layout for marketing pages: head tags, fonts, the theme, header and footer. |
 | `src/components/` | The header, the footer and the logo. `ui/` holds the shadcn/ui-style parts (Button, Badge, Heading, Faq, Window, ThemeSwitcher). `art/` holds the dithered WebGL canvases and line shapes. `home/` has one file for each home page section. `open-source/` has one file for each section of the open source page. `oss/` has one file for each section of the page at oss.openact.ing. `build/` holds the parts that `/build` and `/producer` share, such as `Ideas.astro` ("What you could build"). |
 | `src/styles/` | `global.css` holds Tailwind CSS and the theme tokens, in shadcn/ui names (`background`, `foreground`, `muted`, `muted-foreground` and more), for the light and dark themes. `drawer.css` and `contribute.css` belong to one part each. |
@@ -155,6 +156,17 @@ npm run deploy
 ```
 
 The Worker also uses `src/shared/contribute.ts` from the repository root. Contribution settings are secrets on the `openact-site` Worker. Read `docs/contribute.md`.
+
+## Blog posts and staging
+
+A post is a Markdown file in `src/content/blog/`. A post with `draft: true` stays out of the live build. A build with `SHOW_DRAFTS=1` shows drafts, marks the pages `noindex` and labels them "Draft". Only `/blog/*` allows the Facebook video frame (`public/_headers`).
+
+The staging site is the `openact-site-staging` Worker at https://staging.openact.ing (`wrangler.staging.jsonc`). It has no secrets, so the forms and payments answer "not set up". To deploy it by hand:
+
+```sh
+cd www
+npm run deploy:staging
+```
 
 ## Writing rules
 
