@@ -4,7 +4,7 @@
 import { render } from "astro:content";
 import Site from "../../layouts/Site.astro";
 import Wrapper from "../../components/ui/Wrapper.astro";
-import Heading from "../../components/ui/Heading.astro";
+import Toc from "../../components/blog/Toc.astro";
 import "../../styles/prose.css";
 import { getPosts, formatDate, SHOW_DRAFTS } from "../../blog";
 import { JOURNAL_URL } from "../../site";
@@ -15,7 +15,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
 const { data } = post;
 ---
 <Site
@@ -26,17 +27,24 @@ const { data } = post;
   markdown={false}
   noindex={data.draft || SHOW_DRAFTS}
 >
-  <Wrapper variant="narrow" class="pt-32 pb-24">
-    <p class="font-mono text-xs text-muted-foreground">
-      <a href="/" class="hover:underline">Journal</a> · {data.section}{data.draft && " · Draft"}
-    </p>
-    <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground leading-[1.08] sm:text-5xl">{data.title}</h1>
-    <p class="mt-5 text-lg text-muted-foreground">{data.deck}</p>
-    <p class="mt-6 text-sm text-muted-foreground">
-      By {data.author} · {formatDate(data.updatedDate ?? data.pubDate)}{data.readingTime && ` · ${data.readingTime}`}
-    </p>
-    <article class="prose mt-12">
-      <Content />
-    </article>
+  <Wrapper class="pt-32 pb-24">
+    <div class="mx-auto max-w-2xl lg:max-w-none lg:grid lg:grid-cols-[15rem_minmax(0,42rem)] lg:justify-center lg:gap-x-16">
+      <header class="lg:col-start-2">
+        <p class="font-mono text-xs text-muted-foreground">
+          <a href="/" class="hover:underline">Journal</a> · {data.section}{data.draft && " · Draft"}
+        </p>
+        <h1 class="mt-4 text-4xl font-medium tracking-tight text-foreground leading-[1.08] sm:text-5xl">{data.title}</h1>
+        <p class="mt-5 text-lg text-muted-foreground">{data.deck}</p>
+        <p class="mt-6 text-sm text-muted-foreground">
+          By {data.author} · {formatDate(data.updatedDate ?? data.pubDate)}{data.readingTime && ` · ${data.readingTime}`}
+        </p>
+      </header>
+      <aside class="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-12">
+        <Toc headings={sections} />
+      </aside>
+      <article id="post-body" class="prose lg:col-start-2 lg:row-start-2 lg:mt-12">
+        <Content />
+      </article>
+    </div>
   </Wrapper>
 </Site>
