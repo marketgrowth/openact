@@ -25,6 +25,7 @@ const { data } = post;
   path={`/blog/${post.id}`}
   host={JOURNAL_URL}
   markdown={false}
+  page="journal"
   noindex={data.draft || SHOW_DRAFTS}
 >
   <Wrapper class="pt-32 pb-24">
