@@ -2,7 +2,7 @@
 // The site footer, from the Buio theme: the wordmark, link columns, and a bottom row with the theme switcher.
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
-import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, LICENSE_URL, OSS_URL } from "../site";
+import { DEMO_URL, DEPLOY_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, JOURNAL_URL, LICENSE_URL, OSS_URL } from "../site";
 
 interface Props {
   page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "journal" | "other";
@@ -40,6 +40,7 @@ const columns = [
       guide,
       { label: "Design system", href: DESIGN_URL, newTab: true },
       { label: "Open source", href: OSS_URL, newTab: true },
+      { label: "Journal", href: JOURNAL_URL, current: page === "journal" },
       { label: "GitHub", href: GITHUB_URL }
     ]
   },
