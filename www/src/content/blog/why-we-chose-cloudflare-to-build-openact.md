@@ -9,7 +9,7 @@ pubDate: 2026-12-06
 updatedDate: 2026-12-06
 readingTime: "9 min read"
 comments: false
-draft: true
+draft: false
 # Featured image (OpenGraph and post-list cards only, not shown on the post).
 # What will I see? One business app with its database, files and agent inside a single boundary labeled "your account".
 ---
