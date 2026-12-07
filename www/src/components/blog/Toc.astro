@@ -32,11 +32,15 @@ const { headings } = Astro.props;
   }
   .toc-bar { height: 2px; background: var(--border); }
   .toc-progress { display: block; height: 100%; width: 100%; background: var(--primary); transform: scaleX(0); transform-origin: left; }
-  .toc-head { display: flex; align-items: baseline; gap: 0.75rem; width: 100%; padding: 0.875rem 0; text-align: left; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .toc-head { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.875rem 0; text-align: left; cursor: pointer; border-bottom: 1px solid var(--border); }
   .toc-title { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
   .toc-current { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); }
-  .toc-icon::before { content: "\2014"; color: var(--muted-foreground); }
-  [data-collapsed] .toc-icon::before { content: "+"; }
+  /* The icon is two bars in a fixed square, so it sits flush right and centered on the row. */
+  .toc-icon { position: relative; flex: none; width: 0.875rem; height: 0.875rem; color: var(--muted-foreground); }
+  .toc-icon::before, .toc-icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -0.75px; background: currentColor; transition: transform 0.2s; }
+  .toc-icon::after { transform: rotate(90deg) scaleX(0); }
+  [data-collapsed] .toc-icon::after { transform: rotate(90deg); }
+  .toc-head:hover .toc-icon { color: var(--foreground); }
   .toc-current { display: none; }
   [data-collapsed] .toc-current { display: block; }
   [data-collapsed] .toc-list { display: none; }
@@ -81,9 +85,9 @@ const { headings } = Astro.props;
       });
       links.forEach((a, i) => (i === active ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
       current.textContent = links[active]?.querySelector("span:last-child")?.textContent?.trim() ?? "";
-      const box = article.getBoundingClientRect();
-      const span = box.height - window.innerHeight * 0.5;
-      const done = span > 0 ? Math.min(1, Math.max(0, -box.top / span)) : 0;
+      // Starts at the first pixel of scrolling. Reaches the end when the article's last line is mid-screen.
+      const end = article.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.5;
+      const done = end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 0;
       progress.style.transform = `scaleX(${done})`;
       if (!chosen && wide.matches) setOpen(window.scrollY < 200);
     };
