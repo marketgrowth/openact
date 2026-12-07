@@ -2,7 +2,7 @@
 title: "Why We Chose Cloudflare to Build OpenAct"
 deck: "Cloudflare builds security into every server in its network. OpenAct Core uses that base so your business keeps its data and its agents under your control."
 description: "Why we chose Cloudflare for OpenAct Core: how Cloudflare designs for security, how OpenAct keeps data in your own account, and how agents work on a platform you own."
-author: "Victor"
+author: "Victor Ramayrat"
 section: "Infrastructure"
 tags: ["Cloudflare", "OpenAct", "Data ownership", "AI agents", "Security", "Vibe coding"]
 pubDate: 2026-12-06
