@@ -172,6 +172,8 @@ OpenAct is for teams that:
 
 A vibe coding platform turns a prompt into an app and hosts it. OpenAct is an open source base that you deploy to your own Cloudflare account. Agents then build apps on it. Both use AI agents to write code. The difference is who runs the app and who holds the data.
 
+<div class="matrix">
+
 | | OpenAct | Lovable | Base44 | Bolt.new | Replit |
 | --- | --- | --- | --- | --- | --- |
 | **What it is** | Open source base for custom apps [15] | AI app builder with managed hosting and a built-in backend [2] | AI app builder with a managed backend for data, sign-in, functions, and hosting [3] | AI app builder with Bolt Cloud for database, hosting, and domains [7] | Agent that builds apps, with Replit Deployments for hosting [14] |
@@ -181,11 +183,14 @@ A vibe coding platform turns a prompt into an app and hosts it. OpenAct is an op
 | **Moving off the vendor** | Nothing to move. It depends on Cloudflare services [15] | Code moves with Git sync. The editor and agent cannot be self-hosted [1] | Exported code still calls the Base44 backend [4] | Code moves by GitHub or ZIP. Data can connect to Supabase [7][8][9] | Code moves by ZIP or GitHub. A project copy does not include secrets, the database, or deployment settings [12] |
 | **How you pay** | Core is free. You pay Cloudflare and your model provider. Paid apps are optional [15] | One credit balance covers building, hosting, backend, and in-app AI [2] | Monthly message credits and integration credits, by plan [5] | Tokens and token usage [10] | Credit-based billing [13] |
 
+</div>
+
 Hosted platforms take infrastructure work off your hands. OpenAct puts the infrastructure in your hands. Your choice depends on which of the two you need.
 
 We took each cell from the vendor's own documentation. Plans and features change. We checked these pages on December 6, 2026. Open the linked page before you decide.
 
-### References for the table
+<details class="refs">
+<summary>References for the table</summary>
 
 1. Lovable Docs, "Deployment, hosting, and ownership": https://docs.lovable.dev/tips-tricks/deployment-hosting-ownership
 2. Lovable Docs, "Cloud" (built-in backend and credits): https://docs.lovable.dev/features/cloud
@@ -203,17 +208,17 @@ We took each cell from the vendor's own documentation. Plans and features change
 14. Replit Docs, "Deployment pricing" (deployment types): https://docs.replit.com/billing/deployment-pricing
 15. OpenAct, repository and site: https://github.com/marketgrowth/openact and https://openact.ing
 
-## How do you test this in your own business this week?
+</details>
 
-**Pick the tools that hold your most sensitive data, and answer three questions about each one.**
+## Your take-aways
 
-1. List the five tools that hold your most sensitive business data.
-2. For each tool, write down where the data lives, who can read it, and how you export it.
-3. Mark each tool where you cannot answer all three questions.
-4. Pick one workflow from a marked tool. Write it as one sentence.
-5. Open the OpenAct live demo at [openact.ing](https://openact.ing). Ask the agent to build that workflow. Then compare the result with your answers from step 2.
+**Five points to keep from this post.**
 
-If the demo covers your workflow, deploy OpenAct Core to your own Cloudflare account with the Deploy to Cloudflare button. If it does not, you have a clear list of what a custom app must do.
+- **Cloudflare builds security into its network.** Every server runs the same protections. The network, the compute, and the storage layers each have their own, and independent audits check them.
+- **You secure your part.** Certifications cover Cloudflare's platform. You decide who gets access, what agents may do, and which model runs.
+- **OpenAct Core runs in your own Cloudflare account.** Your data stays in your D1 database and R2 storage. A vendor does not hold it.
+- **Agents work inside your rules.** An agent acts as one person with that person's role. Deletes, people changes, and tools that send or share wait for a person to approve them.
+- **Compare where your app runs and where your data lives.** Hosted vibe coding platforms run the app and hold the data for you. OpenAct puts both in your account. Check each vendor's own page before you decide.
 
 ## Common questions
 
