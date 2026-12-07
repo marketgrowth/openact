@@ -22,3 +22,23 @@
 .prose th { font-weight: 600; color: var(--foreground); background: var(--muted); }
 .prose tr:last-child td { border-bottom: 0; }
 .prose td:first-child { font-weight: 500; color: var(--foreground); }
+
+/* The comparison matrix: the first two columns stay in view while the rest scrolls sideways. */
+.prose .matrix table { margin-block: 1.5rem; }
+.prose .matrix th:nth-child(-n+2), .prose .matrix td:nth-child(-n+2) { position: sticky; z-index: 1; background: var(--background); }
+.prose .matrix th:nth-child(-n+2) { z-index: 2; background: var(--muted); }
+.prose .matrix th:first-child, .prose .matrix td:first-child { left: 0; width: 7rem; min-width: 7rem; max-width: 7rem; }
+.prose .matrix th:nth-child(2), .prose .matrix td:nth-child(2) { left: 7rem; border-right: 1px solid var(--border); }
+@media (max-width: 40rem) {
+  .prose .matrix table { font-size: 0.8125rem; }
+  .prose .matrix th, .prose .matrix td { padding: 0.625rem 0.625rem; min-width: 9rem; }
+  .prose .matrix th:first-child, .prose .matrix td:first-child { width: 5.25rem; min-width: 5.25rem; max-width: 5.25rem; }
+  .prose .matrix th:nth-child(2), .prose .matrix td:nth-child(2) { left: 5.25rem; }
+}
+
+/* Collapsible references */
+.prose details { margin-block: 1.5rem; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0 1.25rem; }
+.prose summary { cursor: pointer; padding-block: 1rem; font-weight: 600; color: var(--foreground); }
+.prose details[open] summary { border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+.prose details ol { padding-bottom: 1rem; }
+.prose details li { overflow-wrap: anywhere; font-size: 0.9375rem; line-height: 1.6; }
