@@ -1,0 +1,35 @@
+---
+// The journal index at https://journal.openact.ing. The Worker shows this page at "/" on that host (www/worker/index.ts). The posts are in src/content/blog/.
+import Site from "../../layouts/Site.astro";
+import Wrapper from "../../components/ui/Wrapper.astro";
+import Heading from "../../components/ui/Heading.astro";
+import { getPosts, formatDate, SHOW_DRAFTS } from "../../blog";
+import { JOURNAL_URL } from "../../site";
+
+const posts = await getPosts();
+---
+<Site
+  title="Journal: OpenAct"
+  description="Why and how we build OpenAct on Cloudflare: data ownership, agents and the open source core."
+  path="/"
+  host={JOURNAL_URL}
+  markdown={false}
+  noindex={SHOW_DRAFTS || posts.length === 0}
+>
+  <Wrapper variant="narrow" class="pt-32 pb-24">
+    <Heading tag="h1" size="section" muted="How we build it.">The OpenAct journal.</Heading>
+    <ul class="mt-12 divide-y divide-border border-y border-border">
+      {posts.map((post) => (
+        <li class="py-8">
+          <p class="font-mono text-xs text-muted-foreground">
+            {post.data.section} · {formatDate(post.data.pubDate)}{post.data.draft && " · Draft"}
+          </p>
+          <h2 class="mt-3 text-2xl font-medium tracking-tight text-foreground">
+            <a href={`/blog/${post.id}`} class="hover:underline">{post.data.title}</a>
+          </h2>
+          <p class="mt-3 text-base text-muted-foreground">{post.data.deck}</p>
+        </li>
+      ))}
+    </ul>
+  </Wrapper>
+</Site>

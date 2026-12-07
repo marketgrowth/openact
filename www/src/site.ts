@@ -4,6 +4,7 @@ export const DEMO_URL = "https://a.openact.ing";
 export const DOCS_URL = "https://docs.openact.ing";
 export const DESIGN_URL = "https://design.openact.ing";
 export const OSS_URL = "https://oss.openact.ing";
+export const JOURNAL_URL = "https://journal.openact.ing";
 export const GITHUB_URL = "https://github.com/marketgrowth/openact";
 /** A file in the repository, such as repoFile("CONTRIBUTING.md"). */
 export const repoFile = (path: string) => `https://github.com/marketgrowth/openact/blob/main/${path}`;

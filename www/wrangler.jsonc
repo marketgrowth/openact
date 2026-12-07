@@ -23,6 +23,7 @@
     { "pattern": "openact.ing", "custom_domain": true },
     { "pattern": "www.openact.ing", "custom_domain": true },
     { "pattern": "design.openact.ing", "custom_domain": true },
-    { "pattern": "oss.openact.ing", "custom_domain": true }
+    { "pattern": "oss.openact.ing", "custom_domain": true },
+    { "pattern": "journal.openact.ing", "custom_domain": true }
   ]
 }

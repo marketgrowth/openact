@@ -9,6 +9,7 @@ This folder is its own project. You can build and deploy it from here. You do no
 | Path | What it is |
 | --- | --- |
 | `src/pages/` | One file for each page. `index.astro` is `/`, `open-source.astro` is `/open-source`, `contribute.astro` is `/contribute`, `design.astro` is `/design`, `oss.astro` is the page at https://oss.openact.ing, `build.astro` is `/build`, `producer.astro` is `/producer`, `404.astro` is the page for an address that does not exist. |
+| `src/content/blog/` | One Markdown file for each blog post. `src/content.config.ts` sets the front matter. `src/pages/blog/` builds the list at `/blog` and each post at `/blog/<file name>`. `src/blog.ts` picks the posts for a build. |
 | `src/layouts/Site.astro` | The layout for marketing pages: head tags, fonts, the theme, header and footer. |
 | `src/components/` | The header, the footer and the logo. `ui/` holds the shadcn/ui-style parts (Button, Badge, Heading, Faq, Window, ThemeSwitcher). `art/` holds the dithered WebGL canvases and line shapes. `home/` has one file for each home page section. `open-source/` has one file for each section of the open source page. `oss/` has one file for each section of the page at oss.openact.ing. `build/` holds the parts that `/build` and `/producer` share, such as `Ideas.astro` ("What you could build"). |
 | `src/styles/` | `global.css` holds Tailwind CSS and the theme tokens, in shadcn/ui names (`background`, `foreground`, `muted`, `muted-foreground` and more), for the light and dark themes. `drawer.css` and `contribute.css` belong to one part each. |
@@ -155,6 +156,16 @@ npm run deploy
 ```
 
 The Worker also uses `src/shared/contribute.ts` from the repository root. Contribution settings are secrets on the `openact-site` Worker. Read `docs/contribute.md`.
+
+## The journal at journal.openact.ing
+
+The journal is the blog. A post is a Markdown file in `src/content/blog/`. `src/content.config.ts` sets the front matter. `src/pages/blog/` builds the list and each post at `/blog/<file name>`. `src/blog.ts` picks the posts for a build.
+
+- The Worker shows the list at https://journal.openact.ing. The route is in `wrangler.jsonc`, and `worker/index.ts` maps `/` on that host to `/blog`. Posts stay at `/blog/<file name>` on that host. On openact.ing, `/blog` sends people to the journal host.
+- Journal pages pass `host` to `layouts/Site.astro`, so the header and footer link to openact.ing pages with full addresses. They have no Markdown copy.
+- A post with `draft: true` stays out of the live build. A build with `SHOW_DRAFTS=1` (`SHOW_DRAFTS=1 npm run build`) shows drafts, marks the pages `noindex` and labels them "Draft". Use it to preview. To publish, remove `draft: true`.
+- Only `/blog/*` allows the Facebook video frame (`public/_headers`).
+- The journal is not in `public/sitemap.xml` yet.
 
 ## Writing rules
 
