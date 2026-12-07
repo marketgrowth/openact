@@ -15,6 +15,8 @@ const blog = defineCollection({
     author: z.string(),
     section: z.string(),
     tags: z.array(z.string()).default([]),
+    /** Questions that the Ask panel suggests on this post. */
+    questions: z.array(z.string()).default([]),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     readingTime: z.string().optional(),

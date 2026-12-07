@@ -4,10 +4,11 @@ import { CONTACT_API, handleContact, type ContactEnv } from "./contact.ts";
 import { handleProducer, PRODUCER_API, type ProducerEnv } from "./producer.ts";
 import { CHECKOUT_API, handleCheckout, type CheckoutEnv } from "./checkout.ts";
 import { EVENT_API, handleEvent, type EventEnv } from "./event.ts";
+import { ASK_API, handleAsk, type AskEnv } from "./ask.ts";
 
 /*
  * The openact-site Worker at https://openact.ing.
- * It picks the home page hero for the A/B test (/), sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer) and the Contact form (/api/contact), starts the Director checkout (/api/checkout), logs demo clicks (/api/event) and serves the files that Astro builds into dist/.
+ * It picks the home page hero for the A/B test (/), sends www.openact.ing to openact.ing, answers the contribution routes (/api/contribute), sends the Producer form (/api/producer) and the Contact form (/api/contact), starts the Director checkout (/api/checkout), logs demo clicks (/api/event), answers questions about the journal (/api/ask) and serves the files that Astro builds into dist/.
  * The Promptbook (design.html) lives at https://design.openact.ing. That host shows it at "/", and openact.ing/design sends people there.
  * The files under /design/ (promptbook.md and promptbook.json) stay on both hosts, because the docs and agents link to them.
  * The open source page (oss.html) lives at https://oss.openact.ing. That host shows it at "/", and openact.ing/oss sends people there.
@@ -22,7 +23,7 @@ const isOssPage = (pathname: string) => pathname === "/oss" || pathname === "/os
 const JOURNAL_HOST = "journal.openact.ing";
 const isBlogPath = (pathname: string) => pathname === "/blog" || pathname === "/blog/" || pathname.startsWith("/blog/");
 
-interface Env extends ContributeEnv, ProducerEnv, ContactEnv, CheckoutEnv, EventEnv {
+interface Env extends ContributeEnv, ProducerEnv, ContactEnv, CheckoutEnv, EventEnv, AskEnv {
   ASSETS: Fetcher;
 }
 
@@ -63,6 +64,7 @@ export default {
     if (url.pathname === PRODUCER_API) return handleProducer(request, env);
     if (url.pathname === CHECKOUT_API) return handleCheckout(request, env);
     if (url.pathname === EVENT_API) return handleEvent(request, env);
+    if (url.pathname === ASK_API) return handleAsk(request, env);
     return env.ASSETS.fetch(request);
   }
 } satisfies ExportedHandler<Env>;

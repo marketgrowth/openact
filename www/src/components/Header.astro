@@ -12,6 +12,7 @@ import Icon from "./ui/Icon.astro";
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import ViewSwitcher from "./ui/ViewSwitcher.astro";
+import AskButton from "./blog/AskButton.astro";
 import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, JOURNAL_URL, OSS_URL } from "../site";
 
 interface Props {
@@ -149,11 +150,13 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
         <div class="ml-auto hidden shrink-0 items-center justify-end gap-1.5 lg:flex">
           <a href={GITHUB_URL} class="mr-1 text-sm text-foreground duration-300 hover:text-muted-foreground">GitHub</a>
           <ViewSwitcher />
+          {page === "journal" && <AskButton />}
           <ThemeSwitcher />
           <Button href={DEMO_URL} variant="default" size="sm" class="ml-1">Try the demo</Button>
         </div>
 
         <div class="ml-auto flex items-center gap-1 lg:hidden">
+          {page === "journal" && <AskButton />}
           <ThemeSwitcher />
           <Button iconOnly size="sm" id="menu-toggle" aria-label="Open the menu" aria-expanded="false" aria-controls="mobile-menu">
             <span id="menu-icon"><Icon name="menu" class="size-4" /></span>

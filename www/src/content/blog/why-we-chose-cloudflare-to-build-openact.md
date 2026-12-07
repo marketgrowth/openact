@@ -8,6 +8,10 @@ tags: ["Cloudflare", "OpenAct", "Data ownership", "AI agents", "Security", "Vibe
 pubDate: 2026-12-06
 updatedDate: 2026-12-06
 readingTime: "9 min read"
+questions:
+  - "What does Cloudflare leave for me to secure?"
+  - "Where does my data live with OpenAct Core?"
+  - "How does OpenAct compare with Lovable?"
 comments: false
 draft: false
 # Featured image (OpenGraph and post-list cards only, not shown on the post).
