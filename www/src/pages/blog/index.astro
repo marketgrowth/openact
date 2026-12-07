@@ -3,6 +3,7 @@
 import Site from "../../layouts/Site.astro";
 import Wrapper from "../../components/ui/Wrapper.astro";
 import Heading from "../../components/ui/Heading.astro";
+import AskPanel from "../../components/blog/AskPanel.astro";
 import { getPosts, formatDate, SHOW_DRAFTS } from "../../blog";
 import { JOURNAL_URL } from "../../site";
 
@@ -33,4 +34,5 @@ const posts = await getPosts();
       ))}
     </ul>
   </Wrapper>
+  <AskPanel questions={["What is OpenAct Core?", "Why did OpenAct choose Cloudflare?"]} />
 </Site>

@@ -5,6 +5,7 @@ import { render } from "astro:content";
 import Site from "../../layouts/Site.astro";
 import Wrapper from "../../components/ui/Wrapper.astro";
 import Toc from "../../components/blog/Toc.astro";
+import AskPanel from "../../components/blog/AskPanel.astro";
 import "../../styles/prose.css";
 import { getPosts, formatDate, SHOW_DRAFTS } from "../../blog";
 import { JOURNAL_URL } from "../../site";
@@ -48,4 +49,5 @@ const { data } = post;
       </article>
     </div>
   </Wrapper>
+  <AskPanel slug={post.id} questions={data.questions} />
 </Site>

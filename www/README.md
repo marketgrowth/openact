@@ -167,6 +167,16 @@ The journal is the blog. A post is a Markdown file in `src/content/blog/`. `src/
 - Only `/blog/*` allows the Facebook video frame (`public/_headers`).
 - The journal is not in `public/sitemap.xml` yet.
 
+### Ask on the journal
+
+Every journal page has an Ask button in the header. It opens a chat panel (`src/components/blog/AskPanel.astro`, `src/scripts/ask.ts`). A question goes to `POST /api/ask` (`worker/ask.ts`).
+
+- The build writes `/ask-index.json` (`src/pages/ask-index.json.ts`): every section of every published post as plain text.
+- The Worker ranks the sections for the question (`worker/ask-search.ts`) and sends the best three, with the question and the last six chat turns, to Workers AI. It answers with the text and links to the sections it used.
+- The AI binding is `ai` in `wrangler.jsonc`. The model is one line in `worker/ask.ts`. Workers AI bills by use on the account that owns `openact-site`.
+- The limit is 30 questions an hour for each IP address, counted in each data center's cache. It slows abuse. It is not strict. Add an AI Gateway spend limit for a hard cap.
+- The Worker never stores or logs a question. Suggested questions for a post are the `questions` list in its front matter.
+
 ## Writing rules
 
 ASD-STE100 style: short sentences, active voice, one idea per sentence. American spelling. No em dashes.

@@ -1,0 +1,80 @@
+---
+// The Ask panel on journal pages: a chat on the right side. The header button (AskButton.astro) opens it.
+// src/scripts/ask.ts runs it. Questions go to /api/ask (worker/ask.ts), which answers from the journal only.
+// Without JavaScript the panel stays closed and the header button hides.
+import Icon from "../ui/Icon.astro";
+interface Props {
+  /** The post the reader is on. Its sections count more in the search. Leave out on the journal list. */
+  slug?: string;
+  /** Questions to suggest. */
+  questions?: string[];
+}
+const { slug = "", questions = [] } = Astro.props;
+const chips = [...(slug ? ["Summarize this article"] : []), ...questions];
+---
+<noscript><style>[data-ask-open] { display: none; }</style></noscript>
+<aside id="ask-panel" class="ask" data-ask data-slug={slug} aria-label="Ask about the journal">
+  <div class="ask-head">
+    <div>
+      <h2 class="ask-title">Ask OpenAct</h2>
+      <p class="ask-sub">Answers from the journal</p>
+    </div>
+    <div class="ask-actions">
+      <button type="button" class="ask-btn" data-ask-new>New chat</button>
+      <button type="button" class="ask-btn ask-icon" data-ask-close aria-label="Close the panel"><Icon name="x" class="size-4" /></button>
+    </div>
+  </div>
+  <div class="ask-log" data-ask-log role="log" aria-live="polite">
+    <div class="ask-intro" data-ask-intro>
+      <p class="ask-kicker">Journal assistant</p>
+      <p class="ask-lead">{slug ? "Ask about this article or the rest of the journal." : "Ask about anything in the journal."}</p>
+      <div class="ask-chips">
+        {chips.map((q) => <button type="button" class="ask-chip" data-ask-q={q}>{q}</button>)}
+      </div>
+    </div>
+  </div>
+  <form class="ask-form" data-ask-form>
+    <label class="sr-only" for="ask-input">Your question</label>
+    <input id="ask-input" name="question" class="ask-input" type="text" maxlength="400" autocomplete="off" placeholder="Type your question" required />
+    <button type="submit" class="ask-send"><span>Send</span><Icon name="send" class="size-4" /></button>
+  </form>
+  <p class="ask-fine">AI answers can be wrong. Open the linked sections to check. We do not save your questions.</p>
+</aside>
+
+<script>
+  import "../../scripts/ask.ts";
+</script>
+
+<style is:global>
+  .ask { position: fixed; top: 4rem; right: 0; bottom: 0; z-index: 90; display: flex; flex-direction: column; width: min(26rem, 100%); background: var(--background); color: var(--foreground); border-left: 1px solid var(--border); box-shadow: var(--shadow-dimensional); font-size: 0.875rem; line-height: 1.5; visibility: hidden; translate: 100% 0; transition: translate 0.25s ease, visibility 0.25s; }
+  .ask[data-open] { visibility: visible; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .ask { transition: none; } }
+  .ask-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+  .ask-title { font-size: 1rem; font-weight: 600; }
+  .ask-sub { font-size: 0.75rem; color: var(--muted-foreground); }
+  .ask-actions { display: flex; align-items: center; gap: 0.5rem; }
+  .ask-btn { display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; font-size: 0.75rem; cursor: pointer; }
+  .ask-btn:hover { background: var(--muted); }
+  .ask-icon { width: 2rem; padding: 0; }
+  .ask-log { flex: 1; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
+  .ask-kicker { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+  .ask-lead { margin-top: 0.5rem; color: var(--muted-foreground); text-wrap: balance; }
+  .ask-chips { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-top: 1rem; }
+  .ask-chip { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; text-align: left; cursor: pointer; }
+  .ask-chip:hover { background: var(--muted); }
+  .ask-msg { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ask-msg p + p { margin-top: 0.75rem; }
+  .ask-user { align-self: flex-end; max-width: 85%; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: var(--muted); }
+  .ask-bot { align-self: stretch; }
+  .ask-wait { color: var(--muted-foreground); }
+  .ask-error { color: var(--destructive); }
+  .ask-from { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--muted-foreground); white-space: normal; }
+  .ask-from ul { margin-top: 0.25rem; }
+  .ask-from a { display: block; padding: 0.125rem 0; color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }
+  .ask-form { display: flex; gap: 0.5rem; padding: 0.75rem 1.25rem 0; border-top: 1px solid var(--border); }
+  .ask-input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--background); color: var(--foreground); }
+  .ask-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .ask-send { display: inline-flex; align-items: center; gap: 0.375rem; height: 2.5rem; padding: 0 0.875rem; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); font-weight: 500; cursor: pointer; }
+  .ask-send:disabled { opacity: 0.5; cursor: not-allowed; }
+  .ask-fine { padding: 0.5rem 1.25rem 0.875rem; font-size: 0.6875rem; color: var(--muted-foreground); text-wrap: balance; }
+</style>
