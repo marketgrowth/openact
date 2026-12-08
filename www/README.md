@@ -113,8 +113,8 @@ The home page hero has two versions. The Worker (`worker/ab.ts`) serves one to e
 
 | Version | Headline |
 | --- | --- |
-| A | The open source kit to build your vertical SaaS. |
-| B | The open source kit to build your vertical SaaS. |
+| A | The open source kit to build your vertical SaaS |
+| B | The open source kit to build your vertical SaaS |
 
 - Both versions come from `src/components/home/Hero.astro`. They share one headline and one first paragraph now, so only the second paragraph differs. Version A is `/`. Version B is built at `/v/hero-b`, and the Worker sends anyone who opens that address to `/`.
 - Add `?hero=a` or `?hero=b` to `/` to see one version and keep it.
