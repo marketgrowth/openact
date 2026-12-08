@@ -113,10 +113,10 @@ The home page hero has two versions. The Worker (`worker/ab.ts`) serves one to e
 
 | Version | Headline |
 | --- | --- |
-| A | Build your brand. Monetize your apps. Own everything. |
-| B | Turn your brand into a digital business. |
+| A | The open source kit to build your vertical SaaS. |
+| B | The open source kit to build your vertical SaaS. |
 
-- Both versions come from `src/components/home/Hero.astro`. Version A is `/`. Version B is built at `/v/hero-b`, and the Worker sends anyone who opens that address to `/`.
+- Both versions come from `src/components/home/Hero.astro`. They share one headline now, so only the paragraph under it differs. Version A is `/`. Version B is built at `/v/hero-b`, and the Worker sends anyone who opens that address to `/`.
 - Add `?hero=a` or `?hero=b` to `/` to see one version and keep it.
 - Search engines and AI crawlers always get version A, with no cookie.
 - Each event carries the version: `home_view`, `demo_click` and `deploy_click` (`src/scripts/track.ts`, `worker/event.ts`). Compare click rates for each version in Workers Logs, or in Analytics Engine when the `EVENTS` binding exists. The version is the fourth blob.
