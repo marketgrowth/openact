@@ -101,6 +101,18 @@
       "repo": "https://github.com/marketgrowth/openact/tree/main/apps/library"
     },
     {
+      "id": "seo",
+      "name": "SEO",
+      "summary": "Keyword and competitor research, rank tracking, site audits and AI answer visibility. Brings your own DataForSEO key, plus Search Console and Analytics.",
+      "category": "Content",
+      "status": "planned",
+      "plan": "director",
+      "publisher": "MarketGrowth",
+      "reserved": true,
+      "source": "github:marketgrowth/openact-director/apps/seo",
+      "repo": "https://docs.openact.ing/seo-app"
+    },
+    {
       "id": "workspent",
       "name": "WorkSpent",
       "summary": "Time tracking. Track time on client projects with a timer, rates and client approval, and clock staff in with a PIN at a location, with schedules and payroll export.",

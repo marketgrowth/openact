@@ -25,6 +25,7 @@ export interface Env {
   AI_EMBED_MODEL?: string;
   /** Secret. When set, Jev (TypeSafe) runs the scope check. */
   TYPESAFE_API_KEY?: string;
+  DATAFORSEO_API_KEY?: string;
   /** A versioned Jev model, such as jev-1.14.0. Empty uses the pinned default. */
   TYPESAFE_MODEL?: string;
   /** Optional. Another base URL for the TypeSafe API, such as a gateway. */

@@ -98,7 +98,7 @@ export interface CompanyAiSettings {
 
 /* Keys for other services, such as TypeSafe (Jev). Company settings, under AI provider. */
 
-export const COMPANY_KEY_SERVICES = ["typesafe"] as const;
+export const COMPANY_KEY_SERVICES = ["typesafe", "dataforseo"] as const;
 export type CompanyKeyService = (typeof COMPANY_KEY_SERVICES)[number];
 
 export const COMPANY_KEY_INFO: Record<CompanyKeyService, { label: string; use: string; url: string; name: string }> = {
@@ -107,6 +107,12 @@ export const COMPANY_KEY_INFO: Record<CompanyKeyService, { label: string; use: s
     use: "Jev is a judgment model. Apps use it for fast yes-or-no checks, such as whether a page answers a search.",
     url: "https://console.typesafe.ai/keys",
     name: "console.typesafe.ai"
+  },
+  dataforseo: {
+    label: "DataForSEO",
+    use: "SEO data for the SEO app: keywords, competitors, backlinks, rank tracking and AI answer collections. DataForSEO bills your account for each request. Paste the Base64 credential from your account, not a token.",
+    url: "https://app.dataforseo.com/api-access",
+    name: "app.dataforseo.com"
   }
 };
 
