@@ -123,8 +123,9 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-gold: var(--gold);
-  --shadow-dimensional: inset 0 0 0.5px 1px hsla(0, 0%, 100%, 0.1), 0 0 0 1px hsla(0, 0%, 0%, 0.08),
-    0 0.3px 0.4px hsla(0, 0%, 0%, 0.05), 0 0.9px 1.5px hsla(0, 0%, 0%, 0.08), 0 3.5px 6px hsla(0, 0%, 0%, 0.18);
+  /* stylelint-disable-next-line lumos/rem-instead-of-px -- shadow offsets stay in px, so the shadow does not grow with the text. */
+  --shadow-dimensional: inset 0 0 0.5px 1px oklch(1 0 0 / 0.1), 0 0 0 1px oklch(0 0 0 / 0.08),
+    0 0.3px 0.4px oklch(0 0 0 / 0.05), 0 0.9px 1.5px oklch(0 0 0 / 0.08), 0 3.5px 6px oklch(0 0 0 / 0.18);
   --background-image-gradient-down: radial-gradient(140% 107.13% at 50% 10%, transparent 37.41%, var(--fade-mid) 69.27%, var(--fade-end) 100%);
   --animate-logo-roll: logo-roll 7s cubic-bezier(0.76, 0, 0.24, 1) infinite;
   @keyframes logo-roll {
@@ -151,8 +152,9 @@
   /* No orphan words: the build binds the last two words (integrations/no-orphans.mjs). These keep lines even. */
   h1, h2, h3, h4, h5, h6, summary, dt, figcaption, label, legend, .btn-text { text-wrap: balance; }
   p, li, dd, blockquote { text-wrap: pretty; }
+  /* stylelint-disable-next-line declaration-no-important -- [hidden] has to beat any display an element also carries. */
   [hidden] { display: none !important; }
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  :focus-visible { outline: 0.125rem solid var(--ring); outline-offset: 0.125rem; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 }
 
@@ -172,6 +174,7 @@
 }
 
 /* Code windows: Shiki with the css-variables theme */
+/* stylelint-disable-next-line no-duplicate-selectors -- these are Shiki's tokens, kept apart from the theme tokens above. */
 :root {
   --astro-code-foreground: var(--muted-foreground);
   --astro-code-background: var(--background);
@@ -189,5 +192,6 @@
 .astro-code::-webkit-scrollbar { display: none; }
 
 /* The skip link */
+/* stylelint-disable-next-line lumos/rem-instead-of-px -- -9999px moves the element off screen. It is not a length. */
 .skip { position: absolute; left: -9999px; top: 0.5rem; z-index: 200; padding: 0.5rem 1rem; border-radius: 0.5rem; background: var(--foreground); color: var(--background); }
 .skip:focus { left: 0.5rem; }

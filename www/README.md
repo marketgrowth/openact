@@ -62,9 +62,28 @@ cd www
 npm install
 npm run dev       # Astro preview at http://localhost:4321
 npm run preview   # Build, then run the real Worker at http://localhost:8787
+npm run lint:css  # Check the stylesheets
 ```
 
 `npm run dev` shows the pages only. Use `npm run preview` to test the Contribute payment routes.
+
+## Stylesheet rules
+
+`npm run lint:css` checks `src/styles/*.css` and the `<style>` blocks in components. It reports warnings, never errors, so it does not stop a build.
+
+The rules come from [Lumos for Astro](https://github.com/lumosframework/lumos-for-astro) (MIT). We took the rules, not the framework: this site stays on Tailwind CSS v4. `stylelint.lumos.mjs` is a byte-identical copy of the upstream plugin, so you can replace it from a newer Lumos release and keep going. Every change this site needs is in `stylelint.config.mjs`, which says why each rule is on or off. Our own breakpoint rule is `stylelint.openact.mjs`.
+
+What it catches:
+
+| Rule | What it wants |
+| --- | --- |
+| `lumos/rem-instead-of-px` | rem for lengths. 0px and 1px pass, so a 1px border is fine. |
+| `lumos/font-from-variable` | A font family or weight comes from a variable, such as `var(--font-sans)`. |
+| `lumos/no-hex-outside-swatches` | A hex color belongs in a variable in `:root`. The palette is oklch. |
+| `function-disallowed-list` | No `rgb`, `rgba`, `hsl`, `hsla` or `hwb`. oklch is allowed on purpose. |
+| `openact/breakpoints` | A `@media` width is one of Tailwind's screens. |
+
+Stylelint reads CSS, so it does not see Tailwind utility classes in markup. The generated `src/pages/design.astro` is skipped.
 
 ## Add a page
 
