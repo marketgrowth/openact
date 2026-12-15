@@ -81,5 +81,6 @@ The docs site at https://docs.openact.ing is built from the Markdown files in `d
 - American spelling.
 - No em dashes.
 - Error messages say what went wrong and what to do next.
+- On the website (`www/`), run `npm run lint:css` after you change a stylesheet or a `<style>` block. It checks units, fonts and breakpoints. Read `www/README.md`.
 - On the website (`www/`), no orphan words: no heading or paragraph ends with one word alone on its last line. The shared styles in `www/src/styles/global.css` balance headings and text. After you change page text, run `npm run build` in `www/`, then `python3 scripts/check-orphans.py`.
 

@@ -50,7 +50,7 @@ const chips = [...(slug ? ["Summarize this article"] : []), ...questions];
   .ask[data-open] { visibility: visible; translate: 0 0; }
   @media (prefers-reduced-motion: reduce) { .ask { transition: none; } }
   .ask-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
-  .ask-title { font-size: 1rem; font-weight: 600; }
+  .ask-title { font-size: 1rem; font-weight: var(--font-weight-semibold); }
   .ask-sub { font-size: 0.75rem; color: var(--muted-foreground); }
   .ask-actions { display: flex; align-items: center; gap: 0.5rem; }
   .ask-btn { display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; font-size: 0.75rem; cursor: pointer; }
@@ -70,11 +70,11 @@ const chips = [...(slug ? ["Summarize this article"] : []), ...questions];
   .ask-error { color: var(--destructive); }
   .ask-from { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--muted-foreground); white-space: normal; }
   .ask-from ul { margin-top: 0.25rem; }
-  .ask-from a { display: block; padding: 0.125rem 0; color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }
+  .ask-from a { display: block; padding: 0.125rem 0; color: var(--foreground); text-decoration: underline; text-underline-offset: 0.125rem; }
   .ask-form { display: flex; gap: 0.5rem; padding: 0.75rem 1.25rem 0; border-top: 1px solid var(--border); }
   .ask-input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--background); color: var(--foreground); }
-  .ask-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-  .ask-send { display: inline-flex; align-items: center; gap: 0.375rem; height: 2.5rem; padding: 0 0.875rem; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); font-weight: 500; cursor: pointer; }
+  .ask-input:focus-visible { outline: 0.125rem solid var(--ring); outline-offset: 1px; }
+  .ask-send { display: inline-flex; align-items: center; gap: 0.375rem; height: 2.5rem; padding: 0 0.875rem; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); font-weight: var(--font-weight-medium); cursor: pointer; }
   .ask-send:disabled { opacity: 0.5; cursor: not-allowed; }
   .ask-fine { padding: 0.5rem 1.25rem 0.875rem; font-size: 0.6875rem; color: var(--muted-foreground); text-wrap: balance; }
 </style>
