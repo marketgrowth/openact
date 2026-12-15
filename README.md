@@ -221,6 +221,7 @@ Set these secrets with `npx wrangler secret put NAME`:
 | `OPENAI_API_KEY` | For `openai` | OpenAI API key, sent through AI Gateway |
 | `AI_GATEWAY_TOKEN` | No | Needed only if your AI Gateway uses authentication |
 | `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. |
+| `DATAFORSEO_API_KEY` | No | A site-wide DataForSEO key for the SEO app. A company can set its own instead. |
 | `OPENACT_LICENSE` | No | A license key from MarketGrowth. It gives every company on a self-hosted deploy its paid plan. Site settings > Plan can save the key instead. |
 | `STRIPE_SECRET_KEY` | No | Sells plans with Stripe, and takes card contributions |
 | `STRIPE_WEBHOOK_SECRET` | With plans | The signing secret of the Stripe webhook at `/api/billing/stripe-webhook` |

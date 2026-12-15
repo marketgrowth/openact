@@ -47,6 +47,7 @@ async function openRow(env: Env, companyId: string, service: CompanyKeyService, 
 /** The deploy's own key for a service, from its secret. */
 function deployKey(env: Env, service: CompanyKeyService): string | null {
   if (service === "typesafe") return (env.TYPESAFE_API_KEY || "").trim() || null;
+  if (service === "dataforseo") return (env.DATAFORSEO_API_KEY || "").trim() || null;
   return null;
 }
 
