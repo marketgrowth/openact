@@ -1,13 +1,13 @@
 ---
 title: "What You Can Build on Cloudflare With OpenAct"
-deck: "OpenAct hands you sign-in, companies, roles, approvals and six Cloudflare services in your own account. You add one workflow, and you have a product to sell."
+deck: "OpenAct is an open-source kit that you can use to build custom web applications for your business operations or as a subscription-based brand. It is MPL 2.0 license only at the core, so whatever apps you build on top of it are yours to license."
 description: "What you can build on Cloudflare with OpenAct: the core you start from, the Cloudflare services you get, four businesses built on the same core, and how to pick your first workflow."
 author: "Victor Ramayrat"
 section: "Build"
 tags: ["Cloudflare", "OpenAct", "Vertical SaaS", "AI agents", "Solo founders", "Build in Cloudflare"]
 pubDate: 2026-12-16
 updatedDate: 2026-12-16
-readingTime: "10 min read"
+readingTime: "9 min read"
 questions:
   - "What can I build on OpenAct?"
   - "Which Cloudflare services does OpenAct use?"
@@ -30,8 +30,10 @@ Four installs run on the same open source core:
 
 - **GTM Matters** at `app.gtmmatters.com`, with the Projects app.
 - **DirectCare** at `app.directcarehq.com`, with WorkSpent for time tracking and Library for reference content.
-- **SideHustle** at `hustle.sh`, a community brand.
-- **The public demo** at `a.openact.ing`, which resets its data every night.
+- **SuperHustle** at `hustle.sh`, where Zero to Launch turns ten answers about your skill, your buyer and your time into an offer, a landing page and a launch plan.
+- **A/GEO Research** at `app.ageoresearch.com`, which checks how AI assistants describe a website.
+
+**Orbytt** at `orbytt.ai` is under development. It connects companies with remote talent in the US and the Philippines.
 
 Each install sits in its own Cloudflare account. Each one holds its own database and its own files. No install shares data with another. That is the model you copy when you build your own.
 
@@ -129,21 +131,6 @@ DirectCare runs this one today. Staff clock in with a PIN at the facility. Manag
 
 The pattern repeats. The core does not change.
 
-## What an agent team looks like inside one project
-
-**An OpenAct agent has exactly one person's power, and not one permission more.**
-
-Many agent products ask you to trust a prompt. OpenAct asks the code instead. Four rules hold in every app:
-
-1. **The agent acts as a person.** It carries that person's role. A viewer's agent cannot edit.
-2. **Risky work waits.** Deletes, people changes and large batches stop for a person to approve. Approvals use AG-UI interrupts, so any AG-UI client can show them.
-3. **Every action is logged.** You can read what the agent did, and when.
-4. **Outside text is data, never instructions.** A tool that sends something out, or writes where other companies read, asks the person first.
-
-Owners also choose how much each role may hand to the agent. That setting is per company, not per install.
-
-One honest note on status. The four rules above are built and running in the Projects app today. A generic Agent Loops app, where a company manages repeating loops of scout, drafter, reviewer and analyst with one approval gate, is designed and written up. It is not built yet. Build your first agent team inside your own app, and use the Projects agent as the working example.
-
 ## Where to start, by what you own
 
 **Your starting point depends on what you already have, not on what you want to become.**
@@ -224,4 +211,3 @@ Tell us which workflow you chose. We write these notes from real installs, and t
 - Cloudflare Docs, Vectorize: https://developers.cloudflare.com/vectorize/
 - Cloudflare Docs, Workers AI: https://developers.cloudflare.com/workers-ai/
 - Cloudflare Docs, AI Gateway: https://developers.cloudflare.com/ai-gateway/
-- AG-UI documentation: https://docs.ag-ui.com
