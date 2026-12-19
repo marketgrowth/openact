@@ -82,6 +82,7 @@ import {
   Undo2,
   Unlink,
   Folder,
+  Globe,
   FolderOpen,
   FolderPlus,
   Tag,
@@ -107,6 +108,7 @@ import {
   ShieldCheck,
   Archive,
   ArchiveRestore,
+  Layers,
   Eraser,
   ZoomOut,
   type LucideIcon
@@ -210,6 +212,8 @@ const ICONS: Record<string, LucideIcon> = {
   tag: Tag,
   category: Shapes,
   pencil: Pencil,
+  // CMS
+  website: Globe,
   inbox: Inbox,
   library: Library,
   // Advisory
@@ -232,6 +236,8 @@ const ICONS: Record<string, LucideIcon> = {
   "shield-check": ShieldCheck,
   archive: Archive,
   unarchive: ArchiveRestore,
+  // Workspaces
+  layers: Layers,
   eraser: Eraser,
   "zoom-out": ZoomOut
 };

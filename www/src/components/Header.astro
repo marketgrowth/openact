@@ -6,23 +6,26 @@
 // On screens under 1024px, the menu button opens a sheet with one accordion section per menu.
 // This is our own build for Astro, written from the published description, not Arc's code.
 // public/theme.js runs the theme button. src/scripts/view.ts runs the Human and AI switch.
-import Logo from "./Logo.astro";
 import Button from "./ui/Button.astro";
 import Badge from "./ui/Badge.astro";
 import Icon from "./ui/Icon.astro";
 import Wrapper from "./ui/Wrapper.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import ViewSwitcher from "./ui/ViewSwitcher.astro";
-import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL } from "../site";
+import AskButton from "./blog/AskButton.astro";
+import { DEMO_URL, DESIGN_URL, DOCS_URL, GITHUB_URL, JOURNAL_URL, OSS_URL } from "../site";
 
 interface Props {
   /** The page that shows the header. "open-source" links to sections on the same page. */
-  page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "other";
+  page: "home" | "open-source" | "features" | "contribute" | "pricing" | "roadmap" | "journal" | "other";
+  /** Set on pages that another host serves, such as oss.openact.ing. Links to pages on openact.ing then use this address. */
+  origin?: string;
 }
-const { page } = Astro.props;
+const { page, origin = "" } = Astro.props;
+const abs = (href: string) => (origin && href.startsWith("/") ? origin + href : href);
 const home = page === "open-source" ? "" : "/open-source";
 
-type IconName = "layout-grid" | "presentation" | "files" | "tag" | "code" | "briefcase" | "book-open" | "palette" | "git-branch";
+type IconName = "layout-grid" | "presentation" | "files" | "tag" | "code" | "briefcase" | "book-open" | "palette" | "git-branch" | "git-fork";
 type MenuLink = { label: string; description: string; href: string; icon: IconName; newTab?: boolean };
 type Menu = { id: string; label: string; groups: { title: string; links: MenuLink[] }[]; footer: { text: string; href?: string; cta?: string } };
 const menus: Menu[] = [
@@ -55,31 +58,36 @@ const menus: Menu[] = [
         title: "Build",
         links: [
           { label: "Build your own apps", description: "Your agent builds on the core", href: "/build", icon: "code" },
-          { label: "Producer", description: "We build your app with you", href: "/producer", icon: "briefcase" },
+          { label: "Producer", description: "We build your app with you", href: "/producer", icon: "briefcase" }
+        ]
+      },
+      {
+        title: "Developers",
+        links: [
+          { label: "Documentation", description: "Guides for app builders and site owners", href: DOCS_URL, icon: "book-open" },
           { label: "Design system", description: "The Promptbook for app makers", href: DESIGN_URL, icon: "palette", newTab: true },
-          { label: "GitHub", description: "The code, Apache License 2.0", href: GITHUB_URL, icon: "git-branch" }
+          { label: "Open source", description: "The MPL 2.0 code and how to help", href: OSS_URL, icon: "git-fork", newTab: true }
         ]
       }
     ],
-    footer: { text: "Producer: $4,800 per custom app." }
+    footer: { text: "Producer: Launch is $1,800. Ramp is a custom quote." }
   }
 ];
 const links: { label: string; href: string; current?: boolean; open?: boolean }[] = [
   { label: "Pricing", href: "/pricing", current: page === "pricing" },
-  { label: "Contact", href: "#contact" }
+  { label: "Journal", href: JOURNAL_URL, current: page === "journal" }
 ];
 ---
 <header id="site-header" class="fixed inset-x-0 top-0 z-100">
   <div id="nav-bar" class="relative transition duration-300 data-solid:bg-background/90 data-solid:backdrop-blur-md">
     <Wrapper class="relative">
-      <div class="flex h-16 items-center justify-between gap-4">
-        <a href="/" class="flex shrink-0 items-center gap-2.5 text-lg font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
-          <Logo class="size-6" />
+      <div class="flex h-16 items-center gap-4">
+        <a href={abs("/")} class="flex shrink-0 items-start gap-2 text-2xl font-medium tracking-tight text-foreground" aria-label="OpenAct home, beta">
           OpenAct
-          <Badge variant="gold" class="ml-0.5 px-2 py-0 text-[0.625rem] tracking-wider" title="OpenAct is in beta. Expect bugs.">BETA</Badge>
+          <Badge variant="gold" class="mt-0.5 px-1.5 py-0 text-[0.5rem] leading-3 tracking-wider" title="OpenAct is in beta. Expect bugs.">BETA</Badge>
         </a>
 
-        <nav aria-label="Main" id="mm-row" class="relative hidden h-full items-center gap-1 lg:flex">
+        <nav aria-label="Main" id="mm-row" class="relative hidden h-full items-center gap-1 lg:ml-6 lg:flex">
           <span id="mm-highlight" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-0 h-8 w-0 rounded-lg bg-muted opacity-0"></span>
           {menus.map((menu) => (
             <button
@@ -94,7 +102,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
             </button>
           ))}
           {links.map((link) => (
-            <a href={link.href} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
+            <a href={abs(link.href)} data-mm-item aria-current={link.current ? "page" : undefined} class="relative flex h-8 items-center rounded-lg px-3 text-sm text-foreground outline-none focus-visible:outline-2">{link.label}</a>
           ))}
 
           <!-- The one floating panel that every menu shares -->
@@ -111,7 +119,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
                           {group.links.map((link) => (
                             <li>
                               <a
-                                href={link.href}
+                                href={abs(link.href)}
                                 data-mm-link
                                 target={link.newTab ? "_blank" : undefined}
                                 rel={link.newTab ? "noopener" : undefined}
@@ -139,14 +147,16 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
           </div>
         </nav>
 
-        <div class="hidden shrink-0 items-center justify-end gap-1.5 lg:flex">
+        <div class="ml-auto hidden shrink-0 items-center justify-end gap-1.5 lg:flex">
           <a href={GITHUB_URL} class="mr-1 text-sm text-foreground duration-300 hover:text-muted-foreground">GitHub</a>
           <ViewSwitcher />
+          {page === "journal" && <AskButton />}
           <ThemeSwitcher />
           <Button href={DEMO_URL} variant="default" size="sm" class="ml-1">Try the demo</Button>
         </div>
 
-        <div class="flex items-center gap-1 lg:hidden">
+        <div class="ml-auto flex items-center gap-1 lg:hidden">
+          {page === "journal" && <AskButton />}
           <ThemeSwitcher />
           <Button iconOnly size="sm" id="menu-toggle" aria-label="Open the menu" aria-expanded="false" aria-controls="mobile-menu">
             <span id="menu-icon"><Icon name="menu" class="size-4" /></span>
@@ -170,7 +180,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
             <ul class="pb-4">
               {menu.groups.flatMap((g) => g.links).map((link) => (
                 <li>
-                  <a href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined} class="flex gap-3 rounded-lg px-1 py-2.5">
+                  <a href={abs(link.href)} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined} class="flex gap-3 rounded-lg px-1 py-2.5">
                     <Icon name={link.icon} class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     <span>
                       <span class="block text-sm text-foreground">{link.label}</span>{" "}
@@ -183,7 +193,7 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
           </details>
         ))}
         {links.map((link) => (
-          <a href={link.href} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
+          <a href={abs(link.href)} class="flex border-t border-muted py-4 text-base text-foreground">{link.label}</a>
         ))}
       </div>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -215,13 +225,15 @@ const links: { label: string; href: string; current?: boolean; open?: boolean }[
   #mm-caret { transition: translate 360ms cubic-bezier(0.32, 0.72, 0, 1); }
   #mm-panel[data-instant], #mm-panel[data-instant] #mm-surface, #mm-panel[data-instant] #mm-caret { transition: opacity 180ms ease, transform 220ms ease; }
   /* Menus inside the panel: the next one slides in 36px from the side you moved toward, the last one leaves the other way */
-  .mm-content { opacity: 0; filter: blur(2px); transition: opacity 200ms ease, translate 300ms cubic-bezier(0.32, 0.72, 0, 1), filter 200ms ease; }
+  .mm-content { opacity: 0; filter: blur(0.125rem); transition: opacity 200ms ease, translate 300ms cubic-bezier(0.32, 0.72, 0, 1), filter 200ms ease; }
   .mm-content[data-state="active"] { opacity: 1; translate: 0 0; filter: none; }
   .mm-content[data-state="from-right"], .mm-content[data-state="to-right"] { translate: 2.25rem 0; }
   .mm-content[data-state="from-left"], .mm-content[data-state="to-left"] { translate: -2.25rem 0; }
   .mm-content[data-state="from-right"], .mm-content[data-state="from-left"] { transition: none; }
   @media (prefers-reduced-motion: reduce) {
+    /* stylelint-disable-next-line declaration-no-important -- a reduced-motion override has to beat every other rule. */
     #mm-panel, #mm-surface, #mm-caret, .mm-content, #mm-highlight { transition: opacity 140ms ease !important; }
+    /* stylelint-disable-next-line declaration-no-important -- a reduced-motion override has to beat every other rule. */
     .mm-content { filter: none; translate: 0 0 !important; }
   }
 </style>

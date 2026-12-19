@@ -9,7 +9,7 @@ import AppDirectory from "./.vitepress/theme/components/AppDirectory.vue";
 
 # App directory
 
-OpenAct starts with three apps: Projects, which is free, and [Docs](docs-app.md) and [Advisory](advisory-app.md), which are part of [OpenAct Director](plans.md). Apps with a **★ Director** badge need a Director or Producer plan. Add more apps from this directory, or [build your own](apps.md). Each app gets sign-in, companies, roles, [permissions](permissions.md) and the app shell from the core.
+OpenAct starts with the Projects app, which is free. [Docs](docs-app.md), [Advisory](advisory-app.md) and [eSign](esign-app.md) are part of [OpenAct Director](plans.md). Apps with a **★ Director** badge need a Director or Producer plan, and they install from a private repository. Read [Get the Director apps](plans.md#get-the-director-apps). Add more apps from this directory, or [build your own](apps.md). Each app gets sign-in, companies, roles, [permissions](permissions.md) and the app shell from the core.
 
 Install an app by its id:
 
@@ -25,14 +25,16 @@ In the app, select **App directory** below the last divider on the app rail. The
 
 ```tsx
 import directory from "../../directory/apps.json";
-createClient({ apps: [...apps, site], directory: directory.apps as DirectoryApp[] });
+createClient({ apps: [...apps, site], directory: directory.apps as DirectoryApp[], primary, systemIds: directory.systemIds });
 ```
+
+The directory also tells the shell which apps are official. Official apps, the host's own apps (`systemIds`) and the primary app can use short paths, such as `/p/...`. Every other app keeps its pages under `/a/<id>/`. Read [Your app's space](apps.md#app-space).
 
 <AppDirectory />
 
 ## Reserved names
 
-These ids are reserved for official apps from MarketGrowth: `projects`, `docs`, `timetrack`, `directory`, `profiles`, `groups`, `tasks`, `contacts`, `events`, `learn`, `workflow` and `support`. The app tool installs an app with one of these ids only from its official source.
+These ids are reserved for official apps from MarketGrowth: `projects`, `docs`, `workspent`, `timetrack`, `directory`, `profiles`, `groups`, `tasks`, `contacts`, `events`, `learn`, `workflow` and `support`. The app tool installs an app with one of these ids only from its official source.
 
 Some ids are reserved for OpenAct itself, because app ids become table, route and file prefixes. Examples are `core`, `api`, `admin`, `company` and `users`.
 

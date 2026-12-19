@@ -90,13 +90,16 @@ Set these under `vars` in `wrangler.jsonc`, or in the Cloudflare dashboard.
 | `EMAIL_FROM` | `OpenAct <no-reply@example.com>` | The sender address. The domain must be verified in Resend. |
 | `SIGNUP_MODE` | `open` | `open`: anyone can sign up. `invite`: only invited people can sign up. |
 | `ALLOWED_EMAIL_DOMAINS` | empty | A comma-separated list of domains that can sign up, for example `example.com,example.org` |
-| `AI_PROVIDER` | `workers-ai` | `workers-ai`, `anthropic` or `openai`. This is the deploy default. A company owner can choose Claude with their own key. Read [The AI provider of a company](companies.md#the-ai-provider-of-a-company). |
+| `AI_PROVIDER` | `workers-ai` | `workers-ai`, `anthropic` or `openai`. This is the deploy default. A company owner and each person can choose Claude, GPT or Gemini with their own key. Read [The AI provider of a company](companies.md#the-ai-provider-of-a-company). |
 | `AI_MODEL` | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | The model ID for the provider |
 | `AI_EMBED_MODEL` | `@cf/baai/bge-base-en-v1.5` | The Workers AI model for search embeddings. It must make 768-dimension vectors. |
-| `AI_SCOPE_MODEL` | (empty) | A small, fast model for the topic check. Empty uses `@cf/meta/llama-3.1-8b-instruct-fast`, `claude-haiku-5-5` or `gpt-4.1-mini`, by provider. |
+| `AI_SCOPE_MODEL` | (empty) | A small, fast model for the topic check. Empty uses `@cf/meta/llama-3.1-8b-instruct-fast`, `claude-haiku-5-5` or `gpt-6-luna`, by provider. |
 | `AI_GATEWAY_ID` | `openact` | The AI Gateway name. Empty turns the gateway off. |
 | `CF_ACCOUNT_ID` | empty | Your account ID. Needed for `anthropic` and `openai`. |
-| `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. |
+| `AGENT_ACCESS` | empty | `on` lets AI agents sign in with OAuth 2.1 and use the apps' tools over MCP at `/mcp`. Set `APP_URL` too. Read [Agent access](agent-access.md). |
+| `DECISION_PROVIDER` | `cloudflare` | The decision model for the topic check: `cloudflare` for Clef, or `typesafe` for Jev. Clef is the default because it needs no key. Site settings and a company can replace it. Read [Decision models](decision-models.md). |
+| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `@cf/cloudflare/clef` or `jev-1.14.0` |
+| `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. `DECISION_MODEL` replaces it. |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` | Another URL for the TypeSafe API, such as a gateway |
 
 Set these secrets with `npx wrangler secret put NAME`:
@@ -108,7 +111,7 @@ Set these secrets with `npx wrangler secret put NAME`:
 | `ANTHROPIC_API_KEY` | For `anthropic` | Anthropic API key, sent through AI Gateway |
 | `OPENAI_API_KEY` | For `openai` | OpenAI API key, sent through AI Gateway |
 | `AI_GATEWAY_TOKEN` | No | Needed only if your AI Gateway uses authentication |
-| `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. |
+| `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. Clef needs no key: it runs on this deploy's own Workers AI. Read [Decision models](decision-models.md). |
 
 The first person to sign in can always make an account, even in `invite` mode. An invitation always lets that email sign up, even when `ALLOWED_EMAIL_DOMAINS` does not include its domain.
 
@@ -138,7 +141,7 @@ A super admin sets the name, logo, Submit issues link and sign-in page that ever
 
 The name shows on the sign-in page, in the browser tab, in the company menu and in emails. The logo shows on the sign-in page and as the browser tab icon. Without a logo, the OpenAct mark shows.
 
-The sign-in page shows the heading and credit beside the form. On a phone, they show in a band above the form. The page also says that people agree to the Terms of Use and Privacy Policy when they sign in. Each name links to its page when you add the link. Without a link, the name shows as plain text.
+The sign-in page is one card. The form is on the left, and the heading, credit and background are on the right. On a phone, only the form shows. Soft emerald and rose glows fill the page around the card. The page also says that people agree to the Terms of Use and Privacy Policy when they sign in. Each name links to its page when you add the link. Without a link, the name shows as plain text.
 
 Super admins also see the **App directory** icon on the app rail, and they choose the plan for the site in **Site settings > Plan**. Read [Change the plan descriptions](plans.md#change-the-plan-descriptions).
 
@@ -177,4 +180,4 @@ A person can delete their own account. They open **Settings**, then **Sign-in an
 3. When the code is correct, OpenAct sets a session cookie for 30 days. The cookie is `HttpOnly` and `SameSite=Lax`, and `Secure` on HTTPS.
 4. Pending project and company invitations for that email become memberships. If a company claimed the email's domain, the person joins it as a member.
 
-OpenAct stores only SHA-256 hashes of codes and session tokens. It limits code requests to 5 for each email in 15 minutes and 30 for each IP address in one hour. A daily cron job deletes old codes and sessions.
+OpenAct stores only SHA-256 hashes of codes and session tokens. Each code allows 5 wrong tries. It limits code requests to 5 for each email in 15 minutes and 30 for each IP address in one hour. After 25 wrong tries for one email in 24 hours, that email gets no new code until the oldest tries are 24 hours old. Each limit is checked in the same database statement that changes it, so requests sent at the same time cannot pass it together. A daily cron job deletes old codes and sessions.

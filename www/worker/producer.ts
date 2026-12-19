@@ -37,8 +37,8 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
   });
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const clean = (v: FormDataEntryValue | null, n = MAX_VALUE) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim().slice(0, n) : "");
-const oneLine = (v: FormDataEntryValue | null, n: number) => clean(v, n).replace(/[\r\n<>]/g, " ");
+const clean = (v: unknown, n = MAX_VALUE) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim().slice(0, n) : "");
+const oneLine = (v: unknown, n: number) => clean(v, n).replace(/[\r\n<>]/g, " ");
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 
 /** Counts posts per IP for one hour in this data center's cache. It slows spam. It is not a strict limit. */

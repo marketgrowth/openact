@@ -47,7 +47,10 @@
         "border": "Lines between parts.",
         "input": "The edge of a form field.",
         "ring": "The focus ring.",
-        "scrim": "The shade behind a dialog or a sheet."
+        "scrim": "The shade behind a dialog or a sheet.",
+        "glow-a": "The first soft glow behind a full-page background, such as the sign-in page. Decoration only.",
+        "glow-b": "The second soft glow. It is the complement of the first. Decoration only.",
+        "glow-c": "The third soft glow, a cool blue. Decoration only."
       }
     },
     "action": {
@@ -86,7 +89,10 @@
         "today": "The line for today on a timeline.",
         "warn": "The fill of a warning.",
         "warn-foreground": "The text of a warning.",
-        "warn-border": "The edge of a warning."
+        "warn-border": "The edge of a warning.",
+        "shift-day": "A scheduled shift that starts in the day (5 AM to 1 PM).",
+        "shift-evening": "A scheduled shift that starts in the evening (1 PM to 9 PM).",
+        "shift-night": "A scheduled shift that starts at night (9 PM to 5 AM)."
       }
     },
     "agent": {
@@ -176,7 +182,10 @@
       ["p-high", "card"],
       ["live", "background"],
       ["today", "background"],
-      ["brand-gold", "background"]
+      ["brand-gold", "background"],
+      ["shift-day", "card"],
+      ["shift-evening", "card"],
+      ["shift-night", "card"]
     ]
   },
   "agentStates": [

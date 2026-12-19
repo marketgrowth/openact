@@ -1,0 +1,34 @@
+---
+// What the free core gives every app. The list follows the README and docs/. Change it when they change.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+const items = [
+  { title: "Sign-in without passwords", text: "A person types an email and gets a 6-digit code. OpenAct stores only hashes of codes and sessions." },
+  { title: "Many companies", text: "One install holds many companies. Each has its own people, projects, logo and email domain." },
+  { title: "Roles and permissions", text: "Owner, admin, member and guest. Each app declares its permissions, and the core checks them on every request." },
+  { title: "Workspaces", text: "A member sees only the workspaces they are in. Apps can scope their lists and rows to a workspace." },
+  { title: "Live updates", text: "A Durable Object tells every open page when data changes. Messages carry only revision numbers." },
+  { title: "Agents with limits", text: "The agent speaks AG-UI. It never has more power than the person. Deletes and people changes wait for approval." },
+  { title: "Agent access over MCP", text: "AI agents such as Claude connect with OAuth 2.1 at /mcp. They act as one person in one company and ask before they change data." },
+  { title: "Search by words and meaning", text: "Vectorize and Workers AI find \"venue\" when the task says \"gala hall\". Every result is checked against access." },
+  { title: "Email and files", text: "Resend sends sign-in codes and invitations. Files up to 25 MB go to R2." },
+  { title: "Your choice of AI", text: "Workers AI is the default. Add Anthropic or OpenAI. All requests go through Cloudflare AI Gateway." },
+  { title: "Light and dark themes", text: "Every color is a token with a light and a dark value. A check fails when contrast is too low." },
+  { title: "No seat limits", text: "Invite anyone by email. The free core has no limit on people." }
+];
+---
+<section id="core" aria-labelledby="core-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <Heading id="core-title" muted="So your apps add only their own features.">The free core does the hard parts.</Heading>
+    </div>
+    <dl class="mt-16 grid grid-cols-1 gap-px border-y border-muted bg-muted sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <div class="bg-background p-6 sm:p-8">
+          <dt class="text-base font-medium text-foreground">{item.title}</dt>
+          <dd class="mt-2 text-sm text-muted-foreground">{item.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </Wrapper>
+</section>

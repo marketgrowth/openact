@@ -1,13 +1,14 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { AppConfig, SiteSettings, User } from "@openact/core/shared";
+import type { AppConfig, PendingInvitation, SiteSettings, User } from "@openact/core/shared";
+import { AcceptInvite, InvitationBanner } from "./Invitations";
 import { api } from "../api";
-import { Link, navigate, usePath } from "../router";
-import { ToastProvider } from "../ui";
+import { Link, Redirect, RouteParamsContext, navigate, usePath } from "../router";
+import { Logo, ToastProvider } from "../ui";
 import { WorkspaceProvider, useWorkspace } from "../workspace";
 import { settingsPath } from "../settings-paths";
 import { iconLinks, setFavicon } from "../favicon";
-import { APPS_PATH, ShellContext, appHome, homeAppAt, isSettingsPath, railOrder, type ClientApp, type DirectoryApp, type Shell } from "../apps";
+import { APPS_PATH, ShellContext, appHome, appOwnsPath, guardApps, homeAppAt, isSettingsPath, matchRoute, railOrder, type ClientApp, type DirectoryApp, type Route, type Shell } from "../apps";
 import { SignIn } from "./SignIn";
 import { PLAN_PATH } from "./Plan";
 import { AppSidebar } from "./Sidebar";
@@ -18,40 +19,68 @@ import { Button } from "@openact/ui/components/button";
 
 // Loaded on first use, so the first page loads less code.
 const SettingsPage = lazy(() => import("./SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const Onboarding = lazy(() => import("./Onboarding").then((m) => ({ default: m.Onboarding })));
+const WorkspacePeople = lazy(() => import("./WorkspacePeople").then((m) => ({ default: m.WorkspacePeople })));
 const NewCompanyDialog = lazy(() => import("./CompanyDialogs").then((m) => ({ default: m.NewCompanyDialog })));
 const AppsPage = lazy(() => import("./AppsPage").then((m) => ({ default: m.AppsPage })));
+const AgentConsent = lazy(() => import("./AgentConsent").then((m) => ({ default: m.AgentConsent })));
+
+/** The consent page that AI agents send people to. Same path as CONSENT_PATH in AgentConsent.tsx. */
+const CONSENT_PATH = "/oauth/authorize";
 
 /**
  * Starts the web app with the installed apps. The host's main.tsx calls it.
  * Pass `directory` (the apps from directory/apps.json) to list apps that a company can add on the Apps page.
  * Pass `primary` (the id from "primary" in openact.apps.json) to put that app at the top of the app rail, above a divider.
+ * Pass `systemIds` (from directory/apps.json) so the host's own apps, such as "site", keep their short paths.
+ * Official apps (ids reserved in the directory), the primary app and system apps can use any path.
+ * Every other app stays under /a/<id>/. Read guardApps in app-paths.ts.
  */
 export function createClient({
   apps,
   directory = [],
   primary = null,
+  systemIds = [],
   root = document.getElementById("root")!
 }: {
   apps: ClientApp[];
   directory?: readonly DirectoryApp[];
   primary?: string | null;
+  systemIds?: readonly string[];
   root?: HTMLElement;
 }) {
   createRoot(root).render(
     <StrictMode>
-      <App apps={apps} directory={directory} primary={primary} />
+      <App apps={apps} directory={directory} primary={primary} systemIds={systemIds} />
     </StrictMode>
   );
 }
 
-export function App({ apps, directory = [], primary = null }: { apps: ClientApp[]; directory?: readonly DirectoryApp[]; primary?: string | null }) {
+export function App({
+  apps,
+  directory = [],
+  primary = null,
+  systemIds = []
+}: {
+  apps: ClientApp[];
+  directory?: readonly DirectoryApp[];
+  primary?: string | null;
+  systemIds?: readonly string[];
+}) {
+  // Community apps stay in their own space, /a/<id>/, so they cannot take another app's pages.
+  const guarded = useMemo(() => guardApps(apps, { directory, systemIds, primary }), [apps, directory, systemIds, primary]);
   return (
     <TooltipProvider delayDuration={200}>
       <ToastProvider>
-        <Root apps={apps} directory={directory} primary={primary} />
+        <Root apps={guarded} directory={directory} primary={primary} />
       </ToastProvider>
     </TooltipProvider>
   );
+}
+
+/** Renders a route's page with its params, so the page can call useParams(). */
+function renderRoute(r: Route, found: NonNullable<ReturnType<typeof matchRoute>>): ReactNode {
+  return <RouteParamsContext.Provider value={found.params}>{r.path !== undefined ? r.render(found.params) : r.render(found.match)}</RouteParamsContext.Provider>;
 }
 
 const PANEL_KEY = "openact-sidepanel";
@@ -73,7 +102,8 @@ const DEFAULT_CONFIG: AppConfig = {
   signupMode: "open",
   aiProvider: "workers-ai",
   apps: [],
-  signIn: { heading: "", credit: "", termsUrl: null, privacyUrl: null, backgroundUrl: null }
+  signIn: { heading: "", credit: "", termsUrl: null, privacyUrl: null, backgroundUrl: null },
+  agentAccess: false
 };
 
 function Root({ apps, directory, primary }: { apps: ClientApp[]; directory: readonly DirectoryApp[]; primary: string | null }) {
@@ -123,8 +153,17 @@ function Root({ apps, directory, primary }: { apps: ClientApp[]; directory: read
         </ShellContext.Provider>
       );
   }
+  // A paused partner host shows only the paused page. Its API answers nothing else (docs/partners.md).
+  if (config.partner?.paused) return <PausedHost config={config} />;
   if (me === undefined) return <div className="min-h-dvh bg-background" aria-busy="true" />;
   if (!me) return <SignIn config={config} onSignedIn={setMe} />;
+  // An AI agent asks to connect. The person signs in first, then answers on this page.
+  if (path === CONSENT_PATH)
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-background" aria-busy="true" />}>
+        <AgentConsent config={config} />
+      </Suspense>
+    );
   return (
     <WorkspaceProvider key={me.id}>
       <SignedIn me={me} config={config} apps={apps} primary={primary} directory={directory} onMe={setMe} onSite={onSite} />
@@ -132,7 +171,7 @@ function Root({ apps, directory, primary }: { apps: ClientApp[]; directory: read
   );
 }
 
-type Dialog = null | "newCompany" | { command: string };
+type Dialog = null | "newCompany" | "workspacePeople" | { command: string };
 
 function SignedIn({
   me,
@@ -163,6 +202,27 @@ function SignedIn({
       .then((s) => setSuperAdmin(s.canEdit))
       .catch(() => setSuperAdmin(false));
   }, [me.id]);
+  // A new person with no company sets one up first (docs/onboarding.md). undefined while it loads.
+  const [onboarding, setOnboarding] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (ws.companies === null) return;
+    if (ws.companies.length > 0) return setOnboarding(false);
+    api<{ required: boolean }>("/api/onboarding")
+      .then((r) => setOnboarding(r.required))
+      .catch(() => setOnboarding(false));
+  }, [ws.companies]);
+  // Invitations wait for an answer. The person joins only when they accept.
+  const [invites, setInvites] = useState<PendingInvitation[]>([]);
+  const loadInvites = useCallback(async () => {
+    try {
+      setInvites((await api<{ invitations: PendingInvitation[] }>("/api/invitations")).invitations);
+    } catch {
+      setInvites([]);
+    }
+  }, []);
+  useEffect(() => {
+    void loadInvites();
+  }, [loadInvites, me.id]);
   // Apps that are off in this company leave the rail, the commands and the routes.
   const disabled = ws.access?.disabledApps ?? [];
   const disabledKey = disabled.join(",");
@@ -182,7 +242,21 @@ function SignedIn({
     return () => document.removeEventListener("keydown", onKey);
   }, [commands]);
 
+  // An app with collapsePanel, such as the CMS app, closes the panel on its pages. The saved choice stays as it is.
+  const collapsed = useMemo(
+    () => path !== APPS_PATH && !isSettingsPath(path) && onApps.some((a) => a.collapsePanel && appOwnsPath(a, onApps, path)),
+    [onApps, path]
+  );
+  // On those pages, Ctrl+B or Cmd+B opens the panel for now only.
+  const [peek, setPeek] = useState(false);
+  useEffect(() => setPeek(false), [collapsed]);
+  const panelOpen = collapsed ? peek : open;
+
   const onOpenChange = (next: boolean) => {
+    if (collapsed) {
+      setPeek(next);
+      return;
+    }
     setOpen(next);
     try {
       localStorage.setItem(PANEL_KEY, next ? "open" : "collapsed");
@@ -215,6 +289,16 @@ function SignedIn({
     [me, config, apps, primary, directory]
   );
 
+  if (invites.length > 0 && ws.companies?.length === 0)
+    return <AcceptInvite appName={config.appName} logoUrl={config.logoUrl} email={me.email} invitations={invites} onChanged={loadInvites} />;
+
+  if (onboarding && ws.companies?.length === 0)
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-background" aria-busy="true" />}>
+        <Onboarding appName={config.appName} logoUrl={config.logoUrl} email={me.email} />
+      </Suspense>
+    );
+
   // The page: the first app route that matches, or the first app's home page at "/".
   let page: ReactNode =
     path === APPS_PATH ? (
@@ -242,9 +326,9 @@ function SignedIn({
     ) : null;
   for (const app of page ? [] : apps) {
     for (const r of app.routes ?? []) {
-      const m = path.match(r.pattern);
+      const m = matchRoute(r, path);
       if (m) {
-        page = onApps.includes(app) ? r.render(m) : <AppOff name={app.name} locked={!!ws.access?.lockedApps.includes(app.id)} blocked={!!ws.access?.blockedApps?.includes(app.id)} superAdmin={superAdmin === true} />;
+        page = onApps.includes(app) ? renderRoute(r, m) : <AppOff name={app.name} locked={!!ws.access?.lockedApps.includes(app.id)} blocked={!!ws.access?.blockedApps?.includes(app.id)} superAdmin={superAdmin === true} />;
         break;
       }
     }
@@ -266,12 +350,14 @@ function SignedIn({
     else if (ws.access) page = <AppOff name="" />;
   }
   if (!page) page = ws.access || path !== "/" ? <NotFound /> : null;
+  // While the company's partner is paused, every app is off. Settings still open, so people can switch companies.
+  if (ws.access?.pausedBy && !isSettingsPath(path)) page = <Paused name={ws.access.pausedBy} />;
 
   const activeCommand = dialog && typeof dialog === "object" ? commands.find((c) => c.id === dialog.command) : undefined;
 
   // App providers wrap the shell, in install order.
   let body: ReactNode = (
-    <SidebarProvider open={open} onOpenChange={onOpenChange} style={{ "--header-height": "calc(var(--spacing) * 12)", "--sidebar-width": "19rem" } as CSSProperties}>
+    <SidebarProvider open={panelOpen} onOpenChange={onOpenChange} style={{ "--header-height": "calc(var(--spacing) * 12)", "--sidebar-width": "19rem" } as CSSProperties}>
       <AppSidebar
         me={me}
         appName={config.appName}
@@ -280,10 +366,12 @@ function SignedIn({
         primary={primary}
         onRunCommand={(id) => setDialog({ command: id })}
         onNewCompany={() => setDialog("newCompany")}
+        onWorkspacePeople={() => setDialog("workspacePeople")}
         superAdmin={superAdmin === true}
         onSignOut={signOut}
       />
       <SidebarInset className="min-w-0">
+        <InvitationBanner invitations={invites} onChanged={loadInvites} />
         <Suspense
           fallback={
             <PageBody>
@@ -296,17 +384,13 @@ function SignedIn({
       </SidebarInset>
       <Suspense fallback={null}>
         {dialog === "newCompany" && <NewCompanyDialog onClose={close} />}
+        {dialog === "workspacePeople" && ws.current && ws.currentWorkspace && <WorkspacePeople company={ws.current} workspace={ws.currentWorkspace} onClose={close} />}
         {activeCommand && <activeCommand.Dialog onClose={close} />}
       </Suspense>
     </SidebarProvider>
   );
   for (const app of [...apps].reverse()) if (app.Provider) body = <app.Provider>{body}</app.Provider>;
   return <ShellContext.Provider value={shell}>{body}</ShellContext.Provider>;
-}
-
-function Redirect({ to }: { to: string }) {
-  useEffect(() => navigate(to, true), [to]);
-  return null;
 }
 
 /** An app that is off in this company. An empty name means that every app is off. */
@@ -360,6 +444,40 @@ function AppOff({ name, locked = false, blocked = false, superAdmin = false }: {
         </div>
       </PageBody>
     </>
+  );
+}
+
+/** The text for a paused partner, in the app and on the partner's host. */
+function pausedText(name: string) {
+  return `The service is paused for ${name} and its clients. Your data is safe, and it comes back when the service starts again. Ask ${name} about your account.`;
+}
+
+function Paused({ name }: { name: string }) {
+  return (
+    <>
+      <SiteHeader title="Paused" />
+      <PageBody>
+        <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center" data-partner-paused="">
+          <h2 className="text-lg font-semibold">This service is paused</h2>
+          <p className="text-sm text-muted-foreground">{pausedText(name)}</p>
+          <p className="text-sm text-muted-foreground">To use another company, switch companies in the side panel.</p>
+        </div>
+      </PageBody>
+    </>
+  );
+}
+
+/** The whole page on a paused partner host. */
+function PausedHost({ config }: { config: AppConfig }) {
+  const name = config.partner?.name ?? config.appName;
+  return (
+    <main className="grid min-h-dvh place-items-center bg-background p-4" data-partner-paused="">
+      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-xl border bg-card p-8 text-center text-card-foreground">
+        <Logo size={40} src={config.logoUrl} />
+        <h1 className="text-xl font-semibold">{name} is paused</h1>
+        <p className="text-sm text-muted-foreground">{pausedText(name)}</p>
+      </div>
+    </main>
   );
 }
 

@@ -1,12 +1,12 @@
-import { COMPANY_ROLE_LABELS, type Company, type User } from "@openact/core/shared";
-import { OPENACT_RELEASES_URL, OPENACT_VERSION } from "../version";
-import { APPS_PATH, SETTINGS_PATH, activeApp, appHome, isSettingsPath, railGroups, railOrder, resolveAppPath, type ClientApp } from "../apps";
-import { ACCOUNT_SECTIONS, COMPANY_SECTIONS, CONTRIBUTE_SECTION, SITE_SECTIONS, appSections, parseSettingsPath, settingsPath, type SettingsSection } from "../settings-paths";
+import { ALL_WORKSPACES, COMPANY_ROLE_LABELS, WORKSPACE_KIND_LABELS, type Company, type User } from "@openact/core/shared";
+import { APPS_PATH, SETTINGS_PATH, activeApp, appHome, isSettingsPath, railGroups, railOrder, resolveAppPath, useShell, type ClientApp } from "../apps";
+import { ACCOUNT_SECTIONS, CLIENTS_SECTION, CONTRIBUTE_SECTION, SITE_SECTIONS, companySections, parseSettingsPath, settingsPath, type SettingsSection } from "../settings-paths";
 import { canManageCompany } from "@openact/core/shared";
 import { Link, navigate, usePath } from "../router";
 import { Avatar, Icon } from "../ui";
 import { useWorkspace } from "../workspace";
 import { getTheme, setTheme, type ThemePref } from "../theme";
+import { OPENACT_RELEASES_URL, OPENACT_VERSION } from "../version";
 import { useState } from "react";
 import { cn } from "@openact/ui/lib/utils";
 import {
@@ -79,6 +79,7 @@ export interface AppSidebarProps {
   primary?: string | null;
   onRunCommand: (id: string) => void;
   onNewCompany: () => void;
+  onWorkspacePeople: () => void;
   /** True for super admins. They see Site settings on the Settings page and the App directory on the rail. */
   superAdmin: boolean;
   onSignOut: (everywhere: boolean) => void;
@@ -100,11 +101,22 @@ export function useCloseOnPhone(): () => void {
 /** A rail tooltip shows in both states, because the rail always shows only icons. */
 const railTip = (children: string) => ({ children, hidden: false });
 
+/*
+ * The classes every rail button needs.
+ *
+ * The rail is icon width in both states. The app panel beside it is what collapses, and collapsing it sets
+ * data-collapsible="icon" on the wrapper around both columns. SidebarMenuButton then forces size-8 and p-2 on every
+ * button under that wrapper, the rail's buttons included, which squeezed the 32px company logo and avatar into a
+ * 16px box. A plain p-0 cannot win, because the collapsed rule carries !important and a higher specificity.
+ * cn() merges with tailwind-merge and keeps the last padding utility, so naming the collapsed state here replaces it.
+ */
+const RAIL_BUTTON = "justify-center p-0 group-data-[collapsible=icon]:p-0!";
+
 /** One app icon in the rail. */
 function RailApp({ app, apps, active, onPick }: { app: ClientApp; apps: readonly ClientApp[]; active: boolean; onPick: () => void }) {
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild tooltip={railTip(app.name)} isActive={active} className="justify-center p-0" data-app={app.id}>
+      <SidebarMenuButton asChild tooltip={railTip(app.name)} isActive={active} className={RAIL_BUTTON} data-app={app.id}>
         <Link to={appHome(app, apps)} onClick={onPick} aria-label={app.name} aria-current={active ? "true" : undefined}>
           {app.Mark ? <app.Mark className="size-4" /> : <Icon name={app.icon!} />}
         </Link>
@@ -119,7 +131,7 @@ const RailDivider = () => <SidebarSeparator className="mx-auto my-2 data-[orient
 /*
  * The left side panel has two columns.
  * The app rail: the company, the primary app (if the deploy has one), a divider, the other apps,
- * a divider and the App directory (super admins only), then Settings and the person's menu.
+ * a divider and the end apps (if any), a divider and the App directory (super admins only), then Settings and the person's menu.
  * The app panel: the active app's name, commands, items and groups. On the Settings page, it lists the settings sections.
  * Collapsing the panel (Ctrl+B or Cmd+B) leaves only the rail.
  */
@@ -154,7 +166,7 @@ export function AppSidebar(p: AppSidebarProps) {
           data-app-rail=""
         >
           <SidebarHeader className="px-2 pt-2 pb-0">
-            <CompanySwitcher appName={p.appName} onNewCompany={p.onNewCompany} onPick={done} />
+            <CompanySwitcher appName={p.appName} onNewCompany={p.onNewCompany} onWorkspacePeople={p.onWorkspacePeople} onPick={done} />
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
@@ -174,13 +186,24 @@ export function AppSidebar(p: AppSidebarProps) {
                     ))}
                   </SidebarMenu>
                 )}
+                {/* Apps with railPlacement "end", such as the CMS app, sit last, below their own divider. */}
+                {groups.end.length > 0 && (
+                  <>
+                    {(groups.primary || groups.others.length > 0) && <RailDivider />}
+                    <SidebarMenu aria-label="More apps" data-rail-end="">
+                      {groups.end.map((app) => (
+                        <RailApp key={app.id} app={app} apps={p.apps} active={app === active} onPick={done} />
+                      ))}
+                    </SidebarMenu>
+                  </>
+                )}
                 {/* The App directory belongs to the owner of the brand (the super admin). Others do not see it. */}
                 {p.superAdmin && (
                   <>
                     {rail.length > 0 && <RailDivider />}
                     <SidebarMenu>
                       <SidebarMenuItem>
-                        <SidebarMenuButton asChild tooltip={railTip("App directory")} isActive={onDirectory} className="justify-center p-0" data-app-directory="">
+                        <SidebarMenuButton asChild tooltip={railTip("App directory")} isActive={onDirectory} className={RAIL_BUTTON} data-app-directory="">
                           <Link to={APPS_PATH} onClick={done} aria-label="App directory" aria-current={onDirectory ? "page" : undefined}>
                             <Icon name="apps" />
                           </Link>
@@ -197,17 +220,21 @@ export function AppSidebar(p: AppSidebarProps) {
               {/* A super admin sets this link in Site settings > Branding. It sits above the app footer items. */}
               {p.issuesUrl && (
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip={railTip("Submit issues")} className="justify-center p-0" data-issues-link="">
+                  <SidebarMenuButton asChild tooltip={railTip("Submit issues")} className={RAIL_BUTTON} data-issues-link="">
                     <a href={p.issuesUrl} target="_blank" rel="noreferrer" onClick={done} aria-label="Submit issues (opens in a new tab)">
                       <Icon name="bug" />
                     </a>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
+              {/* Apps such as Advisory sit here. The site owner installs them from the App directory. */}
+              {groups.footer.map((app) => (
+                <RailApp key={app.id} app={app} apps={p.apps} active={app === active} onPick={done} />
+              ))}
               {footer.map((item) =>
                 isWebAddress(item.path) ? (
                   <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton asChild tooltip={railTip(item.label)} className="justify-center p-0">
+                    <SidebarMenuButton asChild tooltip={railTip(item.label)} className={RAIL_BUTTON}>
                       <a href={item.path} target="_blank" rel="noreferrer" onClick={done} aria-label={`${item.label} (opens in a new tab)`}>
                         <Icon name={item.icon} />
                       </a>
@@ -215,7 +242,7 @@ export function AppSidebar(p: AppSidebarProps) {
                   </SidebarMenuItem>
                 ) : (
                   <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton asChild tooltip={railTip(item.label)} isActive={path === item.path} className="justify-center p-0">
+                    <SidebarMenuButton asChild tooltip={railTip(item.label)} isActive={path === item.path} className={RAIL_BUTTON}>
                       <Link to={item.path} onClick={done} aria-label={item.label}>
                         <Icon name={item.icon} />
                       </Link>
@@ -224,7 +251,7 @@ export function AppSidebar(p: AppSidebarProps) {
                 )
               )}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={railTip("Settings")} isActive={onSettings} className="justify-center p-0" data-settings-link="">
+                <SidebarMenuButton asChild tooltip={railTip("Settings")} isActive={onSettings} className={RAIL_BUTTON} data-settings-link="">
                   <Link to={SETTINGS_PATH} onClick={done} aria-label="Settings" aria-current={onSettings ? "true" : undefined}>
                     <Icon name="gear" />
                   </Link>
@@ -242,7 +269,7 @@ export function AppSidebar(p: AppSidebarProps) {
           data-app-panel={shellPage ?? active?.id}
         >
           <SidebarHeader className="px-2 pt-2 pb-1">
-            <PanelSwitcher title={panelTitle} appName={p.appName} onNewCompany={p.onNewCompany} onPick={done} />
+            <PanelSwitcher title={panelTitle} appName={p.appName} onNewCompany={p.onNewCompany} onWorkspacePeople={p.onWorkspacePeople} onPick={done} />
           </SidebarHeader>
           <SidebarContent>
             {onSettings && <SettingsNav apps={p.apps} path={path} company={canManage} site={p.superAdmin} onPick={done} />}
@@ -315,11 +342,14 @@ export function AppSidebar(p: AppSidebarProps) {
 
 /**
  * The settings sections in the app panel: Company settings for owners and admins, Personal account for everyone,
- * Site settings for super admins, then App settings (each app's sections, such as Docs and Advisory) for owners and admins.
+ * then Site settings for super admins. Contribute sits in the panel footer (see SettingsFooter).
  */
 function SettingsNav({ apps, path, company, site, onPick }: { apps: readonly ClientApp[]; path: string; company: boolean; site: boolean; onPick: () => void }) {
   const here = parseSettingsPath(path);
-  const appTabs = appSections(apps);
+  const { config } = useShell();
+  const ws = useWorkspace();
+  // On a partner host, the partner company's owners and admins see their client companies.
+  const clients = company && !!config.partner && config.partner.companyId === ws.current?.id ? [CLIENTS_SECTION] : [];
   const group = (label: string, sections: readonly SettingsSection[]) => (
     <SidebarGroup key={label}>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
@@ -344,10 +374,9 @@ function SettingsNav({ apps, path, company, site, onPick }: { apps: readonly Cli
   );
   return (
     <>
-      {company && group("Company settings", COMPANY_SECTIONS)}
+      {(company || site) && group("Company settings", [...(company ? companySections(apps) : []), ...clients])}
       {group("Personal account", ACCOUNT_SECTIONS)}
       {site && group("Site settings", SITE_SECTIONS)}
-      {company && appTabs.length > 0 && group("App settings", appTabs)}
     </>
   );
 }
@@ -357,11 +386,12 @@ function SettingsNav({ apps, path, company, site, onPick }: { apps: readonly Cli
  * alone at the very bottom, then one line of small text: the OpenAct version and a link to the releases.
  */
 function SettingsFooter({ site, path, onPick }: { site: boolean; path: string; onPick: () => void }) {
+  const { config } = useShell();
   const here = parseSettingsPath(path);
   const on = here?.scope === CONTRIBUTE_SECTION.scope && here.id === CONTRIBUTE_SECTION.id;
   return (
     <SidebarFooter className="mt-auto px-2 pt-6 pb-2" data-settings-footer="">
-      {site && (
+      {site && !config.partner && (
         <SidebarMenu aria-label="Contribute">
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={on}>
@@ -386,11 +416,12 @@ function SettingsFooter({ site, path, onPick }: { site: boolean; path: string; o
 interface SwitcherProps {
   appName: string;
   onNewCompany: () => void;
+  onWorkspacePeople: () => void;
   onPick: () => void;
 }
 
 /** The company menu: the companies to switch between, Company settings and Create a company. The rail and the panel header both open it. */
-function CompanyMenu({ appName, onNewCompany, onPick, side, align }: SwitcherProps & { side: "right" | "bottom"; align: "start" | "end" }) {
+function CompanyMenu({ appName, onNewCompany, onWorkspacePeople, onPick, side, align }: SwitcherProps & { side: "right" | "bottom"; align: "start" | "end" }) {
   const ws = useWorkspace();
   const current = ws.current;
   const pick = async (id: string) => {
@@ -408,6 +439,39 @@ function CompanyMenu({ appName, onNewCompany, onPick, side, align }: SwitcherPro
               <span className="truncate text-xs text-muted-foreground">{appName}</span>
             </span>
           </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+        </>
+      )}
+      {/* Workspaces show only when the company has more than one. Guests never see them. */}
+      {current && ws.workspaces.length > 1 && (
+        <>
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Workspaces</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={ws.workspaceId ?? ""}
+            onValueChange={(id) => {
+              onPick();
+              if (id !== ws.workspaceId) void ws.switchWorkspace(id);
+            }}
+            data-workspace-switch=""
+          >
+            {ws.workspaces.map((w) => (
+              <DropdownMenuRadioItem key={w.id} value={w.id} className="gap-2 py-1.5" data-workspace={w.slug}>
+                <CompanyMark company={{ id: w.id, name: w.name, logoUrl: w.logoUrl ?? current.logoUrl }} size={24} className="rounded-md" />
+                <span className="grid min-w-0 flex-1 leading-tight">
+                  <span className="truncate">{w.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">{w.isDefault ? `${WORKSPACE_KIND_LABELS[w.kind]}, default` : WORKSPACE_KIND_LABELS[w.kind]}</span>
+                </span>
+              </DropdownMenuRadioItem>
+            ))}
+            {canManageCompany(current.role) && (
+              <DropdownMenuRadioItem value={ALL_WORKSPACES} className="gap-2 py-1.5" data-workspace="all">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md border">
+                  <Icon name="layers" />
+                </span>
+                <span className="truncate">All workspaces</span>
+              </DropdownMenuRadioItem>
+            )}
+          </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
         </>
       )}
@@ -434,11 +498,42 @@ function CompanyMenu({ appName, onNewCompany, onPick, side, align }: SwitcherPro
           <Icon name="gear" /> Company settings
         </DropdownMenuItem>
       )}
+      {current && canManageCompany(current.role) && (
+        <DropdownMenuItem
+          onSelect={() => {
+            onPick();
+            navigate(settingsPath("company", "workspaces"));
+          }}
+          data-manage-workspaces=""
+        >
+          <Icon name="layers" /> {ws.workspaces.length > 1 ? "Manage workspaces" : "Add a workspace"}
+        </DropdownMenuItem>
+      )}
+      {current && current.role !== "guest" && ws.currentWorkspace && (
+        <DropdownMenuItem
+          onSelect={() => {
+            onPick();
+            onWorkspacePeople();
+          }}
+          data-workspace-people=""
+        >
+          <Icon name="users" /> People in {ws.currentWorkspace.name}
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem onSelect={onNewCompany}>
         <Icon name="plus" /> Create a company
       </DropdownMenuItem>
     </DropdownMenuContent>
   );
+}
+
+/**
+ * The mark at the top of the rail: the company, or the open workspace when the company has several.
+ * A workspace without its own logo shows the company logo.
+ */
+function railMark(company: Company, workspace: Pick<NonNullable<ReturnType<typeof useWorkspace>["currentWorkspace"]>, "id" | "name" | "logoUrl" | "isDefault"> | null) {
+  if (!workspace || workspace.isDefault) return company;
+  return { id: workspace.id, name: workspace.name, logoUrl: workspace.logoUrl ?? company.logoUrl };
 }
 
 /** The company mark at the top of the rail. */
@@ -452,12 +547,16 @@ function CompanySwitcher(p: SwitcherProps) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
-              className="justify-center p-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              aria-label={current ? `Company: ${current.name}. Change company` : "Choose a company"}
+              className={cn(RAIL_BUTTON, "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground")}
+              aria-label={
+                current
+                  ? `Company: ${current.name}${ws.workspaces.length > 1 ? `, ${ws.currentWorkspace?.name ?? "all workspaces"}` : ""}. Change company or workspace`
+                  : "Choose a company"
+              }
               data-company-switch=""
             >
               {current ? (
-                <CompanyMark company={current} />
+                <CompanyMark company={railMark(current, ws.currentWorkspace)} />
               ) : (
                 <span className="flex size-8 items-center justify-center rounded-lg border border-dashed">
                   <Icon name="plus" />
@@ -493,7 +592,11 @@ function PanelSwitcher({ title, ...p }: SwitcherProps & { title: string }) {
               <span className="grid min-w-0 flex-1 text-left leading-tight">
                 <span className="truncate text-base font-semibold" data-panel-title="">{title}</span>
                 <span className="truncate text-xs font-normal text-muted-foreground" data-company-name="">
-                  {current?.name ?? "No company yet"}
+                  {current
+                    ? ws.workspaces.length > 1 && ws.currentWorkspace?.name !== current.name
+                      ? `${current.name} · ${ws.currentWorkspace?.name ?? "All workspaces"}`
+                      : current.name
+                    : "No company yet"}
                 </span>
               </span>
               <Icon name="updown" className="ml-auto shrink-0 text-muted-foreground" />
@@ -526,7 +629,7 @@ function NavUser({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
-              className="justify-center p-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className={cn(RAIL_BUTTON, "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground")}
               aria-label="Your account"
               data-account=""
             >

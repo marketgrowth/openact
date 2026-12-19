@@ -1,0 +1,26 @@
+{
+  "name": "@openact/app-workspent",
+  "version": "0.1.0",
+  "description": "WorkSpent, OpenAct time tracking: Projects for client work with a timer, rates and client approval, and Shifts for PIN clock-in, schedules and payroll export.",
+  "license": "MPL-2.0",
+  "type": "module",
+  "exports": {
+    "./server": "./src/server/index.ts",
+    "./client": "./src/client/index.tsx"
+  },
+  "openact": {
+    "id": "workspent",
+    "name": "WorkSpent",
+    "server": "./src/server/index.ts",
+    "client": "./src/client/index.tsx",
+    "migrations": "./migrations",
+    "enabledByDefault": false,
+    "optionalApps": ["projects"]
+  },
+  "dependencies": {
+    "@openact/core": "0.2.0",
+    "@openact/ui": "0.2.0",
+    "hono": "^4.13.16",
+    "react": "^19.3.1"
+  }
+}

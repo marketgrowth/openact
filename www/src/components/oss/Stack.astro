@@ -1,0 +1,30 @@
+---
+// What OpenAct is built with. The list follows the "How it is built" table in README.md and docs/colophon.md.
+import Wrapper from "../ui/Wrapper.astro";
+const cells = [
+  ["Workers", "The runtime"],
+  ["Hono", "The API"],
+  ["React and Vite", "The web app"],
+  ["D1", "The database"],
+  ["R2", "The files"],
+  ["Durable Objects", "Live rooms"],
+  ["Vectorize", "Search by meaning"],
+  ["Resend", "Email"]
+];
+---
+<section aria-labelledby="stack-title">
+  <Wrapper class="py-24">
+    <h2 id="stack-title" class="text-center text-base text-foreground">
+      Built on Cloudflare.{" "}
+      <span class="text-muted-foreground">No new framework to learn.</span>
+    </h2>
+    <ul class="mt-12 grid grid-cols-2 gap-px border-y border-muted bg-muted md:grid-cols-4" role="list">
+      {cells.map(([name, job]) => (
+        <li class="flex aspect-video flex-col items-center justify-center bg-background text-center">
+          <span class="text-lg font-medium tracking-tight text-foreground">{name}</span>
+          <span class="mt-1 text-sm text-muted-foreground">{job}</span>
+        </li>
+      ))}
+    </ul>
+  </Wrapper>
+</section>

@@ -7,18 +7,18 @@
       "source": "local"
     },
     {
-      "id": "docs",
-      "path": "apps/docs",
+      "id": "cms",
+      "path": "apps/cms",
       "source": "local"
     },
     {
-      "id": "advisory",
-      "path": "apps/advisory",
+      "id": "library",
+      "path": "apps/library",
       "source": "local"
     },
     {
-      "id": "esign",
-      "path": "apps/esign",
+      "id": "workspent",
+      "path": "apps/workspent",
       "source": "local"
     }
   ]

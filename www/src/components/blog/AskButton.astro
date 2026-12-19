@@ -1,0 +1,15 @@
+---
+// The Ask button in the header on journal pages. src/scripts/ask.ts opens the panel (AskPanel.astro).
+import Icon from "../ui/Icon.astro";
+---
+<button
+  type="button"
+  data-ask-open
+  aria-label="Ask about the journal"
+  aria-controls="ask-panel"
+  aria-expanded="false"
+  title="Ask about the journal"
+  class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-foreground duration-300 hover:bg-muted"
+>
+  <Icon name="message-square" class="size-4" />
+</button>

@@ -1,0 +1,30 @@
+---
+// A short pointer to the paid plans, for a reader who needs more than the free core. The numbers match src/pricing.ts.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+import Button from "../ui/Button.astro";
+import { SITE_URL } from "../../site";
+const plans = [
+  { name: "Free", text: "The core, the UI kit and Projects. Open source. For everyone." },
+  { name: "Director", text: "Adds Docs, Advisory and eSign. One price for the whole company, with no seats." },
+  { name: "Producer", text: "We install OpenAct and build your first custom app with you." }
+];
+---
+<section id="plans" aria-labelledby="plans-title">
+  <Wrapper class="py-24">
+    <div class="grid grid-cols-1 gap-y-10 border-t border-muted pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-x-16">
+      <div>
+        <Heading id="plans-title" size="small" muted="They are separate from the open code.">Need more than the core?</Heading>
+        <Button href={`${SITE_URL}/pricing`} variant="muted" size="sm" class="mt-6 w-fit">See the plans</Button>
+      </div>
+      <dl class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        {plans.map((p) => (
+          <div>
+            <dt class="text-base font-medium text-foreground">{p.name}</dt>
+            <dd class="mt-2 text-sm text-muted-foreground">{p.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </Wrapper>
+</section>

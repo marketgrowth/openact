@@ -1,6 +1,6 @@
 # Colophon
 
-How OpenAct is made. OpenAct is an open source framework for agentic business apps on Cloudflare, with a Projects app for Kanban, Gantt and calendar views. MarketGrowth makes it and shares it under the Apache License 2.0.
+How OpenAct is made. OpenAct is an open source framework for agentic business apps on Cloudflare, with a Projects app for Kanban, Gantt and calendar views. MarketGrowth makes it and shares it under the Mozilla Public License 2.0.
 
 The app shows the same page at `/colophon`. It has no icon on the app rail, so open it by its address. Keep the two in step with `package.json` when versions change, and add a build log row for each new milestone.
 
@@ -15,6 +15,7 @@ The app shows the same page at `/colophon`. It has no icon on the app rail, so o
 | Calendar | A month view with start cards and deadline pills. Drag either to change the date. Phones get an agenda list. |
 | Tasks | Dates, phase, assignee, notes and files up to 25 MB. Web addresses in notes and descriptions show as links that open in a new tab. |
 | Pinned and Recent | Pin projects to the top of the panel. Recent shows the tasks you opened lately, and one click opens a task again. Both are yours only. |
+| Workspaces | A company splits its work into flat workspaces: brands, business units, locations or regions. Projects and Docs keep their work per workspace. |
 | Companies | One install holds many companies. Switch from the company mark at the top of the app rail. Each company has its own name, logo, people, email domain and AI defaults. |
 | Access | Project roles (owner, editor, viewer) and company roles (owner, admin, member, guest). Owners can make a project secret. People without access can ask for it. |
 | Permissions | Owners and admins turn apps on or off for their company, and choose what each role can do in each app. Apps declare their permissions, and the core checks them. |
@@ -25,7 +26,7 @@ The app shows the same page at `/colophon`. It has no icon on the app rail, so o
 | Note search | Owners can let the agent search task notes. It gets only short parts, with email addresses and phone numbers hidden. |
 | Sign-in | No passwords. People sign in with a 6-digit email code. |
 | Themes and phones | Light, dark, or follow the system. On a phone, the rail and the panel open as one sheet. |
-| Contribute | A public page at openact.ing/contribute. The heart on the app rail opens it in a new tab. People help build OpenAct by card (Stripe) or in USDC (x402). |
+| Contribute | A public page at openact.ing/contribute. The site owner opens it from Company settings > Contribute. People help build OpenAct by card (Stripe) or in USDC (x402). |
 | Keyboard | Ctrl+K or Cmd+K opens search. Ctrl+B or Cmd+B opens and closes the app panel. |
 
 ## Build log
@@ -78,7 +79,7 @@ AI features are optional helpers. Every request goes through one gateway.
 | Anthropic or OpenAI | Optional providers through AI Gateway, with your own API key. |
 | [AG-UI 1.0](https://docs.ag-ui.com) | The Agent-User Interaction protocol. The agent streams AG-UI events over Server-Sent Events, and approvals use AG-UI interrupts. Types come from `@ag-ui/core` 1.0.4. See [AG-UI](reference/ag-ui.md). |
 | Role-based agent access | The agent acts for the person and never exceeds their role. Owners set a per-role AI policy. Risky changes wait for approval, and every action is logged. |
-| [Jev](https://typesafe.ai/) by TypeSafe | Optional decision model for the topic check. It answers typed yes-or-no and choice questions about each request, and a truth table in code decides the route. Pinned to `jev-1.14.0`. |
+| [Jev](https://typesafe.ai/) by TypeSafe | Decision model for the topic check, with a key. It answers typed yes-or-no and choice questions about each request, and a truth table in code decides the route. Pinned to `jev-1.14.0`. The default is [Clef](https://developers.cloudflare.com/workers-ai/models/clef/), which answers the same questions on Workers AI with no key. |
 | Topic scope | A small, fast model checks each new request. It sends requests for other projects or new work to the right place and declines anything else. Default model: Llama 3.1 8B Instruct (`@cf/meta/llama-3.1-8b-instruct-fast`). |
 
 ## Sign-in and email
@@ -130,5 +131,5 @@ The shadcn/ui design system, with OpenAct's own colors for status, priority and 
 ## Source and license
 
 - Source: [github.com/marketgrowth/openact](https://github.com/marketgrowth/openact)
-- License: Apache License 2.0. Copyright 2026 MarketGrowth. See [LICENSE](https://github.com/marketgrowth/openact/blob/main/LICENSE) and [NOTICE](https://github.com/marketgrowth/openact/blob/main/NOTICE).
+- License: Mozilla Public License 2.0. Copyright 2026 MarketGrowth. See [Licensing](licensing.md), [LICENSE](https://github.com/marketgrowth/openact/blob/main/LICENSE) and [NOTICE](https://github.com/marketgrowth/openact/blob/main/NOTICE).
 - Maker: [MarketGrowth](https://marketgrowth.io)

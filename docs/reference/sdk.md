@@ -22,6 +22,26 @@ Every app has a `package.json` with an `openact` field. The `openact` script rea
 | `migrations` | No | A folder of numbered SQL files. The default is `./migrations`. |
 | `durableObjects` | No | Durable Object classes that the server file exports |
 | `enabledByDefault` | No | `false` makes each company turn the app on first. The default is `true`. |
+| `requiresApps` | No | App ids that must be installed too, such as `["projects"]`. Sync stops without them. |
+| `optionalApps` | No | App ids that your app uses when they are there. See [Use another app when it is there](../apps.md#use-another-app-when-it-is-there). |
+| `requiresCore` | No | The oldest core version that the app works with, such as `"0.2.0"`. Sync stops when the core is older. |
+| `testedCore` | No | The newest core version that the app was tested with, such as `"0.3"`. Sync warns when the core is newer. |
+| `plan` | No | `"director"` or `"producer"`. Makes the app a paid app. Only official MarketGrowth apps use it. See [Plans](../plans.md). |
+| `released` | For paid apps | The day this version was released, as `YYYY-MM-DD`. When a license key ends, versions released on or before its last day keep working. See [When a plan ends](../plans.md#when-a-plan-ends). |
+
+`npm run sync` also checks the Durable Object bindings and migrations in `wrangler.jsonc`. See [Durable Objects](../apps.md#durable-objects).
+
+### Install sources
+
+| Source | Example |
+| --- | --- |
+| An app id from the directory | `npm run openact -- add contacts` |
+| A GitHub repository with one app at the top | `npm run openact -- add github:owner/repo` |
+| One app in a GitHub repository with several apps | `npm run openact -- add github:owner/repo/apps/crm` |
+| A tag or branch | Add `#v1.2.0` to either GitHub form |
+| A folder on this computer | `npm run openact -- add ./path/to/app` |
+
+Private repositories work when git can sign in to GitHub on the computer that runs the command.
 
 ## Server: `@openact/core/server`
 
@@ -36,6 +56,7 @@ Every app has a `package.json` with an `openact` field. The `openact` script rea
 | `middleware` | `MiddlewareHandler<AppEnv>[]` | Runs on every API request, after the session is read |
 | `scheduled` | `(env, cron) => Promise<void>` | Runs on each cron trigger. `DAILY_CRON` is the daily schedule. |
 | `hooks` | `AppHooks` | Joins the core's sign-in and company events. See below. |
+| `tools` | `AgentTool[]` | Tools that AI agents can call over MCP when the site turns on agent access. See [Tools for AI agents](../apps.md#tools-for-ai-agents). |
 
 ### Hooks
 
@@ -60,7 +81,7 @@ Every app has a `package.json` with an `openact` field. The `openact` script rea
 | `requireAppOn(env, companyId, appId)` | Throws 403 `app_off` when the app is off in the company or for the whole site |
 | `siteAppOff(appId)` | `true` when a super admin turned the app off for the whole site. Call `loadSite(env)` first in routes outside `/api/`. |
 | `loadSite(env)` | Loads the site settings, such as the site app switches. `/api/` routes and the cron load them for you. |
-| `companyAppState(env, companyId)` | `enabled(appId)` and `roles(permission)` for one company, from one query |
+| `companyAppState(env, companyId)` | `enabled(appId)` and `roles(permission)` for one company, from one query. Also `locked`, `granted`, `fallback` and `blocked` for paid apps and site switches. |
 | `appOffError(appId)` | The `app_off` error, for your own access checks |
 | `companyRole(env, companyId, userId)` | The person's company role, or `null` |
 | `requireCompanyRole(env, companyId, userId, roles)` | Throws unless the person has one of the roles. Prefer `requirePermission()` in apps. |
@@ -117,9 +138,9 @@ Live messages carry only revision numbers and viewer names. Pages load the data 
 | `Mark` | A custom rail icon, such as a brand mark. Draw it with `currentColor`. |
 | `home` | Where the rail icon goes. Default: `/` for the first app with a home page, otherwise `/a/<id>` |
 | `ownsPath(path)` | Which paths belong to the app. Default: the home, `/a/<id>/...` and the app's routes |
-| `routes` | Pages: `{ pattern: RegExp, render: (match) => ReactNode }`. Start each page with `SiteHeader` and `PageBody`. |
+| `routes` | Pages: `{ path: "/a/<id>/item/:id", render: (params) => ReactNode }`. The older `{ pattern: RegExp, render: (match) => ReactNode }` still works. Start each page with `SiteHeader` and `PageBody`. Community apps must keep every page under `/a/<id>/`. Read [Pages and paths](../apps.md#pages-and-paths). |
 | `Home` | The page at `/`. The first app with a home page that is on owns it. |
-| `publicRoutes` | Pages that work without sign-in, by path |
+| `publicRoutes` | Pages that work without sign-in, by exact path. Community apps must use paths under `/a/<id>/`. |
 | `nav` | Items at the top of the app's panel (`main`), or icons at the bottom of the rail (`footer`) |
 | `SidebarSection` | Groups in the app's panel, such as Pinned, Projects and Recent |
 | `commands` | Dialogs: `{ id, label, icon, shortcut?, inSidebar?, Dialog }`. `shortcut: "k"` opens with Ctrl+K or Cmd+K. |
@@ -137,6 +158,7 @@ An app shows in the rail only when it has an `icon` or a `Mark`, and only in com
 | `useCan(permission)` | `true` when the person has the permission in the current company |
 | `useAppOn(appId)` | `true` when the app is on in the current company |
 | `usePath()` | The current path |
+| `useParams()` | The named parts of the current route, such as `{ id: "abc" }` for `/p/:id`. A missing optional part is `undefined`. |
 | `useLive(path, enabled, onRev)` | Opens a live room. Returns `connected` and `viewers`. |
 | `useToast()` | Shows a short message: `toast("Saved.")` |
 | `useCloseOnPhone()` | Closes the side panel on a phone after a person picks an item |
@@ -147,7 +169,9 @@ An app shows in the rail only when it has an `icon` or a `Mark`, and only in com
 | --- | --- |
 | `api(path, { method, body })` | Calls the API with the session cookie. Throws `ApiError` with the server's message. |
 | `errorText(error)` | A message to show for any error |
-| `navigate(to, replace?)`, `Link` | Moves between pages without a reload |
+| `navigate(to, replace?)`, `Link` | Moves between pages without a reload. A new page starts at the top. Back and Forward put the page back where it was scrolled. |
+| `Redirect` | Goes to another path when it shows, and replaces the current history entry: `<Redirect to="/a/<id>" />` |
+| `matchRoute(route, path)`, `compilePath(path)` | The route matcher that the shell uses, for tests and tools |
 | `SiteHeader`, `PageBody` | The page header and the padded page body |
 | `Icon`, `Avatar`, `CompanyMark`, `Logo` | Icons and marks |
 | `Modal`, `Field`, `Notice`, `ConfirmButton`, `LinkedText` | Common building blocks |

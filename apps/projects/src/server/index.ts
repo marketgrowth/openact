@@ -7,7 +7,7 @@ import { attachmentRoutes, columnRoutes, projectTaskRoutes, taskRoutes } from ".
 import { aiRoutes } from "./ai";
 import { aguiRoutes } from "./agui";
 import { processVectorOutbox, searchRoutes, vectorsEnabled } from "./search";
-import { PROJECT_ROOM, markProjectChanged } from "./data";
+import { PROJECT_ROOM, markProjectChanged, visibleProjectIds } from "./data";
 import { disconnectFromProject, liveRoutes, projectRevisions } from "./live";
 import { duplicateProjects } from "./duplicate";
 
@@ -71,6 +71,27 @@ async function acceptInvitations(env: Env, user: User): Promise<void> {
   await env.DB.batch(stmts);
 }
 
+/**
+ * The projects a person can see in a company, for other apps such as WorkSpent.
+ * It checks that the projects app is on, the person's roles and each project's visibility.
+ */
+async function visibleProjects(env: Env, companyId: string, userId: string): Promise<Array<{ id: string; name: string; color: string }>> {
+  const ids = await visibleProjectIds(env, companyId, userId);
+  if (!ids.length) return [];
+  const rows = await env.DB.prepare(`SELECT id, name, color FROM projects WHERE company_id = ? AND id IN (${ids.map(() => "?").join(", ")}) ORDER BY name COLLATE NOCASE`)
+    .bind(companyId, ...ids.map((p) => p.id))
+    .all<{ id: string; name: string; color: string }>();
+  return rows.results;
+}
+
+/** The tasks of a project. The caller checks first that the person can see the project. */
+async function projectTasks(env: Env, projectId: string): Promise<Array<{ id: string; title: string; done: boolean }>> {
+  const rows = await env.DB.prepare("SELECT id, title, status FROM tasks WHERE project_id = ? ORDER BY status = 'done', sort_order LIMIT 500")
+    .bind(projectId)
+    .all<{ id: string; title: string; status: string }>();
+  return rows.results.map((t) => ({ id: t.id, title: t.title, done: t.status === "done" }));
+}
+
 export default defineServerApp({
   id: "projects",
   name: "Projects",
@@ -87,6 +108,8 @@ export default defineServerApp({
       locked: ["owner", "admin"]
     }
   },
+  // Other apps call these with appService("projects", name). Read docs/apps.md.
+  services: { visibleProjects, projectTasks },
   routes: (api) => {
     api.route("/api/projects", liveRoutes);
     api.route("/api/projects", projectRoutes);
@@ -99,6 +122,40 @@ export default defineServerApp({
     api.route("/api/search", searchRoutes);
   },
   middleware: [indexAfterWrites],
+  // Tools for AI agents (MCP), when the site turns on agent access. Read-only for now.
+  tools: [
+    {
+      name: "projects_list",
+      title: "List projects",
+      description:
+        "Lists the projects that the person can see in the company, most recently changed first. Each item has the project id, name, the person's role in it and a link.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: { type: "string", description: "Only projects whose name contains this text.", maxLength: 100 },
+          limit: { type: "integer", description: "At most this many projects. Default 50.", minimum: 1, maximum: 200 }
+        },
+        additionalProperties: false
+      },
+      permission: "projects.browse",
+      readOnly: true,
+      run: async (ctx, input) => {
+        const query = typeof input.query === "string" ? input.query.trim().toLowerCase() : "";
+        const limit = typeof input.limit === "number" ? input.limit : 50;
+        const visible = await visibleProjectIds(ctx.env, ctx.companyId!, ctx.user!.id);
+        const projects = visible
+          .filter((p) => !query || p.name.toLowerCase().includes(query))
+          .slice(0, limit)
+          .map((p) => ({ id: p.id, name: p.name, role: p.role, url: `${ctx.origin}/p/${p.id}` }));
+        const text = projects.length
+          ? projects.map((p) => `- ${p.name} (${p.role}): ${p.url}`).join("\n")
+          : query
+            ? `No project name contains "${query}".`
+            : "There are no projects that you can see in this company.";
+        return { text, data: { projects } };
+      }
+    }
+  ],
   scheduled: async (env, cron) => {
     if (cron === DAILY_CRON) {
       // Approval requests that nobody answered.

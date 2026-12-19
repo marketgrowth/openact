@@ -5,23 +5,25 @@ import { api, errorText } from "../api";
 import { navigate, usePath } from "../router";
 import { Notice } from "../ui";
 import { useWorkspace } from "../workspace";
-import { ACCOUNT_SECTIONS, CONTRIBUTE_SECTION, SITE_SECTIONS, companySections, isAppSection, parseSettingsPath, settingsPath, type SettingsSection } from "../settings-paths";
+import { ACCOUNT_SECTIONS, CLIENTS_SECTION, CONTRIBUTE_SECTION, SITE_SECTIONS, companySections, parseSettingsPath, settingsPath, type SettingsSection } from "../settings-paths";
 import { PageBody, SiteHeader } from "./SiteHeader";
 import { CompanyMark } from "./Sidebar";
 import { GeneralTab, PeopleTab } from "./CompanyDialogs";
 import { AppsTab, PermissionsTab } from "./AppSettings";
-import { CompanyAiTab } from "./CompanyAi";
+import { CompanyAiTab, MyAiSection } from "./CompanyAi";
+import { WorkspacesTab } from "./Workspaces";
 import { SitePlan } from "./Plan";
 import { SiteSettingsSection, type SiteSection } from "./SiteSettings";
 import { SiteGrants } from "./SiteGrants";
 import { SiteDuplicate } from "./SiteDuplicate";
-import { ProfileSection, SecuritySection } from "./AccountSettings";
+import { SiteInviteCompany } from "./SiteInviteCompany";
+import { PartnerClientsTab, SitePartners } from "./Partners";
+import { ConnectedAgentsSection, ProfileSection, SecuritySection } from "./AccountSettings";
 
 /*
  * The Settings page. It fills the main content area, and the side panel lists its sections.
  * Company settings are for company owners and admins. Personal account settings are for everyone.
- * Site settings are for super admins. App settings, each app's own sections, are for company owners and admins.
- * The side panel lists them in that order.
+ * Site settings are for super admins. The side panel lists them in that order.
  * Each section has its own address, so the back button and links work, and the page keeps its place.
  */
 
@@ -48,7 +50,8 @@ export function SettingsPage({
   const current = ws.current;
   const manager = canManageCompany(current?.role ?? null);
   const where = parseSettingsPath(path);
-  const sections = companySections(apps);
+  // Clients shows on a partner host, for the partner company (docs/partners.md).
+  const sections = [...companySections(apps), CLIENTS_SECTION];
 
   // "/settings" alone opens the company settings for owners and admins, and the profile for everyone else.
   const start = manager ? settingsPath("company", "general") : settingsPath("account", "profile");
@@ -69,7 +72,15 @@ export function SettingsPage({
     if (!section) return <Missing />;
     return (
       <Shell title="Personal account" section={section}>
-        {section.id === "profile" ? <ProfileSection key={me.id} me={me} onMe={onMe} /> : <SecuritySection me={me} onMe={onMe} onSignOut={onSignOut} />}
+        {section.id === "profile" ? (
+          <ProfileSection key={me.id} me={me} onMe={onMe} />
+        ) : section.id === "ai" ? (
+          <MyAiSection key={me.id} />
+        ) : section.id === "agents" ? (
+          <ConnectedAgentsSection />
+        ) : (
+          <SecuritySection me={me} onMe={onMe} onSignOut={onSignOut} />
+        )}
       </Shell>
     );
   }
@@ -90,8 +101,12 @@ export function SettingsPage({
           <SiteGrants />
         ) : section.id === "plan" ? (
           <SitePlan />
+        ) : section.id === "invite-company" ? (
+          <SiteInviteCompany />
         ) : section.id === "companies" ? (
           <SiteDuplicate />
+        ) : section.id === "partners" ? (
+          <SitePartners />
         ) : (
           <SiteSettingsSection key={section.id} section={section.id as SiteSection} onSaved={onSite} />
         )}
@@ -114,25 +129,21 @@ export function SettingsPage({
 
   const section = sections.find((s) => s.id === id);
   if (!section) return <Missing />;
-  const title = groupTitle(section);
-  if (ws.companies === null) return <Loading title={title} />;
+  if (ws.companies === null) return <Loading title="Company settings" />;
   if (!current)
     return (
-      <Shell title={title} section={section}>
+      <Shell title="Company settings" section={section}>
         <Notice tone="info">You are not in a company yet. Create one from the company menu at the top of the side panel.</Notice>
       </Shell>
     );
   if (!manager)
     return (
-      <Shell title={title} section={section}>
+      <Shell title="Company settings" section={section}>
         <Notice tone="info">Only owners and admins of {current.name} can change its settings. Ask one of them for help.</Notice>
       </Shell>
     );
   return <CompanySection key={current.id} companyId={current.id} me={me} apps={apps} section={section} />;
 }
-
-/** The side panel group a company path belongs to: App settings for an app's section, else Company settings. */
-const groupTitle = (section: SettingsSection): string => (isAppSection(section) ? "App settings" : "Company settings");
 
 /** One company section. It loads the company once, and loads it again after a change. */
 function CompanySection({ companyId, me, apps, section }: { companyId: string; me: User; apps: readonly ClientApp[]; section: SettingsSection }) {
@@ -163,14 +174,16 @@ function CompanySection({ companyId, me, apps, section }: { companyId: string; m
   else if (!detail) body = <p className="text-sm text-muted-foreground">Loading…</p>;
   else if (section.id === "general") body = <GeneralTab key={detail.id} detail={detail} me={me} onChanged={changed} />;
   else if (section.id === "people") body = <PeopleTab detail={detail} me={me} onChanged={changed} />;
+  else if (section.id === "workspaces") body = <WorkspacesTab key={detail.id} company={detail} />;
   else if (section.id === "apps") body = <AppsTab companyId={companyId} />;
   else if (section.id === "permissions") body = <PermissionsTab companyId={companyId} />;
   else if (section.id === "ai") body = <CompanyAiTab companyId={companyId} />;
+  else if (section.id === "clients") body = <PartnerClientsTab companyId={companyId} />;
   else if (appTab) body = <appTab.Tab key={appTab.id} detail={detail} onChanged={changed} />;
 
   return (
     <Shell
-      title={groupTitle(section)}
+      title="Company settings"
       section={section}
       company={detail ?? undefined}
       count={section.id === "people" && detail ? detail.members.length : undefined}

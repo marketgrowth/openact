@@ -6,6 +6,7 @@
  *   npm run openact -- directory                     Shows the apps in the OpenAct app directory (directory/apps.json).
  *   npm run openact -- add <id>                      Installs an app from the directory by its id, such as "contacts".
  *   npm run openact -- add github:owner/repo[#ref]   Copies an app from GitHub into apps/<id> and installs it.
+ *   npm run openact -- add github:owner/repo/apps/x[#ref]  Copies one app from a repository that holds several apps.
  *   npm run openact -- add ./path/to/app            Copies an app from a folder on this computer, for example while you build it.
  *   npm run openact -- update <id>                   Copies the app again from where it came from.
  *   npm run openact -- remove <id>                   Removes the app from this OpenAct. Its tables stay in the database.
@@ -19,8 +20,15 @@
  *
  * "enabledByDefault": false makes each company turn the app on in Company settings before it shows.
  * "requiresApps": ["projects"] lists apps that must be installed too. "optionalApps" lists apps the app uses when they are there.
+ * "scope": "workspace" makes the app workspace-aware: it keeps its rows per workspace. Default: "company" (company-wide).
+ * "access": "own" tells core that a company member sees only the items they made or are part of in this app, such as a document they sign.
+ *   Owners and admins see everything. The app reads it with ownItemsOnly(). Default: "all".
  * "plan": "director" or "producer" makes the app a paid app. It is locked in companies without that plan.
- * Only official MarketGrowth apps use "plan". See https://docs.openact.app/plans.
+ * Only official MarketGrowth apps use "plan". See https://docs.openact.ing/plans.
+ * "released": "YYYY-MM-DD" is the day this version was released. A paid app needs it for the license fallback.
+ * "requiresCore": "0.2.0" is the oldest core version the app works with. Sync stops when the core is older.
+ * "testedCore": "0.3" is the newest core version the app was tested with. Sync warns when the core is newer.
+ * Each class in "durableObjects" needs a binding and a migration in wrangler.jsonc. Sync checks it.
  *
  * Like shadcn/ui, `add` copies the app's code into your repository. You own it, and you can read and change it.
  * `update` replaces the folder, so keep your own changes in git or send them to the app's authors.
@@ -30,14 +38,23 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
+import { checkSchema } from "./schema-check.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REGISTRY = join(ROOT, "openact.apps.json");
 const OUT = join(ROOT, ".openact");
 const CORE_MIGRATIONS = join(ROOT, "packages/core/migrations");
+const CORE_PACKAGE = join(ROOT, "packages/core/package.json");
+const WRANGLER = join(ROOT, "wrangler.jsonc");
+/** Durable Object classes that the core exports. The host exports them in src/worker.ts. */
+const CORE_DURABLE_OBJECTS = ["ProjectRoom"];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const VERSION = /^\d+\.\d+(\.\d+)?$/;
 const DIRECTORY = join(ROOT, "directory/apps.json");
 const ID = /^[a-z][a-z0-9-]{1,30}$/;
 const PAID_PLANS = ["director", "producer"];
+const SCOPES = ["company", "workspace"];
+const ACCESS = ["all", "own"];
 const PLAN_NAMES = { director: "Director", producer: "Producer" };
 
 const temps = [];
@@ -84,6 +101,29 @@ function checkReserved(m, fetched) {
   fail(`The id "${m.id}" is reserved for the official ${entry.name} app (${baseSource(entry.source)}). Give your app another id, such as "acme-${m.id}". You can keep "${entry.name}" as its name.`);
 }
 
+/**
+ * True when MarketGrowth reviewed the code at this source: an official app ("reserved") or a verified one ("reviewed")
+ * in the directory, fetched from the source that the directory lists. Read docs/security.md.
+ */
+function isReviewed(m, fetched) {
+  const entry = readDirectory().apps.find((a) => a.id === m.id);
+  return !!entry && (entry.reserved || entry.reviewed) && baseSource(fetched.source) === baseSource(entry.source);
+}
+
+/**
+ * Installed apps run with full access to the deploy: every company's data and the deploy's secrets.
+ * Until sandboxed apps ship, an app that nobody reviewed installs only with --trust. Your own folders (./path) are yours.
+ */
+function checkTrust(m, fetched) {
+  if (fetched.source.startsWith("path:") || isReviewed(m, fetched)) return;
+  const warning =
+    `"${m.name}" (${baseSource(fetched.source)}) is not reviewed. Until sandboxed apps ship, an app runs with full access: ` +
+    "the data of every company on this deploy, and the deploy's secrets.";
+  if (!FLAGS.has("--trust"))
+    fail(`${warning}\n  Install it only if you trust its author and read its code. Then run the command again with --trust.\n  Never use --trust on a deploy that hosts other people's companies. Read https://docs.openact.ing/security`);
+  console.warn(`openact: warning: ${warning} You chose to trust it.`);
+}
+
 /** Finds an app in the directory by its id. Returns its source. */
 function directorySource(id) {
   const entry = readDirectory().apps.find((a) => a.id === id);
@@ -106,19 +146,142 @@ function manifest(dir, label = relative(ROOT, dir)) {
     if (m[key] && !existsSync(join(dir, m[key]))) fail(`The app "${m.id}" lists ${key}: ${m[key]}, but that file does not exist.`);
   }
   if (m.enabledByDefault !== undefined && typeof m.enabledByDefault !== "boolean") fail(`The app "${m.id}" has "enabledByDefault": it must be true or false.`);
+  if (m.scope !== undefined && !SCOPES.includes(m.scope)) fail(`The app "${m.id}" has "scope": "${m.scope}". Use ${SCOPES.join(" or ")}.`);
+  if (m.access !== undefined && !ACCESS.includes(m.access)) fail(`The app "${m.id}" has "access": "${m.access}". Use ${ACCESS.join(" or ")}.`);
   if (m.plan !== undefined && !PAID_PLANS.includes(m.plan)) fail(`The app "${m.id}" has "plan": "${m.plan}". Use ${PAID_PLANS.join(" or ")}, or leave it out for a free app.`);
+  if (m.released !== undefined && (typeof m.released !== "string" || !DAY.test(m.released) || Number.isNaN(Date.parse(`${m.released}T00:00:00Z`))))
+    fail(`The app "${m.id}" has "released": "${m.released}". Use a day such as "2026-11-18".`);
+  for (const key of ["requiresCore", "testedCore"]) {
+    if (m[key] !== undefined && (typeof m[key] !== "string" || !VERSION.test(m[key])))
+      fail(`The app "${m.id}" has "${key}": "${m[key]}". Use a core version such as "0.2" or "0.2.0".`);
+  }
+  if (m.namingFrom !== undefined && (typeof m.namingFrom !== "string" || !/^\d{4}$/.test(m.namingFrom)))
+    fail(`The app "${m.id}" has "namingFrom": "${m.namingFrom}". Use the number of a migration, such as "0004".`);
   for (const key of ["requiresApps", "optionalApps"]) {
     if (m[key] !== undefined && (!Array.isArray(m[key]) || m[key].some((x) => typeof x !== "string" || !ID.test(x))))
       fail(`The app "${m.id}" has "${key}": it must be a list of app ids, such as ["projects"].`);
   }
   return {
     ...m,
+    version: typeof pkg.version === "string" ? pkg.version : undefined,
     name: m.name ?? m.id,
     durableObjects: m.durableObjects ?? [],
     enabledByDefault: m.enabledByDefault ?? true,
+    scope: m.scope ?? "company",
+    access: m.access ?? "all",
     requiresApps: m.requiresApps ?? [],
     optionalApps: m.optionalApps ?? []
   };
+}
+
+/** Compares two versions such as "0.2" and "0.2.1". Missing parts count as 0. */
+function compareVersions(a, b) {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/** The core version, from packages/core/package.json. */
+const coreVersion = () => JSON.parse(readFileSync(CORE_PACKAGE, "utf8")).version;
+
+/** Stops when an app needs a newer core. Warns when the core is newer than the app was tested with. */
+function checkCore(loaded) {
+  const core = coreVersion();
+  for (const a of loaded) {
+    if (a.requiresCore && compareVersions(core, a.requiresCore) < 0)
+      fail(`The app "${a.id}" needs OpenAct core ${a.requiresCore} or newer. This core is ${core}. Update OpenAct first, then sync again.`);
+    // "Tested up to 0.3" covers 0.3.x. Compare only the parts that the app gives.
+    if (a.testedCore) {
+      const parts = a.testedCore.split(".").length;
+      const coreCut = core.split(".").slice(0, parts).join(".");
+      if (compareVersions(coreCut, a.testedCore) > 0)
+        console.warn(`openact: warning: "${a.id}" was tested up to core ${a.testedCore}. This core is ${core}. Test the app, or get a newer version.`);
+    }
+  }
+}
+
+/** Removes // and /* *\/ comments from JSONC, but not from inside strings, and trailing commas. */
+function stripJsonc(text) {
+  let out = "";
+  let i = 0;
+  let inString = false;
+  while (i < text.length) {
+    const ch = text[i];
+    if (inString) {
+      out += ch;
+      if (ch === "\\") {
+        out += text[i + 1] ?? "";
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inString = false;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      i++;
+    } else if (ch === "/" && text[i + 1] === "/") {
+      while (i < text.length && text[i] !== "\n") i++;
+    } else if (ch === "/" && text[i + 1] === "*") {
+      i += 2;
+      while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i++;
+      i += 2;
+    } else {
+      out += ch;
+      i++;
+    }
+  }
+  return out.replace(/,(\s*[}\]])/g, "$1");
+}
+
+/**
+ * Checks that wrangler.jsonc binds every Durable Object class that the installed apps export, with a migration.
+ * A missing binding is a warning: the deploy works, and the app runs without the class or says what it needs.
+ * A binding without a migration, or a binding to a class that no app exports, breaks the deploy, so sync stops.
+ */
+function checkDurableObjects(loaded) {
+  if (!existsSync(WRANGLER)) return;
+  let config;
+  try {
+    config = JSON.parse(stripJsonc(readFileSync(WRANGLER, "utf8")));
+  } catch (e) {
+    console.warn(`openact: warning: could not read wrangler.jsonc to check Durable Objects (${e.message}).`);
+    return;
+  }
+  const bound = new Set((config.durable_objects?.bindings ?? []).map((b) => b.class_name));
+  const migrated = new Set(
+    (config.migrations ?? []).flatMap((m) => [...(m.new_sqlite_classes ?? []), ...(m.new_classes ?? []), ...(m.renamed_classes ?? []).map((r) => r.to)])
+  );
+  for (const m of config.migrations ?? []) for (const c of m.deleted_classes ?? []) migrated.delete(c);
+  const exported = new Set(CORE_DURABLE_OBJECTS);
+  for (const a of loaded) {
+    for (const cls of a.durableObjects) {
+      exported.add(cls);
+      // A class with no binding still deploys. The app works without it, or says what it needs.
+      if (!bound.has(cls))
+        console.warn(
+          `openact: warning: the app "${a.id}" has the Durable Object class ${cls}, but wrangler.jsonc does not bind it. Read the app's docs.\n` +
+            `  Add to "durable_objects.bindings": { "name": "<binding from the app's docs>", "class_name": "${cls}" }\n` +
+            `  Add to "migrations": { "tag": "<a new tag>", "new_sqlite_classes": ["${cls}"] }`
+        );
+    }
+  }
+  for (const cls of bound) {
+    // A binding with no migration fails the deploy.
+    if (!migrated.has(cls))
+      fail(`wrangler.jsonc binds the Durable Object class ${cls}, but no migration creates it.\n  Add to "migrations": { "tag": "<a new tag>", "new_sqlite_classes": ["${cls}"] }`);
+    if (!exported.has(cls))
+      fail(
+        `wrangler.jsonc binds the Durable Object class ${cls}, but no installed app exports it, so the deploy would fail.\n` +
+          `  Install the app that has it, or remove the binding. If the class was created before, removing it needs a "deleted_classes" migration, which deletes its stored data.`
+      );
+  }
 }
 
 /** A path for an import in a file inside .openact/. */
@@ -138,7 +301,7 @@ function checkPrimary(reg, loaded) {
   return id;
 }
 
-function sync() {
+async function sync() {
   const reg = readRegistry();
   const { apps } = reg;
   const seen = new Set();
@@ -150,7 +313,7 @@ function sync() {
     if (m.id !== entry.id) fail(`openact.apps.json says "${entry.id}", but ${entry.path}/package.json says "${m.id}".`);
     if (seen.has(m.id)) fail(`Two apps use the id "${m.id}".`);
     seen.add(m.id);
-    return { ...m, dir };
+    return { ...m, dir, trusted: entry.trusted };
   });
   for (const a of loaded) {
     for (const need of a.requiresApps) {
@@ -160,6 +323,8 @@ function sync() {
   }
 
   const primary = checkPrimary(reg, loaded);
+  checkCore(loaded);
+  checkDurableObjects(loaded);
 
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, "migrations"), { recursive: true });
@@ -173,7 +338,17 @@ function sync() {
       server.map((a, i) => `import app${i} from "${fromOut(join(a.dir, a.server))}";\n`).join("") +
       `\nexport const apps: ServerApp[] = [${server.map((_, i) => `app${i}`).join(", ")}];\n` +
       `\n/** Every installed app, also apps with only web code. */\nexport const catalog: AppInfo[] = ${JSON.stringify(
-        loaded.map((a) => ({ id: a.id, name: a.name, enabledByDefault: a.enabledByDefault, ...(a.plan ? { plan: a.plan } : {}) }))
+        loaded.map((a) => ({
+          id: a.id,
+          name: a.name,
+          enabledByDefault: a.enabledByDefault,
+          scope: a.scope,
+          ...(a.access === "own" ? { access: "own" } : {}),
+          ...(a.version ? { version: a.version } : {}),
+          ...(a.plan ? { plan: a.plan } : {}),
+          ...(a.plan && a.released ? { released: a.released } : {}),
+          ...(a.trusted === "manual" ? { reviewed: false } : {})
+        }))
       )};\n`
   );
   writeFileSync(
@@ -220,29 +395,59 @@ function sync() {
       count++;
     }
   }
+  // Run every migration on an empty database, and check new names against docs/naming.md.
+  let schema;
+  try {
+    schema = await checkSchema({
+      dir: join(OUT, "migrations"),
+      apps: loaded.map((a) => a.id),
+      strict: process.env.OPENACT_STRICT === "1",
+      namingFrom: Object.fromEntries(loaded.filter((a) => a.namingFrom).map((a) => [a.id, a.namingFrom]))
+    });
+  } catch (e) {
+    fail(e.message);
+  }
+  if (schema.skipped) console.warn(`openact: ${schema.skipped}`);
+  for (const w of schema.warnings) console.warn(`openact: naming: ${w}`);
   console.log(
     `openact: ${loaded.length} ${loaded.length === 1 ? "app" : "apps"} (${loaded.map((a) => a.id).join(", ") || "none"}), ${count} migrations` +
       (primary ? `, primary app "${primary}".` : ".")
   );
 }
 
-/** Copies an app from GitHub into a new temporary folder. Returns the folder. */
+/**
+ * Copies an app from GitHub into a new temporary folder. Returns the folder.
+ * github:owner/repo is an app at the top of the repository. github:owner/repo/apps/docs is one app in a repository with several.
+ */
 function fetchFromGitHub(source) {
-  const m = /^github:([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:#(.+))?$/.exec(source);
-  if (!m) fail(`Use github:owner/repo or github:owner/repo#tag. "${source}" does not match.`);
-  const [, owner, repo, ref] = m;
+  const m = /^github:([\w.-]+)\/([\w.-]+?)(?:\.git)?((?:\/[\w.-]+)*)(?:#(.+))?$/.exec(source);
+  if (!m) fail(`Use github:owner/repo, github:owner/repo/path/to/app or add #tag. "${source}" does not match.`);
+  const [, owner, repo, sub, ref] = m;
+  if (sub.split("/").some((part) => part === "." || part === "..")) fail(`The path in "${source}" must stay inside the repository.`);
   const tmp = mkdtempSync(join(tmpdir(), "openact-app-"));
   temps.push(tmp);
   const args = ["clone", "--depth", "1", ...(ref ? ["--branch", ref] : []), `https://github.com/${owner}/${repo}.git`, tmp];
   try {
     execFileSync("git", args, { stdio: ["ignore", "inherit", "inherit"] });
   } catch {
+    const paid = readDirectory().apps.find((a) => a.plan && baseSource(a.source) === `github:${owner}/${repo}${sub}`);
     fail(
-      `git could not copy ${owner}/${repo}${ref ? ` at ${ref}` : ""}. Check the name and the tag, and that git can sign in to GitHub for private repositories.`
+      paid
+        ? `git could not copy ${owner}/${repo}. ${paid.name} is a paid app in a private repository. Ask MarketGrowth for access with your license, then make sure git can sign in to GitHub on this computer. See https://docs.openact.ing/plans#get-the-director-apps`
+        : `git could not copy ${owner}/${repo}${ref ? ` at ${ref}` : ""}. Check the name and the tag, and that git can sign in to GitHub for private repositories.`
     );
   }
   rmSync(join(tmp, ".git"), { recursive: true, force: true });
-  return { dir: tmp, source: `github:${owner}/${repo}`, ref: ref ?? null, label: `${owner}/${repo}${ref ? `#${ref}` : ""}` };
+  const label = `${owner}/${repo}${sub}${ref ? `#${ref}` : ""}`;
+  if (!sub) return { dir: tmp, source: `github:${owner}/${repo}`, ref: ref ?? null, label };
+  // Keep only the app's folder.
+  const from = join(tmp, sub);
+  if (!existsSync(join(from, "package.json"))) fail(`${label} is not an app folder. It needs a package.json with an "openact" field.`);
+  const only = mkdtempSync(join(tmpdir(), "openact-app-"));
+  temps.push(only);
+  cpSync(from, only, { recursive: true });
+  rmSync(tmp, { recursive: true, force: true });
+  return { dir: only, source: `github:${owner}/${repo}${sub}`, ref: ref ?? null, label };
 }
 
 /** Copies an app from a folder on this computer into a new temporary folder. */
@@ -263,34 +468,39 @@ function fetchApp(source) {
   return isPath(source) ? fetchFromPath(source) : fetchFromGitHub(source);
 }
 
-function install(fetched, expectId) {
+async function install(fetched, expectId) {
   const m = manifest(fetched.dir, fetched.label);
   if (expectId && m.id !== expectId) fail(`The repository now holds the app "${m.id}", not "${expectId}".`);
   checkReserved(m, fetched);
+  checkTrust(m, fetched);
   const target = join(ROOT, "apps", m.id);
   rmSync(target, { recursive: true, force: true });
   cpSync(fetched.dir, target, { recursive: true });
   rmSync(fetched.dir, { recursive: true, force: true });
   const reg = readRegistry();
-  const entry = { id: m.id, path: `apps/${m.id}`, source: fetched.source, ...(fetched.ref ? { ref: fetched.ref } : {}) };
+  const reviewed = fetched.source.startsWith("path:") || isReviewed(m, fetched);
+  const entry = { id: m.id, path: `apps/${m.id}`, source: fetched.source, ...(fetched.ref ? { ref: fetched.ref } : {}), ...(reviewed ? {} : { trusted: "manual" }) };
   const i = reg.apps.findIndex((a) => a.id === m.id);
   if (i >= 0) reg.apps[i] = entry;
   else reg.apps.push(entry);
   writeRegistry(reg);
-  sync();
+  await sync();
   return m;
 }
 
-const [cmd, arg] = process.argv.slice(2);
+const FLAGS = new Set(process.argv.slice(2).filter((a) => a.startsWith("--")));
+const [cmd, arg] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 switch (cmd) {
   case "sync":
-    sync();
+    await sync();
     break;
   case "list": {
     const { apps, primary } = readRegistry();
     if (!apps.length) console.log("No apps are installed.");
     for (const a of apps)
-      console.log(`${a.id.padEnd(16)} ${a.path.padEnd(22)} ${a.source}${a.ref ? `#${a.ref}` : ""}${a.id === primary ? "  (primary)" : ""}`);
+      console.log(
+        `${a.id.padEnd(16)} ${a.path.padEnd(22)} ${a.source}${a.ref ? `#${a.ref}` : ""}${a.id === primary ? "  (primary)" : ""}${a.trusted === "manual" ? "  (not reviewed, full access)" : ""}`
+      );
     break;
   }
   case "directory": {
@@ -315,7 +525,7 @@ switch (cmd) {
       rmSync(fetched.dir, { recursive: true, force: true });
       fail(`An app with the id "${m.id}" is already installed. Use update to get a new version.`);
     }
-    install(fetched);
+    await install(fetched);
     console.log(`openact: added "${m.name}" in apps/${m.id}. Next: run npm install, then npm run deploy (or npm run dev).`);
     break;
   }
@@ -323,7 +533,9 @@ switch (cmd) {
     const entry = readRegistry().apps.find((a) => a.id === arg);
     if (!entry) fail(`No installed app has the id "${arg}". Run npm run openact -- list.`);
     if (entry.source === "local") fail(`"${arg}" is part of this repository. Change its code in ${entry.path} directly.`);
-    const m = install(fetchApp(`${entry.source}${entry.ref ? `#${entry.ref}` : ""}`), entry.id);
+    if (entry.source === "director")
+      fail(`"${arg}" is a Director app from the OpenAct store. Update it in the app: Settings > Site settings > Plan > Install or update apps.`);
+    const m = await install(fetchApp(`${entry.source}${entry.ref ? `#${entry.ref}` : ""}`), entry.id);
     console.log(`openact: updated "${m.name}". Next: run npm install, then npm run deploy (or npm run dev).`);
     break;
   }
@@ -335,7 +547,7 @@ switch (cmd) {
     if (reg.primary === arg) delete reg.primary;
     writeRegistry(reg);
     if (entry.source !== "local") rmSync(join(ROOT, entry.path), { recursive: true, force: true });
-    sync();
+    await sync();
     console.log(`openact: removed "${arg}". Its tables stay in the database, so you can add it again later without data loss.`);
     break;
   }
@@ -345,7 +557,7 @@ switch (cmd) {
     if (arg === "none") {
       delete reg.primary;
       writeRegistry(reg);
-      sync();
+      await sync();
       console.log("openact: no primary app. The app rail shows the apps in install order.");
       break;
     }
@@ -353,11 +565,13 @@ switch (cmd) {
     // Keep "primary" after "$comment" and before "apps", so the file reads in order.
     const { $comment, apps, ...rest } = reg;
     writeRegistry({ ...($comment ? { $comment } : {}), ...rest, primary: arg, apps });
-    sync();
+    await sync();
     console.log(`openact: "${arg}" is the primary app. Next: npm run deploy (or npm run dev).`);
     break;
   }
   default:
-    console.log("Usage: npm run openact -- list | directory | add <id> | add github:owner/repo[#ref] | add ./folder | update <id> | remove <id> | primary <id|none> | sync");
+    console.log(
+      "Usage: npm run openact -- list | directory | add <id> [--trust] | add github:owner/repo[/path][#ref] [--trust] | add ./folder | update <id> [--trust] | remove <id> | primary <id|none> | sync"
+    );
     if (cmd) process.exit(1);
 }

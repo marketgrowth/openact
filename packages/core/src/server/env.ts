@@ -29,14 +29,34 @@ export interface Env {
   TYPESAFE_MODEL?: string;
   /** Optional. Another base URL for the TypeSafe API, such as a gateway. */
   TYPESAFE_BASE_URL?: string;
+  /**
+   * The deploy's decision model: "typesafe" for Jev, or "cloudflare" for Clef. Empty means typesafe.
+   * Site settings > AI replaces it, and a company can replace that. See docs/decision-models.md.
+   */
+  DECISION_PROVIDER?: string;
+  /** A versioned decision model, such as jev-1.14.0 or @cf/cloudflare/clef-flash. Empty uses the first one listed. */
+  DECISION_MODEL?: string;
   AI_GATEWAY_ID?: string;
   CF_ACCOUNT_ID?: string;
+  /**
+   * "on" lets AI agents sign in with OAuth 2.1 and call the apps' tools at /mcp. Empty or "off": the agent
+   * routes answer 404. See docs/agent-access.md.
+   */
+  AGENT_ACCESS?: string;
+
+  /**
+   * Not a Worker setting. On a partner host (docs/partners.md), each request gets its own copy of env with the
+   * partner's name here, so appName(env) and the emails of that request show the partner.
+   */
+  PARTNER_NAME?: string;
 
   /** Plans: the Stripe Price ids of the annual Director and Producer prices. A plan is for sale when its price is set. */
   STRIPE_PRICE_DIRECTOR?: string;
   STRIPE_PRICE_PRODUCER?: string;
   /** Plans: an optional page or mailto link to ask about plans, such as for Producer. */
   PLANS_CONTACT_URL?: string;
+  /** The Director store. Empty uses https://on.openact.ing. */
+  OPENACT_STORE_URL?: string;
 
   // Secrets
   /** A self-hosted deploy's license key from MarketGrowth. It gives every company on the deploy its plan. */
@@ -54,5 +74,5 @@ export interface Env {
 
 export type AppEnv = {
   Bindings: Env;
-  Variables: { user: User | null };
+  Variables: { user: User | null; partner: import("./partners").Partner | null };
 };

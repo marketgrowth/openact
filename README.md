@@ -9,7 +9,7 @@ OpenAct is an open source platform on Cloudflare. It runs your marketing website
 - **Agents that know their limits.** The Projects agent acts for a person and never does more than their role allows. Risky changes wait for approval.
 - **Cloudflare from end to end.** Workers, D1, R2, Durable Objects, Vectorize and Workers AI, on your own account.
 
-MarketGrowth makes OpenAct and shares the core, the UI and the Projects app under the Apache License 2.0. Docs, Advisory and eSign are under the OpenAct Director License ([Docs](apps/docs/LICENSE), [Advisory](apps/advisory/LICENSE), [eSign](apps/esign/LICENSE)). Read about [plans](https://docs.openact.app/plans).
+MarketGrowth makes OpenAct. All the code in this repository is under the Mozilla Public License 2.0. Docs, Advisory and eSign are paid apps under the OpenAct Director License. They are not in this repository. A Director or Producer plan includes them. Read about [plans](https://docs.openact.ing/plans).
 
 Read the documentation at [docs.openact.app](https://docs.openact.app).
 
@@ -40,8 +40,9 @@ Read the documentation at [docs.openact.app](https://docs.openact.app).
 - **Search by words and by meaning.** Press Ctrl+K or Cmd+K to search every project you can see in the company. Search finds "Book the gala hall" when you type "venue". It uses [Vectorize](https://developers.cloudflare.com/vectorize/) and Workers AI embeddings, and falls back to words only when Vectorize is not set up. The task panel shows related tasks, and the agent can search big projects.
 - **Clickable links.** Web addresses in a project description or in task notes show as links that open in a new tab. OpenAct never fetches them. Only `http` and `https` links work.
 - **Note search, when owners allow it.** Owners can let the agent search task notes, for example for a contact or a location. The agent gets only a short part of each matching note, with email addresses and phone numbers hidden. The filter box on the board also searches notes.
-- **The agent stays on topic.** A quick check reads each new request first. With a TypeSafe key, [Jev](https://typesafe.ai/) answers typed questions about the request, and code makes the decision. A request for another project gets a link that opens it there. New work gets an offer to start a project for it. Anything else gets a short decline and does not use the main AI model.
+- **The agent stays on topic.** A quick check reads each new request first. A decision model, [Jev](https://typesafe.ai/) or [Clef](https://developers.cloudflare.com/workers-ai/models/clef/), answers typed questions about the request, and code makes the decision. Clef runs on Workers AI, so this works with no key at all. A request for another project gets a link that opens it there. New work gets an offer to start a project for it. Anything else gets a short decline and does not use the main AI model.
 - **AI tools.** Draft tasks from a goal, or write a status summary. All AI requests go through [Cloudflare AI Gateway](https://developers.cloudflare.com/ai-gateway/). Workers AI is the default, so you need no extra API key. Anthropic and OpenAI are optional. A company owner can also choose Claude with the company's own Anthropic API key, in Company settings.
+- **Agent access over MCP.** Turn on `AGENT_ACCESS`, and AI agents such as Claude can connect with OAuth 2.1 and use the tools of your apps at `/mcp`. An agent acts as one person in one company, never does more than their role allows, and needs the person's consent to change data. Read [docs/agent-access.md](docs/agent-access.md).
 - **Built on AG-UI.** The agent speaks [AG-UI](https://docs.ag-ui.com). Approvals use AG-UI interrupts, so any AG-UI client can connect.
 - **Themes.** Light, dark, or follow the system setting.
 - **Apps.** OpenAct is a core plus apps. The core gives every app sign-in, people, companies, roles, live updates and the web shell. Project management is the first app. Add more from GitHub with one command: `npm run openact -- add github:owner/repo`. See [docs/apps.md](docs/apps.md).
@@ -200,12 +201,15 @@ Set these under `vars` in `wrangler.jsonc`, or in the Cloudflare dashboard.
 | `AI_PROVIDER` | `workers-ai` | `workers-ai`, `anthropic` or `openai`. This is the deploy default. A company owner can choose Claude with their own key in Company settings. |
 | `AI_MODEL` | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | The model ID for the provider |
 | `AI_EMBED_MODEL` | `@cf/baai/bge-base-en-v1.5` | The Workers AI model for search embeddings. It must make 768-dimension vectors. |
-| `AI_SCOPE_MODEL` | (empty) | A small, fast model for the topic check. Empty uses `@cf/meta/llama-3.1-8b-instruct-fast`, `claude-haiku-5-5` or `gpt-4.1-mini`, by provider. |
+| `AI_SCOPE_MODEL` | (empty) | A small, fast model for the topic check. Empty uses `@cf/meta/llama-3.1-8b-instruct-fast`, `claude-haiku-5-5` or `gpt-6-luna`, by provider. |
 | `AI_GATEWAY_ID` | `openact` | The AI Gateway name. Empty turns the gateway off. |
 | `CF_ACCOUNT_ID` | empty | Your account ID. Needed for `anthropic` and `openai`. |
-| `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. |
+| `DECISION_PROVIDER` | `cloudflare` | The decision model for the topic check: `cloudflare` for Clef, or `typesafe` for Jev. Clef is the default because it needs no key. Site settings and a company can replace it. |
+| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `@cf/cloudflare/clef` or `jev-1.14.0` |
+| `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. `DECISION_MODEL` replaces it. |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` | Another URL for the TypeSafe API, such as a gateway |
 | `STRIPE_PRICE_DIRECTOR` | empty | Plans: the Stripe Price id of the annual Director price. Director is for sale when it and `STRIPE_SECRET_KEY` are set. |
+| `OPENACT_STORE_URL` | empty | The Director store that Site settings > Plan buys from and installs from. Empty uses `https://on.openact.ing`. |
 | `STRIPE_PRICE_PRODUCER` | empty | Plans: the Stripe Price id of the annual Producer price |
 | `PLANS_CONTACT_URL` | empty | Plans: a `https://` or `mailto:` link for questions, such as about Producer |
 
@@ -218,8 +222,8 @@ Set these secrets with `npx wrangler secret put NAME`:
 | `ANTHROPIC_API_KEY` | For `anthropic` | Anthropic API key, sent through AI Gateway |
 | `OPENAI_API_KEY` | For `openai` | OpenAI API key, sent through AI Gateway |
 | `AI_GATEWAY_TOKEN` | No | Needed only if your AI Gateway uses authentication |
-| `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. |
-| `OPENACT_LICENSE` | No | A license key from MarketGrowth. It gives every company on a self-hosted deploy its paid plan. |
+| `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. Clef needs no key. |
+| `OPENACT_LICENSE` | No | A license key from MarketGrowth. It gives every company on a self-hosted deploy its paid plan. Site settings > Plan can save the key instead. |
 | `STRIPE_SECRET_KEY` | No | Sells plans with Stripe, and takes card contributions |
 | `STRIPE_WEBHOOK_SECRET` | With plans | The signing secret of the Stripe webhook at `/api/billing/stripe-webhook` |
 | `ADVISORY_STRIPE_SECRET_KEY` | For Advisory payments | The Stripe secret key of the Connect platform that takes payments for advisors. Separate from `STRIPE_SECRET_KEY`. |
@@ -234,7 +238,7 @@ The first person to sign in can always make an account, even in `invite` mode. A
 3. When the code is correct, OpenAct sets a session cookie for 30 days. The cookie is `HttpOnly` and `SameSite=Lax`, and `Secure` on HTTPS.
 4. Pending project and company invitations for that email become memberships. If a company claimed the email's domain, the person joins it as a member.
 
-OpenAct stores only SHA-256 hashes of codes and session tokens. It limits code requests to 5 for each email in 15 minutes and 30 for each IP address in one hour. A daily cron job deletes old codes and sessions.
+OpenAct stores only SHA-256 hashes of codes and session tokens. Each code allows 5 wrong tries. It limits code requests to 5 for each email in 15 minutes and 30 for each IP address in one hour. After 25 wrong tries for one email in 24 hours, that email gets no new code until the oldest tries are 24 hours old. Each limit is checked in the same database statement that changes it, so requests sent at the same time cannot pass it together. A daily cron job deletes old codes and sessions.
 
 ## How it is built
 
@@ -266,7 +270,6 @@ apps/projects/         The projects app
   src/client/            Projects page, board, timeline, calendar, task panel, AI agent, search
   src/shared/            Project types, access rules, agent policy, AG-UI types
   migrations/            New database changes for this app
-apps/docs/             The docs app: a library of paper-size docs with folders, categories and tags, share links, print to PDF
 src/                   The host: the Worker entry, the web app entry and the colophon
 www/                   The website at openact.ing: Astro pages and their Worker, with the Contribute page and its payment routes
 openact.apps.json      The installed apps, in order
@@ -303,11 +306,13 @@ Each project agent helps with its own project. Before the agent works on a new m
 | New work that needs its own project | A card offers to create the project. Nothing is created until you click. |
 | Anything else | A short decline. The main AI model does not run. |
 
-### Jev makes the judgments, code makes the decision
+### The decision model makes the judgments, code makes the decision
 
-Set the `TYPESAFE_API_KEY` secret to run the check with [Jev](https://typesafe.ai/), TypeSafe's System One model. Jev does not write text. It answers typed questions with probabilities, such as "Is the message about this project?" (yes or no) or "Which of the other projects is it about?" (a choice). A truth table in `apps/projects/src/server/agent/scope-jev.ts` turns the answers into the route. It reads 0.7 or more as yes and 0.3 or less as no. Anything between is unsettled, and an unsettled request goes to the agent.
+A decision model does not write text. It answers typed questions with probabilities, such as "Is the message about this project?" (yes or no) or "Which of the other projects is it about?" (a choice). A truth table in `apps/projects/src/server/agent/scope-jev.ts` turns the answers into the route. With Jev it reads 0.7 or more as yes and 0.3 or less as no. Anything between is unsettled, and an unsettled request goes to the agent. Clef keeps a wider unsettled band, because its thresholds are not measured yet.
 
-Without a TypeSafe key, a small language model does the check through AI Gateway. Jev is faster and cheaper for this kind of yes-or-no work, and its answers come with probabilities that code can test. Jev cannot suggest a project name, so the person types it.
+Two models answer the same questions. [Clef](https://developers.cloudflare.com/workers-ai/models/clef/) is the default: it runs on the Workers AI binding this deploy already has, so nobody brings a key and a fresh deploy gets typed judgments with nothing to set up. The requests bill the Cloudflare account that runs the deploy. [Jev](https://typesafe.ai/) runs on the TypeSafe API: set the `TYPESAFE_API_KEY` secret and `DECISION_PROVIDER=typesafe`. A super admin picks one in Site settings, under AI, and a company owner can pick its own in Company settings. Thresholds are set per model and do not carry over, so check your results after you switch. Read [Decision models](docs/decision-models.md).
+
+Without a decision model, a small language model does the check through AI Gateway. A decision model is faster and cheaper for this kind of yes-or-no work, and its answers come with probabilities that code can test. It cannot suggest a project name, so the person types it.
 
 Owners set the scope (Strict or Relaxed) in **Project settings > Topic scope**. You can click **Keep it here** when the check sends a request away by mistake. Declined and routed requests appear in the activity log with a short topic, not the full message.
 
@@ -316,7 +321,7 @@ The check controls focus and cost. It is not a security control. Roles, the AI p
 ## What AI sees
 
 - **Search** sends each task's title and phase to the Workers AI embedding model. It sends notes too only when the project allows note search. Vectors are stored in one Vectorize namespace per company, and every result is checked again against the projects you can see.
-- **The topic check** (to Jev, or to the small model) sends your new message, the agent's last reply, the project name, description and columns, up to 40 task titles, and the names of your other projects.
+- **The topic check** (to the decision model, or to the small model) sends your new message, the agent's last reply, the project name, description and columns, up to 40 task titles, and the names of your other projects.
 - **The agent** sends your message, the earlier messages in the conversation, what you see now (view, date, open task, filter) and the task titles, columns, priorities, phases, dates, assignee names, and member names and roles. It does not send email addresses.
 - **Draft tasks** sends the goal you type, the start date and the phase names in the project.
 - **Status summary** sends task titles, statuses, priorities, phases, dates and the names of assignees.
@@ -344,12 +349,22 @@ To help build OpenAct, open [openact.ing/contribute](https://openact.ing/contrib
 | Director | Growing organizations | Everything in Free, plus Docs, Advisory and eSign. More paid apps will join it. |
 | Producer | Custom apps as a service | Everything in Director. We install and manage OpenAct, and we work with you to build your primary custom app. |
 
-Each paid plan has one annual price per company. A company owner buys a plan on the **Plan** page. A self-hosted deploy gets its plan from a license key in the `OPENACT_LICENSE` secret. Read [docs/plans.md](docs/plans.md).
+Each paid plan has one annual price. The owner of the site buys a plan in **Site settings > Plan**. A self-hosted deploy can buy Director and install its apps from the same page: the OpenAct store issues the license key, and commits the apps to the deploy's private repository. A key in the `OPENACT_LICENSE` secret still works. When a license key ends, the paid app versions you have keep working. Read [docs/plans.md](docs/plans.md).
 
 ## License
 
-The core (`packages/core`), the UI kit (`packages/ui`), the Projects app (`apps/projects`) and the examples are under the Apache License 2.0. See [LICENSE](LICENSE).
+OpenAct uses one license for each part. Read [LICENSING.md](LICENSING.md) for the full map.
 
-The Docs app (`apps/docs`) is under the [OpenAct Director License](apps/docs/LICENSE). You can read and change it, and run it for development and testing. Production use needs a Director or Producer plan. Versions of Docs released before November 10, 2026 stay under the Apache License 2.0.
+| Component | License |
+| --- | --- |
+| Core platform, SDK, MCP server and agent tools, public APIs, specifications and documentation | [Mozilla Public License 2.0](LICENSE) |
+| Starter apps (Projects, Library, WorkSpent, CMS) and examples | [Mozilla Public License 2.0](LICENSE) |
+| Premium apps and enterprise features | Proprietary. Not in this repository. |
+| Core under a commercial agreement | See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
+| Brand and trademarks | Owned by MarketGrowth. See [TRADEMARKS.md](TRADEMARKS.md) |
 
-See [NOTICE](NOTICE). Copyright 2026 MarketGrowth.
+The file [REUSE.toml](REUSE.toml) gives the license of every path. Versions that MarketGrowth released before December 2, 2026 stay under the license that they were released under. This includes the Apache License 2.0 for the SDK, the specifications and the starter apps.
+
+The paid apps (Docs, Advisory and eSign) are not in this repository. They are under the OpenAct Director License, in the private repository `marketgrowth/openact-director`. Earlier versions in this repository's history keep the license they were released under: Docs versions released before November 10, 2026 stay under the Apache License 2.0, and later versions stay under the OpenAct Director License.
+
+See [NOTICE](NOTICE). Copyright 2026 MarketGrowth. The [Terms of Service](https://docs.openact.ing/legal/terms-of-service) and the [Terms of Use](https://docs.openact.ing/legal/terms-of-use) cover the hosted services, the website and the demo.

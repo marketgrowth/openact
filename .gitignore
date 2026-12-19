@@ -14,3 +14,6 @@ docs/.vitepress/cache/
 
 # Astro
 .astro/
+
+# SBOM output (make it with npm run sbom)
+sbom/

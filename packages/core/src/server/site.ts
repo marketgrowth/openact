@@ -18,7 +18,9 @@ import {
   siteLogoUrl,
   type SiteSettings
 } from "../shared/site";
-import { HttpError, appName, nowIso, readJson, requireUser, text } from "./util";
+import { COMPANY_NAME_MAX, ENTITY_TYPES, ONBOARDING_KEY } from "../shared/onboarding";
+import { assertInviteBudget, mailInvitation, saveInvitation } from "./invitations";
+import { HttpError, appName, appUrl, isEmail, newId, normalizeEmail, nowIso, oneOf, readJson, requireUser, text } from "./util";
 import { getApps } from "./apps";
 import { CopyError, MAX_COMPANIES_PER_PERSON, duplicateCompany } from "./company-copy";
 import { setSiteState, siteState, type SiteState } from "./site-state";
@@ -28,6 +30,9 @@ import { cleanGrantEnd, grantActive, type GrantUser, type SiteGrants } from "../
 import { PLAN_IDS, cleanPlanDescription, isPlanId, planDescriptionKey, planIncludes, type PaidPlan, type PlanId } from "../shared/plans";
 import { deployLicense } from "./license";
 import { grantCeiling } from "./plans";
+import { readyProviders } from "./site-ai";
+import { deployDecision, siteDecisionSettings, cleanDecision } from "./decision";
+import { SITE_AI_MODELS, isSiteAiModel, isSiteAiProvider, type SiteAiSettings } from "../shared/ai";
 
 /*
  * Site settings: the app name, the logo, the sign-in page and the apps of this deploy.
@@ -58,6 +63,11 @@ export async function loadSite(env: Env, force = false): Promise<SiteState> {
     backgroundUpdatedAt: null,
     appsOff: [],
     planDescriptions: {},
+    aiProvider: "",
+    aiModel: "",
+    decisionProvider: "",
+    decisionModel: "",
+    onboardingOn: true,
     at: now
   };
   try {
@@ -78,6 +88,11 @@ export async function loadSite(env: Env, force = false): Promise<SiteState> {
       planDescriptions: Object.fromEntries(
         PLAN_IDS.map((id) => [id, m.get(planDescriptionKey(id)) ?? ""]).filter(([, v]) => v)
       ) as Partial<Record<PlanId, string>>,
+      aiProvider: m.get("ai_provider") ?? "",
+      aiModel: m.get("ai_model") ?? "",
+      decisionProvider: m.get("decision_provider") ?? "",
+      decisionModel: m.get("decision_model") ?? "",
+      onboardingOn: m.get(ONBOARDING_KEY) !== "0",
       at: now
     };
   } catch (e) {
@@ -131,9 +146,29 @@ function settings(c: Context<AppEnv>, s: SiteState): SiteSettings {
     logoUrl: siteLogo(s),
     issuesUrl: s.issuesUrl || null,
     canEdit,
+    onboardingEnabled: s.onboardingOn,
     signIn: { ...signInPage(s), customHeading: !!s.signInHeading },
-    // Only super admins need the app switches.
-    ...(canEdit ? { apps: getCatalog().map((a) => ({ id: a.id, name: a.name, enabled: !s.appsOff.includes(a.id) })) } : {})
+    // Only super admins need the app switches and the AI section.
+    ...(canEdit ? { apps: getCatalog().map((a) => ({ id: a.id, name: a.name, enabled: !s.appsOff.includes(a.id), ...(a.reviewed === false ? { reviewed: false } : {}) })) } : {}),
+    ...(canEdit ? { ai: siteAi(c, s) } : {})
+  };
+}
+
+/**
+ * Site settings > AI: the site-wide agent and the site-wide decision model.
+ * The deploy's API keys never come back. providersReady says which ones this deploy can reach.
+ */
+function siteAi(c: Context<AppEnv>, s: SiteState): SiteAiSettings {
+  const ready = readyProviders(c.env);
+  const saved = isSiteAiProvider(s.aiProvider) && ready.includes(s.aiProvider) ? s.aiProvider : null;
+  const envProvider = (c.env.AI_PROVIDER || "workers-ai").trim().toLowerCase();
+  const envModel = (c.env.AI_MODEL || "").trim() || (isSiteAiProvider(envProvider) ? SITE_AI_MODELS[envProvider][0].id : "");
+  return {
+    provider: saved ?? "default",
+    model: saved && isSiteAiModel(saved, s.aiModel) ? s.aiModel : null,
+    deployDefault: { provider: envProvider, model: envModel },
+    providersReady: ready,
+    decision: siteDecisionSettings(c.env, true)
   };
 }
 
@@ -171,6 +206,20 @@ siteRoutes.patch("/", async (c) => {
 });
 
 /**
+ * Turns onboarding on or off. Body: { enabled: boolean }
+ * On (the default): a new person with no company sets one up. Off: they use New company in the menu.
+ */
+siteRoutes.patch("/onboarding", async (c) => {
+  const user = requireSuperAdmin(c);
+  const body = await readJson(c);
+  if (typeof body.enabled !== "boolean") throw new HttpError(400, "Enabled must be true or false.");
+  await write(c.env, [
+    body.enabled ? c.env.DB.prepare("DELETE FROM site_settings WHERE key = ?").bind(ONBOARDING_KEY) : upsert(c.env, ONBOARDING_KEY, "0", user.id, nowIso())
+  ]);
+  return c.json(settings(c, await loadSite(c.env, true)));
+});
+
+/**
  * Saves the Submit issues link. Body: { issuesUrl }
  * The link opens in a new browser tab from an icon on the app rail. An empty link hides the icon.
  */
@@ -181,6 +230,46 @@ siteRoutes.patch("/issues", async (c) => {
   await write(c.env, [
     r.url ? upsert(c.env, "issues_url", r.url, user.id, nowIso()) : c.env.DB.prepare("DELETE FROM site_settings WHERE key = 'issues_url'")
   ]);
+  return c.json(settings(c, await loadSite(c.env, true)));
+});
+
+/**
+ * Saves the site-wide agent. Body: { provider, model }, or { provider: "default" } for the deploy default.
+ * Every company uses it until the company sets its own AI. A provider whose key this deploy does not have is refused,
+ * so a super admin cannot pick an AI that fails on the first request.
+ */
+siteRoutes.patch("/ai", async (c) => {
+  const user = requireSuperAdmin(c);
+  const body = await readJson(c);
+  if (body.provider === "default" || body.provider === null || body.provider === undefined || body.provider === "") {
+    await write(c.env, [c.env.DB.prepare("DELETE FROM site_settings WHERE key IN ('ai_provider', 'ai_model')")]);
+    return c.json(settings(c, await loadSite(c.env, true)));
+  }
+  if (!isSiteAiProvider(body.provider)) throw new HttpError(400, "Choose a provider from the list.");
+  if (!readyProviders(c.env).includes(body.provider))
+    throw new HttpError(400, `This deploy has no API key for ${body.provider}. Add the key to the Worker's secrets, then choose it here.`);
+  if (!isSiteAiModel(body.provider, body.model)) throw new HttpError(400, "Choose a model from the list.");
+  const iso = nowIso();
+  await write(c.env, [upsert(c.env, "ai_provider", body.provider, user.id, iso), upsert(c.env, "ai_model", body.model, user.id, iso)]);
+  return c.json(settings(c, await loadSite(c.env, true)));
+});
+
+/**
+ * Saves the site-wide decision model. Body: { provider, model }, or { provider: "default" } for the deploy default.
+ * A company that chose its own decision model keeps it. See docs/decision-models.md.
+ */
+siteRoutes.patch("/decision", async (c) => {
+  const user = requireSuperAdmin(c);
+  const body = await readJson(c);
+  const r = cleanDecision(body.provider, body.model);
+  if ("problem" in r) throw new HttpError(400, r.problem);
+  const iso = nowIso();
+  await write(
+    c.env,
+    r.choice
+      ? [upsert(c.env, "decision_provider", r.choice.provider, user.id, iso), upsert(c.env, "decision_model", r.choice.model, user.id, iso)]
+      : [c.env.DB.prepare("DELETE FROM site_settings WHERE key IN ('decision_provider', 'decision_model')")]
+  );
   return c.json(settings(c, await loadSite(c.env, true)));
 });
 
@@ -257,6 +346,31 @@ siteRoutes.get("/companies", async (c) => {
   );
   const total = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM companies").first<{ n: number }>();
   return c.json({ apps, total: total?.n ?? 0, companies: rows.results.map(siteCompany) } satisfies SiteCompanies);
+});
+
+/**
+ * Invites a client company (B2B). Body: { legalName, entityType, email }
+ * Makes the company with no people and an invitation for the owner. The person becomes the first owner when they accept.
+ * Declining removes the empty company.
+ */
+siteRoutes.post("/companies/invite", async (c) => {
+  const user = requireSuperAdmin(c);
+  const body = await readJson(c);
+  const legalName = text(body.legalName, "Official company name", { max: COMPANY_NAME_MAX, required: true });
+  const entityType = oneOf(body.entityType, "Company type", ENTITY_TYPES);
+  const email = normalizeEmail(body.email);
+  if (!isEmail(email)) throw new HttpError(400, "Type a valid email address.");
+  await assertInviteBudget(c.env, { invitedBy: user.id, level: "site" });
+  const id = newId();
+  const iso = nowIso();
+  await c.env.DB.prepare(
+    "INSERT INTO companies (id, name, legal_name, entity_type, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  )
+    .bind(id, legalName, legalName, entityType, user.id, iso, iso)
+    .run();
+  await saveInvitation(c.env, { companyId: id, email, role: "owner", level: "site", workspaceId: null, invitedBy: user.id });
+  mailInvitation(c.env, c.executionCtx, { to: email, companyName: legalName, inviterName: user.name, role: "owner", url: appUrl(c) });
+  return c.json({ ok: true, company: { id, name: legalName } }, 201);
 });
 
 /** Makes an app available or not available in one company. Body: { available: boolean } */

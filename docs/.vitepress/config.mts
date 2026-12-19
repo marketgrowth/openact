@@ -24,7 +24,7 @@ export default defineConfig({
     logo: { light: "/logo.svg", dark: "/logo-dark.svg", alt: "OpenAct" },
     siteTitle: "OpenAct",
     nav: [
-      { text: "Guide", link: "/getting-started", activeMatch: "^/(getting-started|companies|apps|permissions|docs-app|advisory-app|components|design-system|plans)" },
+      { text: "Guide", link: "/getting-started", activeMatch: "^/(getting-started|companies|onboarding|invitations|workspaces|partners|apps|permissions|agent-access|decision-models|docs-app|advisory-app|esign-app|cms-app|workspent-app|library-app|components|design-system|plans|security|naming)" },
       { text: "App directory", link: "/directory" },
       { text: "Reference", link: "/reference/sdk", activeMatch: "^/reference/" },
       { text: "Colophon", link: "/colophon" }
@@ -35,7 +35,12 @@ export default defineConfig({
         items: [
           { text: "Get started", link: "/getting-started" },
           { text: "Companies and access", link: "/companies" },
-          { text: "Plans", link: "/plans" }
+          { text: "Onboarding", link: "/onboarding" },
+          { text: "Invitations", link: "/invitations" },
+          { text: "Workspaces", link: "/workspaces" },
+          { text: "Partner domains", link: "/partners" },
+          { text: "Plans", link: "/plans" },
+          { text: "Security and company isolation", link: "/security" }
         ]
       },
       {
@@ -45,10 +50,16 @@ export default defineConfig({
           { text: "Docs (Director)", link: "/docs-app" },
           { text: "Advisory (Director)", link: "/advisory-app" },
           { text: "eSign (Director)", link: "/esign-app" },
+          { text: "CMS", link: "/cms-app" },
+          { text: "Library", link: "/library-app" },
+          { text: "WorkSpent", link: "/workspent-app" },
           { text: "Build an app", link: "/apps" },
+          { text: "Naming rules for data", link: "/naming" },
           { text: "Components", link: "/components" },
           { text: "Design system", link: "/design-system" },
-          { text: "Permissions", link: "/permissions" }
+          { text: "Permissions", link: "/permissions" },
+          { text: "Agent access (MCP)", link: "/agent-access" },
+          { text: "Decision models", link: "/decision-models" }
         ]
       },
       {
@@ -58,12 +69,25 @@ export default defineConfig({
           { text: "AG-UI agent protocol", link: "/reference/ag-ui" }
         ]
       },
+      {
+        text: "Legal",
+        items: [
+          { text: "Licensing", link: "/licensing" },
+          { text: "Code separation", link: "/code-separation" },
+          { text: "Software Bill of Materials", link: "/sbom" },
+          { text: "Terms of Service", link: "/legal/terms-of-service" },
+          { text: "Terms of Use", link: "/legal/terms-of-use" },
+          { text: "Trademark policy", link: "/legal/trademark-policy" },
+          { text: "Contributor License Agreement", link: "/legal/cla" },
+          { text: "Commercial license", link: "/legal/commercial-license" }
+        ]
+      },
       { text: "About", items: [{ text: "Contributions", link: "/contribute" }, { text: "Colophon", link: "/colophon" }] }
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/marketgrowth/openact" }],
     editLink: { pattern: "https://github.com/marketgrowth/openact/edit/main/docs/:path", text: "Edit this page on GitHub" },
     search: { provider: "local" },
     outline: { level: [2, 3], label: "On this page" },
-    footer: { message: "Apache License 2.0. Made by MarketGrowth.", copyright: "Copyright 2026 MarketGrowth" }
+    footer: { message: "Open source under the MPL 2.0. Made by MarketGrowth.", copyright: "Copyright 2026 MarketGrowth" }
   }
 });

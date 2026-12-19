@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ENTITY_TYPES, ENTITY_TYPE_LABELS, type EntityType } from "@openact/core/shared";
 import { COMPANY_ROLES, COMPANY_ROLE_HELP, COMPANY_ROLE_LABELS, type Company, type CompanyDetail, type CompanyRole, type User } from "@openact/core/shared";
 import { api, errorText } from "../api";
 import { navigate } from "../router";
@@ -9,6 +10,7 @@ import { Button } from "@openact/ui/components/button";
 import { Input } from "@openact/ui/components/input";
 import { Badge } from "@openact/ui/components/badge";
 import { Separator } from "@openact/ui/components/separator";
+import { Switch } from "@openact/ui/components/switch";
 import { NativeSelect, NativeSelectOption } from "@openact/ui/components/native-select";
 
 export function NewCompanyDialog({ onClose }: { onClose: () => void }) {
@@ -65,6 +67,8 @@ export function GeneralTab({ detail, me, onChanged }: { detail: CompanyDetail; m
   const toast = useToast();
   const [name, setName] = useState(detail.name);
   const [domain, setDomain] = useState(detail.emailDomain ?? "");
+  const [legalName, setLegalName] = useState(detail.legalName ?? "");
+  const [entityType, setEntityType] = useState<EntityType | "">(detail.entityType ?? "");
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const myDomain = me.email.split("@")[1] ?? "";
@@ -73,7 +77,7 @@ export function GeneralTab({ detail, me, onChanged }: { detail: CompanyDetail; m
     e.preventDefault();
     setBusy(true);
     try {
-      await api(`/api/companies/${detail.id}`, { method: "PATCH", body: { name, emailDomain: domain.trim() || null } });
+      await api(`/api/companies/${detail.id}`, { method: "PATCH", body: { name, legalName: legalName.trim() || null, entityType: entityType || null, emailDomain: domain.trim() || null } });
       toast("Company saved.");
       await onChanged();
     } catch (err) {
@@ -124,6 +128,19 @@ export function GeneralTab({ detail, me, onChanged }: { detail: CompanyDetail; m
       <form className="grid gap-5" onSubmit={save}>
         <Field label="Company name" htmlFor="cs-name">
           <Input id="cs-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field label="Official company name" htmlFor="cs-legal" help="The legal name, as it shows on your filings.">
+          <Input id="cs-legal" maxLength={80} value={legalName} onChange={(e) => setLegalName(e.target.value)} />
+        </Field>
+        <Field label="Company type" htmlFor="cs-type">
+          <NativeSelect id="cs-type" value={entityType} onChange={(e) => setEntityType(e.target.value as EntityType | "")}>
+            <NativeSelectOption value="">Not set</NativeSelectOption>
+            {ENTITY_TYPES.map((t) => (
+              <NativeSelectOption key={t} value={t}>
+                {ENTITY_TYPE_LABELS[t]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
         </Field>
         <Field label="Logo" help="PNG, JPEG or WebP, up to 1 MB. A square image looks best.">
           <div className="flex flex-wrap items-center gap-3">
@@ -245,8 +262,15 @@ function DeleteCompanyConfirm({ onDelete }: { onDelete: () => Promise<void> }) {
 export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me: User; onChanged: () => Promise<void> }) {
   const toast = useToast();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"member" | "admin">("member");
+  const [role, setRole] = useState<"member" | "admin" | "owner">("member");
   const [busy, setBusy] = useState(false);
+  const [workspaceId, setWorkspaceId] = useState("");
+  const [workspaces, setWorkspaces] = useState<Array<{ id: string; name: string; isDefault: boolean }>>([]);
+  useEffect(() => {
+    api<{ workspaces: Array<{ id: string; name: string; isDefault: boolean }> }>(`/api/companies/${detail.id}/workspaces`)
+      .then((r) => setWorkspaces(r.workspaces))
+      .catch(() => setWorkspaces([]));
+  }, [detail.id]);
   const isOwner = detail.role === "owner";
   const ownerCount = detail.members.filter((m) => m.role === "owner").length;
 
@@ -254,8 +278,8 @@ export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me
     e.preventDefault();
     setBusy(true);
     try {
-      const r = await api<{ added: "member" | "invitation" }>(`/api/companies/${detail.id}/members`, { body: { email, role } });
-      toast(r.added === "member" ? "Added. We sent them an email." : "Invitation sent. They join when they sign in.");
+      await api(`/api/companies/${detail.id}/members`, { body: { email, role, workspaceId: workspaceId || undefined } });
+      toast("Invitation sent. They join when they accept it.");
       setEmail("");
       await onChanged();
     } catch (err) {
@@ -297,11 +321,29 @@ export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me
 
   return (
     <div className="grid gap-6">
+      <div className="flex items-start gap-3 rounded-lg border p-3">
+        <Switch
+          id="member-invites"
+          checked={detail.memberInvites}
+          onCheckedChange={async (on) => {
+            try {
+              await api(`/api/companies/${detail.id}`, { method: "PATCH", body: { memberInvites: on } });
+              await onChanged();
+            } catch (err) {
+              toast(errorText(err));
+            }
+          }}
+        />
+        <label htmlFor="member-invites" className="grid gap-0.5 text-sm">
+          <span className="font-medium">Members can invite people</span>
+          <span className="text-muted-foreground">A member invites by email into a workspace they are in. The person joins as a member. Turn this off so only owners and admins invite.</span>
+        </label>
+      </div>
       <form className="grid gap-3" onSubmit={invite}>
         <div className="grid gap-1">
           <h3 className="text-sm font-medium">Invite people to the company</h3>
           <p className="text-sm text-muted-foreground">
-            Members see every project that is not secret. To share one project only, invite the person from that project's People tab. They join as a guest.
+            Members see every project that is not secret, in the workspaces they are in. To share one project only, invite the person from that project's People tab. They join as a guest.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -316,11 +358,27 @@ export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me
           />
           {/* Every native select fills its parent (see theme.css), so this div sets the role width. */}
           <div className="sm:w-36 sm:shrink-0">
-            <NativeSelect aria-label="Company role" value={role} onChange={(e) => setRole(e.target.value as "member" | "admin")}>
+            <NativeSelect aria-label="Company role" value={role} onChange={(e) => setRole(e.target.value as "member" | "admin" | "owner")}>
               <NativeSelectOption value="member">Member</NativeSelectOption>
               <NativeSelectOption value="admin">Admin</NativeSelectOption>
+              {/* Only owners can add owners. The server checks it too. */}
+              {isOwner && <NativeSelectOption value="owner">Owner</NativeSelectOption>}
             </NativeSelect>
           </div>
+          {workspaces.length > 1 && (
+            <div className="sm:w-44 sm:shrink-0">
+              <NativeSelect aria-label="Workspace" value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
+                <NativeSelectOption value="">Default workspace</NativeSelectOption>
+                {workspaces
+                  .filter((w) => !w.isDefault)
+                  .map((w) => (
+                    <NativeSelectOption key={w.id} value={w.id}>
+                      {w.name}
+                    </NativeSelectOption>
+                  ))}
+              </NativeSelect>
+            </div>
+          )}
           <Button type="submit" disabled={busy}>
             Invite
           </Button>
@@ -365,13 +423,15 @@ export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me
       </ul>
       {detail.invitations.length > 0 && (
         <div className="grid gap-2">
-          <h3 className="text-sm font-medium">Waiting to sign in</h3>
+          <h3 className="text-sm font-medium">Waiting to accept</h3>
           <ul className="divide-y rounded-lg border">
             {detail.invitations.map((i) => (
               <li key={i.id} className="flex items-center gap-3 px-3 py-2.5">
                 <span className="grid min-w-0 flex-1 leading-tight">
                   <span className="truncate text-sm font-medium">{i.email}</span>
-                  <span className="text-xs text-muted-foreground">Invited as {COMPANY_ROLE_LABELS[i.role].toLowerCase()}</span>
+                  <span className="text-xs text-muted-foreground">Invited as {COMPANY_ROLE_LABELS[i.role].toLowerCase()}
+                    {i.workspaceName ? ` in ${i.workspaceName}` : ""}. Expires {new Date(i.expiresAt).toLocaleDateString()}.
+                  </span>
                 </span>
                 <Button type="button" variant="ghost" size="sm" onClick={() => cancelInvite(i.id)}>
                   Cancel

@@ -21,12 +21,31 @@ export interface SettingsSection {
 export const COMPANY_SECTIONS: readonly SettingsSection[] = [
   { scope: "company", id: "general", label: "General", icon: "gear", description: "The company name, logo and email domain." },
   { scope: "company", id: "people", label: "People", icon: "users" },
+  {
+    scope: "company",
+    id: "workspaces",
+    label: "Workspaces",
+    icon: "layers",
+    description: "Split the company's work by brand, business unit, location or region. Workspace-aware apps, such as Projects and Docs, keep their work per workspace."
+  },
   { scope: "company", id: "apps", label: "Apps", icon: "apps" },
   { scope: "company", id: "permissions", label: "Permissions", icon: "shield" },
   { scope: "company", id: "ai", label: "AI provider", icon: "bot" }
 ];
 
-/** Contribute. Only the site owner (the super admin) sees it, in the foot of the Settings panel. It links to openact.ing/contribute. */
+/**
+ * Clients, in Company settings. It shows on a partner host (docs/partners.md), for the partner company's owners and
+ * admins: the client companies that they made on their host.
+ */
+export const CLIENTS_SECTION: SettingsSection = {
+  scope: "company",
+  id: "clients",
+  label: "Clients",
+  icon: "briefcase",
+  description: "The client companies that you made on your own domain. Each client sees only their own company."
+};
+
+/** Contribute, in Company settings. Only the site owner (the super admin) sees it. It links to openact.ing/contribute. */
 export const CONTRIBUTE_SECTION: SettingsSection = {
   scope: "company",
   id: "contribute",
@@ -37,12 +56,21 @@ export const CONTRIBUTE_SECTION: SettingsSection = {
 
 export const ACCOUNT_SECTIONS: readonly SettingsSection[] = [
   { scope: "account", id: "profile", label: "Profile", icon: "user", description: "Your name, your email and how the app looks for you." },
-  { scope: "account", id: "security", label: "Sign-in and security", icon: "shield", description: "Sign out, or delete your account." }
+  { scope: "account", id: "ai", label: "My AI", icon: "sparkle", description: "Use your own AI provider, model and API key." },
+  { scope: "account", id: "security", label: "Sign-in and security", icon: "shield", description: "Sign out, or delete your account." },
+  {
+    scope: "account",
+    id: "agents",
+    label: "Connected agents",
+    icon: "bot",
+    description: "AI agents that you allowed to act as you. Disconnect one to stop it at once."
+  }
 ];
 
 export const SITE_SECTIONS: readonly SettingsSection[] = [
   { scope: "site", id: "general", label: "Branding", icon: "image", description: "The app name, the logo and the Submit issues link that everyone on this site sees." },
   { scope: "site", id: "sign-in", label: "Sign-in page", icon: "signin", description: "The heading, credit, legal links and background of the sign-in page." },
+  { scope: "site", id: "onboarding", label: "Onboarding", icon: "users", description: "Ask a new person to set up their company when they first sign in." },
   {
     scope: "site",
     id: "apps",
@@ -52,10 +80,31 @@ export const SITE_SECTIONS: readonly SettingsSection[] = [
   },
   {
     scope: "site",
+    id: "ai",
+    label: "AI",
+    icon: "bot",
+    description: "The agent and the decision model that every company on this site uses until it chooses its own."
+  },
+  {
+    scope: "site",
+    id: "invite-company",
+    label: "Invite a company",
+    icon: "users",
+    description: "Invite a client company. You give its name and type and the email of its owner. The owner joins when they accept."
+  },
+  {
+    scope: "site",
     id: "companies",
     label: "Duplicate a company",
     icon: "copy",
     description: "Make a new company with a copy of another company's projects and docs. Use it to start a company from a template."
+  },
+  {
+    scope: "site",
+    id: "partners",
+    label: "Partner domains",
+    icon: "website",
+    description: "Give a partner, such as an agency, its own address for this site. Its clients see the partner's name and logo."
   },
   {
     scope: "site",

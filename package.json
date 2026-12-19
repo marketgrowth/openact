@@ -2,7 +2,7 @@
   "name": "openact",
   "version": "0.2.0",
   "description": "An open source framework for agentic business apps on Cloudflare Workers, D1, R2 and Durable Objects. It comes with a Projects app for Kanban, Gantt and calendar views.",
-  "license": "Apache-2.0 AND LicenseRef-OpenAct-Director",
+  "license": "MPL-2.0 AND MIT",
   "author": "MarketGrowth (https://marketgrowth.io)",
   "homepage": "https://github.com/marketgrowth/openact",
   "repository": {
@@ -22,7 +22,7 @@
     "build": "npm run sync && vite build",
     "preview": "npm run build && wrangler dev --local",
     "typecheck": "npm run sync && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.client.json --noEmit",
-    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test": "npm run sync --silent && node --experimental-strip-types --import ./test/harness/loader.mjs --test test/*.test.ts",
     "test:search": "node test/pipeline/search.mjs",
     "db:migrate:local": "npm run sync && wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "npm run sync && wrangler d1 migrations apply DB --remote",
@@ -30,8 +30,10 @@
     "deploy": "npm run db:migrate:remote && npm run search:setup && wrangler deploy",
     "openact": "node scripts/openact.mjs",
     "license": "node scripts/license.mjs",
+    "sbom": "node scripts/sbom.mjs",
     "design": "node scripts/design.mjs",
     "arc": "node scripts/arc.mjs",
+    "ai:check": "node --experimental-strip-types scripts/ai-check.ts",
     "sync": "node scripts/openact.mjs sync",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -88,8 +90,6 @@
     }
   },
   "dependencies": {
-    "@openact/app-docs": "0.1.0",
-    "@openact/app-esign": "0.1.0",
     "@openact/app-projects": "0.2.0",
     "@openact/core": "0.2.0",
     "@openact/ui": "0.2.0",

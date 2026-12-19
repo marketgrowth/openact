@@ -1,7 +1,6 @@
 import { lazy, useEffect } from "react";
 import { defineClientApp } from "@openact/ui";
 import { CONTRIBUTE_URL } from "../shared/contribute";
-import { DemoNotice } from "./DemoNotice";
 
 /* This deploy's own pages, outside any app: the colophon, and the old /contribute address. */
 
@@ -24,8 +23,7 @@ function ContributeMoved() {
 export const site = defineClientApp({
   id: "site",
   name: "OpenAct",
-  // The demo notice shows on every signed-in page (demo branch only).
-  Provider: DemoNotice,
+  // The colophon has no icon on the app rail. Its page still works at /colophon.
+  // Contribute is in Company settings, for the site owner only. It is not on the rail.
   publicRoutes: { "/contribute": ContributeMoved, "/colophon": Colophon }
-  // Contribute is in the foot of the Settings panel, for the site owner only. It is not on the rail.
 });

@@ -39,19 +39,6 @@ test("apps add company sections after the built-in ones", () => {
   assert.equal(companySections(apps).find((s) => s.id === "docs")?.icon, "doc");
 });
 
-test("app sections are listed apart from the company sections", () => {
-  const apps = [
-    { icon: "doc", companySettingsTabs: [{ id: "docs", label: "Docs" }, { id: "general", label: "Clash" }] },
-    { icon: "handshake", companySettingsTabs: [{ id: "advisory", label: "Advisory" }, { id: "docs", label: "Twice" }] }
-  ];
-  const tabs = appSections(apps);
-  assert.deepEqual(tabs.map((s) => s.id), ["docs", "advisory"]);
-  assert.equal(tabs.every((s) => s.scope === "company"), true);
-  assert.equal(tabs.every(isAppSection), true);
-  assert.equal(COMPANY_SECTIONS.some(isAppSection), false);
-  assert.equal(settingsPath(tabs[1].scope, tabs[1].id), "/settings/company/advisory");
-});
-
 test("the first site section is Branding, at the same path as before", async () => {
   const { SITE_SECTIONS } = await import("../packages/ui/src/settings-paths.ts");
   assert.equal(SITE_SECTIONS[0].id, "general");

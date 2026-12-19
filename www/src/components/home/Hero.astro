@@ -1,5 +1,5 @@
 ---
-// The home page hero. It has two versions for an A/B test: "a" and "b". Only the headline and the paragraph under it differ.
+// The home page hero. It has two versions for an A/B test: "a" and "b". Both show the same headline and first paragraph. Only the second paragraph differs.
 // The Worker picks the version for each visitor and keeps it in the oa_hero cookie (worker/ab.ts).
 // data-hero-variant tells src/scripts/track.ts which version a visitor saw, so every event carries it.
 // The art is the dithered globe from the Buio theme.
@@ -12,14 +12,15 @@ interface Props { variant?: "a" | "b" }
 const { variant = "a" } = Astro.props;
 const copy = {
   a: {
-    lines: ["Build your brand.", "Monetize your apps.", "Own everything."],
+    lines: ["The open source kit to build your vertical SaaS."],
     text: "Launch your marketing website and premium member experience on one open-source platform. Build custom apps with AI agents, monetize with Stripe, and run everything on your own Cloudflare account."
   },
   b: {
-    lines: ["Turn your brand", "into a digital business."],
+    lines: ["The open source kit to build your vertical SaaS."],
     text: "Go beyond a marketing website. Deliver premium experiences, launch custom apps, and generate revenue from one platform you own."
   }
 }[variant];
+const intro = "Use a solid foundation to start 'vibe-coding' your web app. It's open source and licensed for commercial use so you own what you build on top of it.";
 const checks = ["Website + premium apps", "AI-powered development", "Built-in monetization", "Full ownership"];
 ---
 <section class="relative overflow-hidden" data-track-location="hero" data-hero-variant={variant}>
@@ -32,7 +33,8 @@ const checks = ["Website + premium apps", "AI-powered development", "Built-in mo
       <h1 class="mt-6 text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-6xl">
         {copy.lines.map((line) => <span class="block">{line}</span>)}
       </h1>
-      <p class="mt-6 max-w-xl text-base text-muted-foreground">{copy.text}</p>
+      <p class="mt-6 max-w-xl text-base text-muted-foreground">{intro}</p>
+      <p class="mt-4 max-w-xl text-base text-muted-foreground">{copy.text}</p>
       <ul class="mt-8 grid grid-cols-1 gap-x-10 gap-y-3 text-sm text-foreground sm:grid-cols-2" role="list">
         {checks.map((c) => <li class="flex items-center gap-3"><Icon name="check" class="size-4 shrink-0 text-foreground" />{c}</li>)}
       </ul>
@@ -40,7 +42,7 @@ const checks = ["Website + premium apps", "AI-powered development", "Built-in mo
         <Button href={DEPLOY_URL} variant="accent" size="sm">Deploy to Cloudflare <Icon name="arrow-right" /></Button>
         <Button href={DEMO_URL} variant="muted" size="sm">Explore live demo</Button>
       </div>
-      <p class="mt-4 text-xs text-muted-foreground">Free open-source core. Apache 2.0 license. No per-seat licensing fees.</p>
+      <p class="mt-4 text-xs text-muted-foreground">Free open-source core. MPL 2.0 license. No per-seat licensing fees.</p>
     </div>
   </Wrapper>
 </section>

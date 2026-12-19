@@ -1,0 +1,33 @@
+---
+// What is in the repository. Each cell names a path, so a reader knows where to look.
+import Wrapper from "../ui/Wrapper.astro";
+import Heading from "../ui/Heading.astro";
+// The paths match AGENTS.md and LICENSING.md. Change them when those files change.
+const parts = [
+  { path: "packages/core", title: "The core", text: "Sign-in, sessions, companies, roles, live rooms, email and the app system. It is the package @openact/core." },
+  { path: "packages/ui", title: "The UI kit", text: "The web shell, the Arc and shadcn/ui components, and the Promptbook theme. It is the package @openact/ui." },
+  { path: "apps/projects", title: "Projects", text: "A board, a Gantt timeline and a calendar, with an AI agent and search. Every install has it." },
+  { path: "apps/*", title: "Starter apps", text: "Library, WorkSpent and CMS. Read them as models for your own app." },
+  { path: "examples/", title: "Examples", text: "Hello is the smallest complete app. Orbytt shows a second app beside Projects." },
+  { path: "docs/", title: "The docs", text: "The Markdown files that build docs.openact.ing. A change to how something works changes its page." },
+  { path: "www/", title: "The websites", text: "An Astro project. It builds openact.ing and this page." },
+  { path: "AGENTS.md", title: "Agent rules", text: "The rules that coding agents follow in this repository." }
+];
+---
+<section id="repository" aria-labelledby="repository-title">
+  <Wrapper class="py-24">
+    <div class="max-w-2xl">
+      <Heading id="repository-title" muted="Read it. Fork it. Ship it.">One repository for the whole platform.</Heading>
+      <p class="mt-6 text-base text-muted-foreground">The core never imports from an app. Each app stays in its own folder. You can find any part in seconds.</p>
+    </div>
+    <ul class="mt-16 grid grid-cols-1 gap-px border-y border-muted bg-muted sm:grid-cols-2 lg:grid-cols-4" role="list">
+      {parts.map((p) => (
+        <li class="flex flex-col bg-background p-6">
+          <span class="font-mono text-xs text-muted-foreground">{p.path}</span>
+          <h3 class="mt-6 text-base font-medium text-foreground">{p.title}</h3>
+          <p class="mt-2 text-sm text-muted-foreground">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+  </Wrapper>
+</section>
