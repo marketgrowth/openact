@@ -1,14 +1,18 @@
 /*
- * The scope check with Jev, TypeSafe's System One model.
+ * The scope check with a decision model: Jev (TypeSafe) or Clef (Cloudflare).
  *
- * Jev answers typed questions about the request. It makes the judgments.
+ * The model answers typed questions about the request. It makes the judgments.
  * The truth table in decideScope() makes the decision, in code, where it is visible and testable.
  *
+ * Both models take the same request, so the questions are written once here. Only the transport differs,
+ * and that lives in scope-run.ts.
+ *
  * All question wording, options and thresholds live in this file, so people can audit and edit them in one place.
- * Docs: https://docs.typesafe.ai
+ * Docs: https://docs.typesafe.ai and https://developers.cloudflare.com/workers-ai/models/clef/
  *
  * Pure module with type-only imports, so Node can unit test it.
  */
+import type { DecisionProvider } from "@openact/core/shared";
 import type { ScopeDecision, ScopeInput } from "./scope";
 
 /** Pinned, because the thresholds below were set for this release. Change it on purpose, then check the tests and the activity log. */
@@ -17,6 +21,26 @@ export const DEFAULT_JEV_MODEL = "jev-1.14.0";
 /** A Noul at or above YES reads as yes. At or below NO reads as no. Between them is unsettled, and unsettled never declines a request. */
 export const YES = 0.7;
 export const NO = 0.3;
+
+/**
+ * Thresholds for each decision model.
+ *
+ * A threshold does not carry over from one model to another. Two models can both be right about a request and still
+ * put the probability in different places, so a cutoff set for one reads the other wrong. YES and NO were measured
+ * for Jev.
+ *
+ * Clef is the deploy default, and its pair is not measured yet, so it keeps a wider unsettled band. Only one row of
+ * the truth table declines a request, and it needs two answers at or below the no cutoff. A lower cutoff makes that
+ * row harder to reach, so an unmeasured model errs toward row 7 and sends the request to the agent. A request the
+ * agent answers costs a little. A request wrongly called off topic tells the person their own work is off topic,
+ * which is worse. The yes cutoff stays, because a miss there also lands on row 7.
+ *
+ * Measure both on your own data before you trust them, and change only this map.
+ */
+export const THRESHOLDS: Record<DecisionProvider, { yes: number; no: number }> = {
+  typesafe: { yes: YES, no: NO },
+  cloudflare: { yes: YES, no: 0.2 }
+};
 
 /** Labels for off-topic requests in the activity log. The log never holds the message. */
 export const TOPICS: Record<string, string> = {
@@ -172,8 +196,7 @@ const noul = (a: JevAnswers, id: string): number | null => {
   const v = a[id]?.noul;
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 };
-const yes = (p: number | null) => p !== null && p >= YES;
-const no = (p: number | null) => p !== null && p <= NO;
+type Thresholds = { yes: number; no: number };
 
 /**
  * The truth table. Rows are checked in order, and the first match wins.
@@ -189,7 +212,9 @@ const no = (p: number | null) => p !== null && p <= NO;
  *
  * Row 7 means an unclear request goes to the agent, which still follows the scope rule in its instructions.
  */
-export function decideScope(answers: JevAnswers, options: ProjectOptions): ScopeDecision {
+export function decideScope(answers: JevAnswers, options: ProjectOptions, t: Thresholds = THRESHOLDS.typesafe): ScopeDecision {
+  const yes = (p: number | null) => p !== null && p >= t.yes;
+  const no = (p: number | null) => p !== null && p <= t.no;
   const current = noul(answers, "about_current_project");
   const work = noul(answers, "is_project_work");
 

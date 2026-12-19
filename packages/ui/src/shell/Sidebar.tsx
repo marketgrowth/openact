@@ -101,11 +101,22 @@ export function useCloseOnPhone(): () => void {
 /** A rail tooltip shows in both states, because the rail always shows only icons. */
 const railTip = (children: string) => ({ children, hidden: false });
 
+/*
+ * The classes every rail button needs.
+ *
+ * The rail is icon width in both states. The app panel beside it is what collapses, and collapsing it sets
+ * data-collapsible="icon" on the wrapper around both columns. SidebarMenuButton then forces size-8 and p-2 on every
+ * button under that wrapper, the rail's buttons included, which squeezed the 32px company logo and avatar into a
+ * 16px box. A plain p-0 cannot win, because the collapsed rule carries !important and a higher specificity.
+ * cn() merges with tailwind-merge and keeps the last padding utility, so naming the collapsed state here replaces it.
+ */
+const RAIL_BUTTON = "justify-center p-0 group-data-[collapsible=icon]:p-0!";
+
 /** One app icon in the rail. */
 function RailApp({ app, apps, active, onPick }: { app: ClientApp; apps: readonly ClientApp[]; active: boolean; onPick: () => void }) {
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild tooltip={railTip(app.name)} isActive={active} className="justify-center p-0" data-app={app.id}>
+      <SidebarMenuButton asChild tooltip={railTip(app.name)} isActive={active} className={RAIL_BUTTON} data-app={app.id}>
         <Link to={appHome(app, apps)} onClick={onPick} aria-label={app.name} aria-current={active ? "true" : undefined}>
           {app.Mark ? <app.Mark className="size-4" /> : <Icon name={app.icon!} />}
         </Link>
@@ -192,7 +203,7 @@ export function AppSidebar(p: AppSidebarProps) {
                     {rail.length > 0 && <RailDivider />}
                     <SidebarMenu>
                       <SidebarMenuItem>
-                        <SidebarMenuButton asChild tooltip={railTip("App directory")} isActive={onDirectory} className="justify-center p-0" data-app-directory="">
+                        <SidebarMenuButton asChild tooltip={railTip("App directory")} isActive={onDirectory} className={RAIL_BUTTON} data-app-directory="">
                           <Link to={APPS_PATH} onClick={done} aria-label="App directory" aria-current={onDirectory ? "page" : undefined}>
                             <Icon name="apps" />
                           </Link>
@@ -209,7 +220,7 @@ export function AppSidebar(p: AppSidebarProps) {
               {/* A super admin sets this link in Site settings > Branding. It sits above the app footer items. */}
               {p.issuesUrl && (
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip={railTip("Submit issues")} className="justify-center p-0" data-issues-link="">
+                  <SidebarMenuButton asChild tooltip={railTip("Submit issues")} className={RAIL_BUTTON} data-issues-link="">
                     <a href={p.issuesUrl} target="_blank" rel="noreferrer" onClick={done} aria-label="Submit issues (opens in a new tab)">
                       <Icon name="bug" />
                     </a>
@@ -223,7 +234,7 @@ export function AppSidebar(p: AppSidebarProps) {
               {footer.map((item) =>
                 isWebAddress(item.path) ? (
                   <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton asChild tooltip={railTip(item.label)} className="justify-center p-0">
+                    <SidebarMenuButton asChild tooltip={railTip(item.label)} className={RAIL_BUTTON}>
                       <a href={item.path} target="_blank" rel="noreferrer" onClick={done} aria-label={`${item.label} (opens in a new tab)`}>
                         <Icon name={item.icon} />
                       </a>
@@ -231,7 +242,7 @@ export function AppSidebar(p: AppSidebarProps) {
                   </SidebarMenuItem>
                 ) : (
                   <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton asChild tooltip={railTip(item.label)} isActive={path === item.path} className="justify-center p-0">
+                    <SidebarMenuButton asChild tooltip={railTip(item.label)} isActive={path === item.path} className={RAIL_BUTTON}>
                       <Link to={item.path} onClick={done} aria-label={item.label}>
                         <Icon name={item.icon} />
                       </Link>
@@ -240,7 +251,7 @@ export function AppSidebar(p: AppSidebarProps) {
                 )
               )}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={railTip("Settings")} isActive={onSettings} className="justify-center p-0" data-settings-link="">
+                <SidebarMenuButton asChild tooltip={railTip("Settings")} isActive={onSettings} className={RAIL_BUTTON} data-settings-link="">
                   <Link to={SETTINGS_PATH} onClick={done} aria-label="Settings" aria-current={onSettings ? "true" : undefined}>
                     <Icon name="gear" />
                   </Link>
@@ -536,7 +547,7 @@ function CompanySwitcher(p: SwitcherProps) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
-              className="justify-center p-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className={cn(RAIL_BUTTON, "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground")}
               aria-label={
                 current
                   ? `Company: ${current.name}${ws.workspaces.length > 1 ? `, ${ws.currentWorkspace?.name ?? "all workspaces"}` : ""}. Change company or workspace`
@@ -618,7 +629,7 @@ function NavUser({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
-              className="justify-center p-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className={cn(RAIL_BUTTON, "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground")}
               aria-label="Your account"
               data-account=""
             >

@@ -40,7 +40,7 @@ Read the documentation at [docs.openact.app](https://docs.openact.app).
 - **Search by words and by meaning.** Press Ctrl+K or Cmd+K to search every project you can see in the company. Search finds "Book the gala hall" when you type "venue". It uses [Vectorize](https://developers.cloudflare.com/vectorize/) and Workers AI embeddings, and falls back to words only when Vectorize is not set up. The task panel shows related tasks, and the agent can search big projects.
 - **Clickable links.** Web addresses in a project description or in task notes show as links that open in a new tab. OpenAct never fetches them. Only `http` and `https` links work.
 - **Note search, when owners allow it.** Owners can let the agent search task notes, for example for a contact or a location. The agent gets only a short part of each matching note, with email addresses and phone numbers hidden. The filter box on the board also searches notes.
-- **The agent stays on topic.** A quick check reads each new request first. With a TypeSafe key, [Jev](https://typesafe.ai/) answers typed questions about the request, and code makes the decision. A request for another project gets a link that opens it there. New work gets an offer to start a project for it. Anything else gets a short decline and does not use the main AI model.
+- **The agent stays on topic.** A quick check reads each new request first. A decision model, [Jev](https://typesafe.ai/) or [Clef](https://developers.cloudflare.com/workers-ai/models/clef/), answers typed questions about the request, and code makes the decision. Clef runs on Workers AI, so this works with no key at all. A request for another project gets a link that opens it there. New work gets an offer to start a project for it. Anything else gets a short decline and does not use the main AI model.
 - **AI tools.** Draft tasks from a goal, or write a status summary. All AI requests go through [Cloudflare AI Gateway](https://developers.cloudflare.com/ai-gateway/). Workers AI is the default, so you need no extra API key. Anthropic and OpenAI are optional. A company owner can also choose Claude with the company's own Anthropic API key, in Company settings.
 - **Agent access over MCP.** Turn on `AGENT_ACCESS`, and AI agents such as Claude can connect with OAuth 2.1 and use the tools of your apps at `/mcp`. An agent acts as one person in one company, never does more than their role allows, and needs the person's consent to change data. Read [docs/agent-access.md](docs/agent-access.md).
 - **Built on AG-UI.** The agent speaks [AG-UI](https://docs.ag-ui.com). Approvals use AG-UI interrupts, so any AG-UI client can connect.
@@ -204,7 +204,9 @@ Set these under `vars` in `wrangler.jsonc`, or in the Cloudflare dashboard.
 | `AI_SCOPE_MODEL` | (empty) | A small, fast model for the topic check. Empty uses `@cf/meta/llama-3.1-8b-instruct-fast`, `claude-haiku-5-5` or `gpt-6-luna`, by provider. |
 | `AI_GATEWAY_ID` | `openact` | The AI Gateway name. Empty turns the gateway off. |
 | `CF_ACCOUNT_ID` | empty | Your account ID. Needed for `anthropic` and `openai`. |
-| `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. |
+| `DECISION_PROVIDER` | `cloudflare` | The decision model for the topic check: `cloudflare` for Clef, or `typesafe` for Jev. Clef is the default because it needs no key. Site settings and a company can replace it. |
+| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `@cf/cloudflare/clef` or `jev-1.14.0` |
+| `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. `DECISION_MODEL` replaces it. |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` | Another URL for the TypeSafe API, such as a gateway |
 | `STRIPE_PRICE_DIRECTOR` | empty | Plans: the Stripe Price id of the annual Director price. Director is for sale when it and `STRIPE_SECRET_KEY` are set. |
 | `OPENACT_STORE_URL` | empty | The Director store that Site settings > Plan buys from and installs from. Empty uses `https://on.openact.ing`. |
@@ -220,7 +222,7 @@ Set these secrets with `npx wrangler secret put NAME`:
 | `ANTHROPIC_API_KEY` | For `anthropic` | Anthropic API key, sent through AI Gateway |
 | `OPENAI_API_KEY` | For `openai` | OpenAI API key, sent through AI Gateway |
 | `AI_GATEWAY_TOKEN` | No | Needed only if your AI Gateway uses authentication |
-| `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. |
+| `TYPESAFE_API_KEY` | No | Turns on Jev for the topic check. Get a key from TypeSafe. Clef needs no key. |
 | `OPENACT_LICENSE` | No | A license key from MarketGrowth. It gives every company on a self-hosted deploy its paid plan. Site settings > Plan can save the key instead. |
 | `STRIPE_SECRET_KEY` | No | Sells plans with Stripe, and takes card contributions |
 | `STRIPE_WEBHOOK_SECRET` | With plans | The signing secret of the Stripe webhook at `/api/billing/stripe-webhook` |
@@ -304,11 +306,13 @@ Each project agent helps with its own project. Before the agent works on a new m
 | New work that needs its own project | A card offers to create the project. Nothing is created until you click. |
 | Anything else | A short decline. The main AI model does not run. |
 
-### Jev makes the judgments, code makes the decision
+### The decision model makes the judgments, code makes the decision
 
-Set the `TYPESAFE_API_KEY` secret to run the check with [Jev](https://typesafe.ai/), TypeSafe's System One model. Jev does not write text. It answers typed questions with probabilities, such as "Is the message about this project?" (yes or no) or "Which of the other projects is it about?" (a choice). A truth table in `apps/projects/src/server/agent/scope-jev.ts` turns the answers into the route. It reads 0.7 or more as yes and 0.3 or less as no. Anything between is unsettled, and an unsettled request goes to the agent.
+A decision model does not write text. It answers typed questions with probabilities, such as "Is the message about this project?" (yes or no) or "Which of the other projects is it about?" (a choice). A truth table in `apps/projects/src/server/agent/scope-jev.ts` turns the answers into the route. With Jev it reads 0.7 or more as yes and 0.3 or less as no. Anything between is unsettled, and an unsettled request goes to the agent. Clef keeps a wider unsettled band, because its thresholds are not measured yet.
 
-Without a TypeSafe key, a small language model does the check through AI Gateway. Jev is faster and cheaper for this kind of yes-or-no work, and its answers come with probabilities that code can test. Jev cannot suggest a project name, so the person types it.
+Two models answer the same questions. [Clef](https://developers.cloudflare.com/workers-ai/models/clef/) is the default: it runs on the Workers AI binding this deploy already has, so nobody brings a key and a fresh deploy gets typed judgments with nothing to set up. The requests bill the Cloudflare account that runs the deploy. [Jev](https://typesafe.ai/) runs on the TypeSafe API: set the `TYPESAFE_API_KEY` secret and `DECISION_PROVIDER=typesafe`. A super admin picks one in Site settings, under AI, and a company owner can pick its own in Company settings. Thresholds are set per model and do not carry over, so check your results after you switch. Read [Decision models](docs/decision-models.md).
+
+Without a decision model, a small language model does the check through AI Gateway. A decision model is faster and cheaper for this kind of yes-or-no work, and its answers come with probabilities that code can test. It cannot suggest a project name, so the person types it.
 
 Owners set the scope (Strict or Relaxed) in **Project settings > Topic scope**. You can click **Keep it here** when the check sends a request away by mistake. Declined and routed requests appear in the activity log with a short topic, not the full message.
 
@@ -317,7 +321,7 @@ The check controls focus and cost. It is not a security control. Roles, the AI p
 ## What AI sees
 
 - **Search** sends each task's title and phase to the Workers AI embedding model. It sends notes too only when the project allows note search. Vectors are stored in one Vectorize namespace per company, and every result is checked again against the projects you can see.
-- **The topic check** (to Jev, or to the small model) sends your new message, the agent's last reply, the project name, description and columns, up to 40 task titles, and the names of your other projects.
+- **The topic check** (to the decision model, or to the small model) sends your new message, the agent's last reply, the project name, description and columns, up to 40 task titles, and the names of your other projects.
 - **The agent** sends your message, the earlier messages in the conversation, what you see now (view, date, open task, filter) and the task titles, columns, priorities, phases, dates, assignee names, and member names and roles. It does not send email addresses.
 - **Draft tasks** sends the goal you type, the start date and the phase names in the project.
 - **Status summary** sends task titles, statuses, priorities, phases, dates and the names of assignees.

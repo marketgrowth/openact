@@ -98,15 +98,35 @@ export interface CompanyAiSettings {
 
 /* Keys for other services, such as TypeSafe (Jev). Company settings, under AI provider. */
 
-export const COMPANY_KEY_SERVICES = ["typesafe"] as const;
+export const COMPANY_KEY_SERVICES = ["typesafe", "cloudflare"] as const;
 export type CompanyKeyService = (typeof COMPANY_KEY_SERVICES)[number];
 
-export const COMPANY_KEY_INFO: Record<CompanyKeyService, { label: string; use: string; url: string; name: string }> = {
+export interface CompanyKeyInfo {
+  label: string;
+  use: string;
+  /** Where to make the key. */
+  url: string;
+  name: string;
+  /** True when the service also needs the company's own Cloudflare account id. */
+  needsAccountId?: boolean;
+  /** True when the service still runs without a company key, on this site's own account. */
+  optional?: boolean;
+}
+
+export const COMPANY_KEY_INFO: Record<CompanyKeyService, CompanyKeyInfo> = {
   typesafe: {
     label: "TypeSafe (Jev)",
     use: "Jev is a judgment model. Apps use it for fast yes-or-no checks, such as whether a page answers a search.",
     url: "https://console.typesafe.ai/keys",
     name: "console.typesafe.ai"
+  },
+  cloudflare: {
+    label: "Cloudflare (Clef)",
+    use: "Clef is a judgment model on Workers AI. It answers the same typed questions as Jev. Without a key, it runs on this site's own Cloudflare account.",
+    url: "https://dash.cloudflare.com/profile/api-tokens",
+    name: "dash.cloudflare.com",
+    needsAccountId: true,
+    optional: true
   }
 };
 
@@ -130,12 +150,162 @@ export interface CompanyKeySettings {
     /** The last 4 characters of this company's own key, or null. */
     keyHint: string | null;
     keyBroken: boolean;
+    /** The company's own Cloudflare account id, for a service that needs one. Null when it is not set. */
+    accountId: string | null;
     /** Whose key runs now. "none": the service is off for this company. */
     source: "company" | "partner" | "deploy" | "none";
   }>;
+  /** The decision model of this company, with the choice it falls back to. */
+  decision: DecisionSettings;
   /** The partner's name, when the company belongs to a partner. */
   partnerName: string | null;
   canEdit: boolean;
+}
+
+/*
+ * Decision models (also called System One models).
+ * A decision model answers typed questions about a state and returns probabilities, never prose.
+ * Apps use one for fast judgments, such as whether a message is about the current project.
+ * The judgments come from the model. The decision stays in code, in a truth table the app can test.
+ *
+ * Order for each request: the company's choice, then the site's choice, then the deploy default.
+ */
+
+export const DECISION_PROVIDERS = ["typesafe", "cloudflare"] as const;
+export type DecisionProvider = (typeof DECISION_PROVIDERS)[number];
+
+export const DECISION_PROVIDER_LABELS: Record<DecisionProvider, string> = {
+  typesafe: "Jev (TypeSafe)",
+  cloudflare: "Clef (Cloudflare)"
+};
+
+/** The service key that each decision model needs. Clef runs without one, on this site's Cloudflare account. */
+export const DECISION_KEY_SERVICE: Record<DecisionProvider, CompanyKeyService> = {
+  typesafe: "typesafe",
+  cloudflare: "cloudflare"
+};
+
+/**
+ * The decision models people can choose, by provider. The first one is the recommended default.
+ * Jev runs on the TypeSafe API and needs a key. Clef runs on Workers AI, so it works on any deploy with no key.
+ *
+ * Clef leads the Cloudflare list, not the cheaper Clef-flash. Cloudflare's own figures put Clef-flash at 66.8 on
+ * CLINC150 with its out-of-scope class, against 97.4 for Clef, and telling an out-of-scope request from an in-scope
+ * one is the whole job of a scope check. The numbers are the vendor's own, so treat them as a starting point.
+ */
+export const DECISION_MODELS: Record<DecisionProvider, AiModelChoice[]> = {
+  typesafe: [
+    { id: "jev-1.14.0", label: "Jev 1.14", help: "The release the question wording and thresholds were set for. A good default." },
+    { id: "jev-1.16.0", label: "Jev 1.16", help: "TypeSafe supports this release until December 2028. Check your thresholds after you switch." }
+  ],
+  cloudflare: [
+    { id: "@cf/cloudflare/clef", label: "Clef", help: "Runs on this deploy's Cloudflare account. No key to add. The best of these at spotting an off-topic request." },
+    { id: "@cf/cloudflare/clef-flash", label: "Clef-flash", help: "About six times cheaper per token, and much weaker at spotting an off-topic request." },
+    { id: "@cf/cloudflare/clef-omni", label: "Clef-omni", help: "Reads audio and video as well as text and images. Use it only when an app sends those." }
+  ]
+};
+
+/** The Workers AI model selector that goes in the request body, such as "clef-flash". */
+export const clefSelector = (model: string) => model.replace(/^@cf\/cloudflare\//, "");
+
+/** What runs after the fallbacks, for labels in the web app. */
+export interface DecisionChoice {
+  provider: DecisionProvider;
+  model: string;
+  /** Whose choice it is. */
+  source: "company" | "site" | "default";
+}
+
+/** The decision model of a company or of the site. "default" means: use the next choice in the order. */
+export interface DecisionSettings {
+  provider: DecisionProvider | "default";
+  model: string | null;
+  /** What runs now, after the fallbacks. */
+  effective: DecisionChoice;
+  /** What "default" means here, as text, such as "Site choice (Clef-flash)". */
+  defaultLabel: string;
+  canEdit: boolean;
+}
+
+export function isDecisionProvider(v: unknown): v is DecisionProvider {
+  return typeof v === "string" && (DECISION_PROVIDERS as readonly string[]).includes(v);
+}
+
+export function isDecisionModel(provider: DecisionProvider, model: unknown): model is string {
+  return typeof model === "string" && DECISION_MODELS[provider].some((m) => m.id === model);
+}
+
+/** A readable name for a decision model id, such as "Clef-flash". Unknown ids come back as they are. */
+export function decisionModelLabel(model: string): string {
+  for (const list of Object.values(DECISION_MODELS)) {
+    const found = list.find((m) => m.id === model);
+    if (found) return found.label;
+  }
+  return model;
+}
+
+/** The provider that a decision model id belongs to, or null when no provider lists it. */
+export function decisionProviderOf(model: string): DecisionProvider | null {
+  for (const p of DECISION_PROVIDERS) if (DECISION_MODELS[p].some((m) => m.id === model)) return p;
+  return null;
+}
+
+/*
+ * The site-wide AI, in Site settings > AI.
+ * A super admin picks the agent that every company uses until the company picks its own.
+ * The deploy's own API keys stay in its secrets. The page only reports which providers have a key,
+ * so a super admin cannot choose a provider that this deploy cannot reach.
+ * Nothing set here means the deploy default from AI_PROVIDER, AI_MODEL and AI_SCOPE_MODEL.
+ */
+
+export const SITE_AI_PROVIDERS = ["workers-ai", "anthropic", "openai"] as const;
+export type SiteAiProvider = (typeof SITE_AI_PROVIDERS)[number];
+
+export const SITE_AI_PROVIDER_LABELS: Record<SiteAiProvider, string> = {
+  "workers-ai": "Workers AI (this Cloudflare account)",
+  anthropic: "Claude (Anthropic)",
+  openai: "GPT (OpenAI)"
+};
+
+/** Workers AI needs no key, because the deploy already has the AI binding. */
+export const SITE_AI_MODELS: Record<SiteAiProvider, AiModelChoice[]> = {
+  "workers-ai": [
+    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B Fast", help: "Runs on this deploy's Cloudflare account. No key to add. A good default." },
+    { id: "@cf/meta/llama-3.1-8b-instruct-fast", label: "Llama 3.1 8B Fast", help: "The fastest and lowest cost. It is weaker at tool use." }
+  ],
+  anthropic: COMPANY_AI_MODELS.anthropic,
+  openai: COMPANY_AI_MODELS.openai
+};
+
+export function isSiteAiProvider(v: unknown): v is SiteAiProvider {
+  return typeof v === "string" && (SITE_AI_PROVIDERS as readonly string[]).includes(v);
+}
+
+export function isSiteAiModel(provider: SiteAiProvider, model: unknown): model is string {
+  return typeof model === "string" && SITE_AI_MODELS[provider].some((m) => m.id === model);
+}
+
+/** A readable name for any model id this app offers, site models included. */
+export function anyModelLabel(model: string): string {
+  for (const list of [...Object.values(SITE_AI_MODELS), ...Object.values(COMPANY_AI_MODELS)]) {
+    const found = list.find((m) => m.id === model);
+    if (found) return found.label;
+  }
+  return model;
+}
+
+/** GET /api/site, for super admins. The deploy's keys never come back, only whether each provider has one. */
+export interface SiteAiSettings {
+  /** The agent a super admin chose. "default" means the deploy default. */
+  provider: SiteAiProvider | "default";
+  /** The chosen model, or null with the deploy default. */
+  model: string | null;
+  /** The deploy default, so the page can say what "default" means. */
+  deployDefault: { provider: string; model: string };
+  /** The providers this deploy can reach. Workers AI is always one of them. A provider without a key is not offered. */
+  providersReady: SiteAiProvider[];
+  /** The decision model for the whole site. */
+  decision: DecisionSettings;
 }
 
 /** GET /api/me/ai. A person's own AI. The key never comes back, only its last 4 characters. */

@@ -24,6 +24,12 @@ export interface SiteState {
   appsOff: string[];
   /** Plan descriptions that a super admin set. A missing plan uses the default. */
   planDescriptions: Partial<Record<PlanId, string>>;
+  /** The site-wide agent a super admin chose, or "" for the deploy default from AI_PROVIDER and AI_MODEL. */
+  aiProvider: string;
+  aiModel: string;
+  /** The site-wide decision model a super admin chose, or "" for the deploy default. */
+  decisionProvider: string;
+  decisionModel: string;
   /** False when a super admin turned onboarding off. Onboarding is on by default. */
   onboardingOn: boolean;
   /** When this isolate read the settings, in milliseconds. */

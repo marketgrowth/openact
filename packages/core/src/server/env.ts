@@ -29,6 +29,13 @@ export interface Env {
   TYPESAFE_MODEL?: string;
   /** Optional. Another base URL for the TypeSafe API, such as a gateway. */
   TYPESAFE_BASE_URL?: string;
+  /**
+   * The deploy's decision model: "typesafe" for Jev, or "cloudflare" for Clef. Empty means typesafe.
+   * Site settings > AI replaces it, and a company can replace that. See docs/decision-models.md.
+   */
+  DECISION_PROVIDER?: string;
+  /** A versioned decision model, such as jev-1.14.0 or @cf/cloudflare/clef-flash. Empty uses the first one listed. */
+  DECISION_MODEL?: string;
   AI_GATEWAY_ID?: string;
   CF_ACCOUNT_ID?: string;
   /**

@@ -70,9 +70,14 @@ Every OpenAct app brings its own AI. The AI for each request comes from the firs
 1. **The person's own AI**, from **Settings > Personal account > My AI**, when the company allows personal keys. Read [Your own AI](#your-own-ai).
 2. **The company AI**, from **Company settings > AI provider**.
 3. **For a client company of a partner, the partner's AI.** A partner and its clients never get the deploy default: read [The partner brings its own AI](partners.md#the-partner-brings-its-own-ai).
-4. **The deploy default.** The person who runs the deploy sets it with `AI_PROVIDER` and `AI_MODEL`. Read [Settings](getting-started.md#settings). Without them, it is a free Workers AI model.
+4. **The site AI**, from **Site settings > AI**. A super admin picks the agent for every company that has not chosen one. Only providers whose key this deploy has are listed, so a choice here cannot fail on the first request.
+5. **The deploy default.** The person who runs the deploy sets it with `AI_PROVIDER` and `AI_MODEL`. Read [Settings](getting-started.md#settings). Without them, it is a free Workers AI model.
 
 A site owner can leave the deploy default as it is. Each company and each person can then choose their own.
+
+### The decision model
+
+Apps also use a decision model for fast typed judgments, such as whether a message is about the current project. It is a separate choice, in **Other services** on the same page, and a super admin sets the site's in **Site settings > AI**. Jev needs a TypeSafe key. Clef needs none, because it runs on this deploy's own Workers AI. Read [Decision models](decision-models.md).
 
 ### Providers and models
 

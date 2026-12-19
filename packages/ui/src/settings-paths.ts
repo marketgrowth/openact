@@ -79,6 +79,13 @@ export const SITE_SECTIONS: readonly SettingsSection[] = [
   },
   {
     scope: "site",
+    id: "ai",
+    label: "AI",
+    icon: "bot",
+    description: "The agent and the decision model that every company on this site uses until it chooses its own."
+  },
+  {
+    scope: "site",
     id: "invite-company",
     label: "Invite a company",
     icon: "users",

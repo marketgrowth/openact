@@ -7,6 +7,7 @@ import {
   COMPANY_AI_PROVIDER_LABELS,
   COMPANY_KEY_INFO,
   aiModelLabel,
+  type DecisionProvider,
   type CompanyAiProvider,
   type CompanyAiSettings,
   type CompanyKeySettings,
@@ -14,6 +15,7 @@ import {
 } from "@openact/core/shared";
 import { api, errorText } from "../api";
 import { ConfirmButton, Field, Notice, useToast } from "../ui";
+import { DecisionModelForm } from "./DecisionModel";
 import { Button } from "@openact/ui/components/button";
 import { Input } from "@openact/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@openact/ui/components/native-select";
@@ -298,12 +300,13 @@ export function CompanyAiTab({ companyId }: { companyId: string }) {
   );
 }
 
-/** Keys for other services, such as TypeSafe (Jev). Owners change them. Admins can only look. */
+/** The decision model and the keys for other services, such as TypeSafe (Jev). Owners change them. Admins can only look. */
 function CompanyKeysSection({ companyId }: { companyId: string }) {
   const toast = useToast();
   const [s, setS] = useState<CompanyKeySettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [account, setAccount] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
@@ -317,7 +320,8 @@ function CompanyKeysSection({ companyId }: { companyId: string }) {
     setBusy(service);
     try {
       const path = `/api/companies/${companyId}/keys/${service}`;
-      setS(await api<CompanyKeySettings>(path, remove ? { method: "DELETE" } : { method: "PUT", body: { apiKey: draft[service] ?? "" } }));
+      const body = { apiKey: draft[service] ?? "", accountId: account[service] ?? "" };
+      setS(await api<CompanyKeySettings>(path, remove ? { method: "DELETE" } : { method: "PUT", body }));
       setDraft((d) => ({ ...d, [service]: "" }));
       toast(remove ? "The key is deleted." : "The key is saved.");
     } catch (err) {
@@ -327,9 +331,19 @@ function CompanyKeysSection({ companyId }: { companyId: string }) {
     }
   };
 
+  const saveDecision = async (provider: DecisionProvider | null, model: string | null) => {
+    setS(await api<CompanyKeySettings>(`/api/companies/${companyId}/decision`, { method: "PUT", body: { provider: provider ?? "default", model } }));
+    toast(provider ? "The decision model is saved." : "This company follows the site's decision model now.");
+  };
+
   return (
     <div className="grid gap-4 border-t pt-6" data-company-keys="">
       <h3 className="text-sm font-medium">Other services</h3>
+      <DecisionModelForm
+        settings={s.decision}
+        help="Apps use it for fast yes-or-no checks, such as whether a message is about the current project. It answers typed questions, so it never writes text."
+        onSave={saveDecision}
+      />
       {s.keys.map((k) => {
         const info = COMPANY_KEY_INFO[k.service];
         const status =
@@ -338,7 +352,9 @@ function CompanyKeysSection({ companyId }: { companyId: string }) {
             : k.source === "partner"
               ? `On, with the key of ${s.partnerName}.`
               : k.source === "deploy"
-                ? "On, with this site's key."
+                ? info.optional
+                  ? "On, on this site's own Cloudflare account. Add a key to bill your account instead."
+                  : "On, with this site's key."
                 : "Off. Add a key to turn it on.";
         return (
           <div key={k.service} className="grid gap-3 rounded-md border p-3">
@@ -348,6 +364,23 @@ function CompanyKeysSection({ companyId }: { companyId: string }) {
               <span className="text-xs text-muted-foreground">{status}</span>
             </div>
             {k.keyBroken && <Notice tone="warn">This deploy cannot read the saved key. Paste the key again.</Notice>}
+            {s.canEdit && info.needsAccountId && (
+              <Field
+                label="Cloudflare account id"
+                htmlFor={`account-${k.service}`}
+                help="The account the key belongs to. Find it in the Cloudflare dashboard, in the URL or on the account home page."
+              >
+                <Input
+                  id={`account-${k.service}`}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={64}
+                  placeholder={k.accountId ?? "32 letters and numbers"}
+                  value={account[k.service] ?? k.accountId ?? ""}
+                  onChange={(e) => setAccount((a) => ({ ...a, [k.service]: e.target.value }))}
+                />
+              </Field>
+            )}
             {s.canEdit && (
               <form
                 className="flex flex-col gap-2 sm:flex-row"
@@ -367,7 +400,7 @@ function CompanyKeysSection({ companyId }: { companyId: string }) {
                   value={draft[k.service] ?? ""}
                   onChange={(e) => setDraft((d) => ({ ...d, [k.service]: e.target.value }))}
                 />
-                <Button type="submit" disabled={busy === k.service || !(draft[k.service] ?? "").trim()}>
+                <Button type="submit" disabled={busy === k.service || !(draft[k.service] ?? "").trim() || (!!info.needsAccountId && !(account[k.service] ?? k.accountId ?? "").trim())}>
                   Save
                 </Button>
                 {k.keyHint && (
