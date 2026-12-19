@@ -204,8 +204,8 @@ Set these under `vars` in `wrangler.jsonc`, or in the Cloudflare dashboard.
 | `AI_SCOPE_MODEL` | (empty) | A small, fast model for the topic check. Empty uses `@cf/meta/llama-3.1-8b-instruct-fast`, `claude-haiku-5-5` or `gpt-6-luna`, by provider. |
 | `AI_GATEWAY_ID` | `openact` | The AI Gateway name. Empty turns the gateway off. |
 | `CF_ACCOUNT_ID` | empty | Your account ID. Needed for `anthropic` and `openai`. |
-| `DECISION_PROVIDER` | `typesafe` | The decision model for the topic check: `typesafe` for Jev, or `cloudflare` for Clef. Site settings and a company can replace it. |
-| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `jev-1.14.0` or `@cf/cloudflare/clef-flash` |
+| `DECISION_PROVIDER` | `cloudflare` | The decision model for the topic check: `cloudflare` for Clef, or `typesafe` for Jev. Clef is the default because it needs no key. Site settings and a company can replace it. |
+| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `@cf/cloudflare/clef` or `jev-1.14.0` |
 | `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. `DECISION_MODEL` replaces it. |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` | Another URL for the TypeSafe API, such as a gateway |
 | `STRIPE_PRICE_DIRECTOR` | empty | Plans: the Stripe Price id of the annual Director price. Director is for sale when it and `STRIPE_SECRET_KEY` are set. |
@@ -308,9 +308,9 @@ Each project agent helps with its own project. Before the agent works on a new m
 
 ### The decision model makes the judgments, code makes the decision
 
-A decision model does not write text. It answers typed questions with probabilities, such as "Is the message about this project?" (yes or no) or "Which of the other projects is it about?" (a choice). A truth table in `apps/projects/src/server/agent/scope-jev.ts` turns the answers into the route. It reads 0.7 or more as yes and 0.3 or less as no. Anything between is unsettled, and an unsettled request goes to the agent.
+A decision model does not write text. It answers typed questions with probabilities, such as "Is the message about this project?" (yes or no) or "Which of the other projects is it about?" (a choice). A truth table in `apps/projects/src/server/agent/scope-jev.ts` turns the answers into the route. With Jev it reads 0.7 or more as yes and 0.3 or less as no. Anything between is unsettled, and an unsettled request goes to the agent. Clef keeps a wider unsettled band, because its thresholds are not measured yet.
 
-Two models answer the same questions. [Jev](https://typesafe.ai/) runs on the TypeSafe API: set the `TYPESAFE_API_KEY` secret. [Clef](https://developers.cloudflare.com/workers-ai/models/clef/) runs on Workers AI and needs no key, so a fresh deploy gets typed judgments with nothing to set up. A super admin picks one in Site settings, under AI, and a company owner can pick its own in Company settings. Thresholds are set per model and do not carry over, so check your results after you switch. Read [Decision models](docs/decision-models.md).
+Two models answer the same questions. [Clef](https://developers.cloudflare.com/workers-ai/models/clef/) is the default: it runs on the Workers AI binding this deploy already has, so nobody brings a key and a fresh deploy gets typed judgments with nothing to set up. The requests bill the Cloudflare account that runs the deploy. [Jev](https://typesafe.ai/) runs on the TypeSafe API: set the `TYPESAFE_API_KEY` secret and `DECISION_PROVIDER=typesafe`. A super admin picks one in Site settings, under AI, and a company owner can pick its own in Company settings. Thresholds are set per model and do not carry over, so check your results after you switch. Read [Decision models](docs/decision-models.md).
 
 Without a decision model, a small language model does the check through AI Gateway. A decision model is faster and cheaper for this kind of yes-or-no work, and its answers come with probabilities that code can test. It cannot suggest a project name, so the person types it.
 

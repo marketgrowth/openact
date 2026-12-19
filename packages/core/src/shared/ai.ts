@@ -187,7 +187,11 @@ export const DECISION_KEY_SERVICE: Record<DecisionProvider, CompanyKeyService> =
 
 /**
  * The decision models people can choose, by provider. The first one is the recommended default.
- * Jev runs on the TypeSafe API and needs a key. Clef runs on Workers AI, so it works on any deploy.
+ * Jev runs on the TypeSafe API and needs a key. Clef runs on Workers AI, so it works on any deploy with no key.
+ *
+ * Clef leads the Cloudflare list, not the cheaper Clef-flash. Cloudflare's own figures put Clef-flash at 66.8 on
+ * CLINC150 with its out-of-scope class, against 97.4 for Clef, and telling an out-of-scope request from an in-scope
+ * one is the whole job of a scope check. The numbers are the vendor's own, so treat them as a starting point.
  */
 export const DECISION_MODELS: Record<DecisionProvider, AiModelChoice[]> = {
   typesafe: [
@@ -195,8 +199,8 @@ export const DECISION_MODELS: Record<DecisionProvider, AiModelChoice[]> = {
     { id: "jev-1.16.0", label: "Jev 1.16", help: "TypeSafe supports this release until December 2028. Check your thresholds after you switch." }
   ],
   cloudflare: [
-    { id: "@cf/cloudflare/clef-flash", label: "Clef-flash", help: "The fastest and lowest cost. It is weaker at judging whether an answer is supported." },
-    { id: "@cf/cloudflare/clef", label: "Clef", help: "More accurate than Clef-flash, and about six times the cost per token." },
+    { id: "@cf/cloudflare/clef", label: "Clef", help: "Runs on this deploy's Cloudflare account. No key to add. The best of these at spotting an off-topic request." },
+    { id: "@cf/cloudflare/clef-flash", label: "Clef-flash", help: "About six times cheaper per token, and much weaker at spotting an off-topic request." },
     { id: "@cf/cloudflare/clef-omni", label: "Clef-omni", help: "Reads audio and video as well as text and images. Use it only when an app sends those." }
   ]
 };

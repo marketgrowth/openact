@@ -10,6 +10,7 @@ import {
   isDecisionProvider
 } from "../packages/core/src/shared/ai.ts";
 import { THRESHOLDS, buildJevRequest, decideScope, projectOptions } from "../apps/projects/src/server/agent/scope-jev.ts";
+import { decisionModel } from "../packages/core/src/server/decision.ts";
 import { makeDeploy } from "./harness/deploy.ts";
 
 /*
@@ -66,6 +67,15 @@ test("both models answer the same questions, so the request only changes its mod
   assert.equal(clef.model, "@cf/cloudflare/clef-flash");
 });
 
+test("the default model keeps a wider unsettled band, because its thresholds are not measured yet", () => {
+  assert.ok(THRESHOLDS.cloudflare.no < THRESHOLDS.typesafe.no, "A lower no cutoff makes a wrong decline harder to reach.");
+  const options = projectOptions([]);
+  // An answer that Jev's cutoff would call off topic goes to the agent under Clef's cutoff instead.
+  const answers = { about_current_project: { type: "noul", noul: 0.25 }, is_project_work: { type: "noul", noul: 0.25 } };
+  assert.equal(decideScope(answers, options, THRESHOLDS.typesafe).route, "off_topic");
+  assert.equal(decideScope(answers, options, THRESHOLDS.cloudflare).route, "project");
+});
+
 test("every provider has thresholds, and an unsettled answer never declines a request", () => {
   const options = projectOptions([]);
   for (const p of DECISION_PROVIDERS) {
@@ -95,19 +105,43 @@ async function siteOwner(d: ReturnType<typeof makeDeploy>) {
   return { root, companyId: String((made.json as { id?: string }).id ?? (made.json as { company?: { id: string } }).company?.id) };
 }
 
-test("with nothing set, the site and the company report the deploy default", async () => {
+test("with nothing set, the deploy default is Clef, so nobody has to bring a key", async () => {
   const d = makeDeploy({ SUPER_ADMIN_EMAILS: "root@deploy.test" });
   const { root, companyId } = await siteOwner(d);
   const site = await d.call(root, "GET", "/api/site");
-  const ai = (site.json as { ai: { decision: { provider: string; effective: { model: string; source: string } } } }).ai;
+  const ai = (site.json as { ai: { decision: { provider: string; effective: { model: string; provider: string; source: string } } } }).ai;
   assert.equal(ai.decision.provider, "default");
   assert.equal(ai.decision.effective.source, "default");
-  assert.equal(ai.decision.effective.model, "jev-1.14.0", "The deploy default is the first Jev model.");
+  assert.equal(ai.decision.effective.provider, "cloudflare");
+  assert.equal(ai.decision.effective.model, "@cf/cloudflare/clef", "Clef, not the cheaper Clef-flash: this check is out-of-scope detection.");
 
   const keys = await d.call(root, "GET", `/api/companies/${companyId}/keys`);
-  const company = (keys.json as { decision: { provider: string; effective: { source: string } } }).decision;
+  const company = (keys.json as { decision: { provider: string; effective: { source: string } }; keys: Array<{ service: string; keyHint: string | null; source: string }> }).decision;
   assert.equal(company.provider, "default");
   assert.equal(company.effective.source, "default");
+
+  // The point of the default: no key anywhere, and the model still runs on this deploy's own Workers AI.
+  const cf = (keys.json as { keys: Array<{ service: string; keyHint: string | null; source: string }> }).keys.find((k) => k.service === "cloudflare")!;
+  assert.equal(cf.keyHint, null, "No company key.");
+  assert.equal(cf.source, "deploy");
+  const picked = await decisionModel(d.env as never, companyId);
+  assert.ok(picked, "A deploy with no keys at all must still get a decision model.");
+  assert.equal(picked!.provider, "cloudflare");
+  assert.equal(picked!.key, null, "Clef on the binding sends no key.");
+  assert.equal(picked!.accountId, null);
+});
+
+test("Jev still needs a key, so a deploy that switches to it without one gets no model", async () => {
+  const d = makeDeploy({ SUPER_ADMIN_EMAILS: "root@deploy.test", DECISION_PROVIDER: "typesafe" });
+  const { companyId } = await siteOwner(d);
+  assert.equal(await decisionModel(d.env as never, companyId), null, "No TypeSafe key, so the app falls back to a small language model.");
+
+  const withKey = makeDeploy({ SUPER_ADMIN_EMAILS: "root@deploy.test", DECISION_PROVIDER: "typesafe", TYPESAFE_API_KEY: "ts-key-0123456789abcdef" });
+  const other = await siteOwner(withKey);
+  const picked = await decisionModel(withKey.env as never, other.companyId);
+  assert.equal(picked?.provider, "typesafe");
+  assert.equal(picked?.key, "ts-key-0123456789abcdef");
+  assert.equal(picked?.keySource, "deploy");
 });
 
 test("DECISION_PROVIDER and DECISION_MODEL set the deploy default", async () => {

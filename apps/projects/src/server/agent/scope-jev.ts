@@ -26,13 +26,20 @@ export const NO = 0.3;
  * Thresholds for each decision model.
  *
  * A threshold does not carry over from one model to another. Two models can both be right about a request and still
- * put the probability in different places, so a cutoff set for one reads the other wrong. These numbers were set for
- * Jev. Clef starts with the same pair because row 7 of the truth table sends anything unsettled to the agent, which
- * is the safe direction. Measure them on your own data before you trust them, and change only this map.
+ * put the probability in different places, so a cutoff set for one reads the other wrong. YES and NO were measured
+ * for Jev.
+ *
+ * Clef is the deploy default, and its pair is not measured yet, so it keeps a wider unsettled band. Only one row of
+ * the truth table declines a request, and it needs two answers at or below the no cutoff. A lower cutoff makes that
+ * row harder to reach, so an unmeasured model errs toward row 7 and sends the request to the agent. A request the
+ * agent answers costs a little. A request wrongly called off topic tells the person their own work is off topic,
+ * which is worse. The yes cutoff stays, because a miss there also lands on row 7.
+ *
+ * Measure both on your own data before you trust them, and change only this map.
  */
 export const THRESHOLDS: Record<DecisionProvider, { yes: number; no: number }> = {
   typesafe: { yes: YES, no: NO },
-  cloudflare: { yes: YES, no: NO }
+  cloudflare: { yes: YES, no: 0.2 }
 };
 
 /** Labels for off-topic requests in the activity log. The log never holds the message. */

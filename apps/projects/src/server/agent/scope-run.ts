@@ -8,8 +8,9 @@ import { THRESHOLDS, buildJevRequest, decideScope, type JevAnswers, type JevRequ
 /*
  * Runs the scope check with the best decider that is set up:
  *   1. A decision model, when one can run for this company. Typed answers, fast and low cost.
+ *      Clef (Cloudflare) is the default and needs no key: it runs on this deploy's own Workers AI binding, so a
+ *      fresh deploy gets typed judgments with nothing to set up.
  *      Jev (TypeSafe) needs a key: the company's, its partner's, or the TYPESAFE_API_KEY secret.
- *      Clef (Cloudflare) needs none: it runs on this deploy's own Workers AI binding, so it works on a fresh deploy.
  *      Which one runs comes from decisionModel() in the core: the company's choice, then the site's, then the deploy's.
  *   2. dev-scripted, for local tests without AI.
  *   3. A small language model through AI Gateway (AI_SCOPE_MODEL).

@@ -97,8 +97,8 @@ Set these under `vars` in `wrangler.jsonc`, or in the Cloudflare dashboard.
 | `AI_GATEWAY_ID` | `openact` | The AI Gateway name. Empty turns the gateway off. |
 | `CF_ACCOUNT_ID` | empty | Your account ID. Needed for `anthropic` and `openai`. |
 | `AGENT_ACCESS` | empty | `on` lets AI agents sign in with OAuth 2.1 and use the apps' tools over MCP at `/mcp`. Set `APP_URL` too. Read [Agent access](agent-access.md). |
-| `DECISION_PROVIDER` | `typesafe` | The decision model for the topic check: `typesafe` for Jev, or `cloudflare` for Clef. Site settings and a company can replace it. Read [Decision models](decision-models.md). |
-| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `jev-1.14.0` or `@cf/cloudflare/clef-flash` |
+| `DECISION_PROVIDER` | `cloudflare` | The decision model for the topic check: `cloudflare` for Clef, or `typesafe` for Jev. Clef is the default because it needs no key. Site settings and a company can replace it. Read [Decision models](decision-models.md). |
+| `DECISION_MODEL` | the first model of the provider | A versioned decision model, such as `@cf/cloudflare/clef` or `jev-1.14.0` |
 | `TYPESAFE_MODEL` | `jev-1.14.0` | The Jev release for the topic check. Pinned, because the thresholds are set for it. `DECISION_MODEL` replaces it. |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` | Another URL for the TypeSafe API, such as a gateway |
 

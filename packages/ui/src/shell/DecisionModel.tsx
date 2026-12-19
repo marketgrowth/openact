@@ -100,12 +100,14 @@ export function DecisionModelForm({
         </Field>
       )}
       {choice === "typesafe" && (
-        <Notice tone="info">Jev needs a TypeSafe key. Without one, judgment checks fall back to a small language model.</Notice>
+        <Notice tone="warn">
+          Jev needs a TypeSafe key. Without one, judgment checks fall back to a small language model, which is slower and costs more for this kind of work.
+        </Notice>
       )}
       {choice === "cloudflare" && (
         <Notice tone="info">
-          Clef runs on Workers AI, so it needs no key. Add a Cloudflare key below to bill the requests to your own account instead. Thresholds were set for Jev, so
-          check your results after you switch.
+          Clef runs on Workers AI, so it needs no key. Add a Cloudflare key below to bill the requests to your own account instead. Its thresholds are not measured
+          yet, so it keeps a wider unsettled band and sends an unclear request to the agent.
         </Notice>
       )}
       {error && <Notice tone="error">{error}</Notice>}

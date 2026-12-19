@@ -2,17 +2,19 @@
 
 A decision model answers typed questions about a piece of text and returns a probability for each allowed answer. It never writes prose. Apps use one for fast judgments, such as whether a message is about the current project, so the app does not pay a language model to write a sentence that code then has to parse.
 
-OpenAct supports two:
+OpenAct supports two. **Clef is the default**, because it runs on the Workers AI binding that every OpenAct deploy already has. Nobody brings a key, so the judgment checks work on a fresh deploy and in every company on it. The requests bill the Cloudflare account that runs the deploy, and they go through your AI Gateway when `AI_GATEWAY_ID` is set, so your spend limits apply.
 
-| | Jev | Clef |
+| | Clef (default) | Jev |
 | --- | --- | --- |
-| Maker | TypeSafe | Cloudflare |
-| Model ids | `jev-1.14.0`, `jev-1.16.0` | `@cf/cloudflare/clef-flash`, `@cf/cloudflare/clef`, `@cf/cloudflare/clef-omni` |
-| Runs on | The TypeSafe API | Workers AI, on your own Cloudflare account |
-| Key | A TypeSafe key, always | None, unless you want to bill another account |
-| Weights | Closed | Apache 2.0, so you can self-host |
+| Maker | Cloudflare | TypeSafe |
+| Model ids | `@cf/cloudflare/clef`, `@cf/cloudflare/clef-flash`, `@cf/cloudflare/clef-omni` | `jev-1.14.0`, `jev-1.16.0` |
+| Runs on | Workers AI, on your own Cloudflare account | The TypeSafe API |
+| Key | None, unless you want to bill another account | A TypeSafe key, always |
+| Weights | Apache 2.0, so you can self-host | Closed |
 
 Both take the same request, so an app writes its questions once and either model answers them. Only the transport differs.
+
+The default model is Clef, not the cheaper Clef-flash. A scope check decides whether a request is out of scope, and Cloudflare's own figures put Clef-flash at 66.8 on CLINC150 with its out-of-scope class, against 97.4 for Clef. The figures are the vendor's own, so measure your own traffic. Clef-flash is one setting away if you want the lower cost.
 
 ## Judgments from the model, decisions in code
 
@@ -26,7 +28,7 @@ Three places can set it. The first one that is set wins.
 
 1. **The company**, in Company settings, under AI provider, in Other services. A company owner sets it, because the choice decides which service the company pays for.
 2. **The site**, in Site settings, under AI, in Other services. A super admin sets it. Every company that has not chosen follows it.
-3. **The deploy**, from `DECISION_PROVIDER` and `DECISION_MODEL`. With neither set, the default is Jev `jev-1.14.0`.
+3. **The deploy**, from `DECISION_PROVIDER` and `DECISION_MODEL`. With neither set, the default is Clef `@cf/cloudflare/clef`.
 
 A company that chooses "Default" follows the site again. A site that chooses "Default" follows the deploy again.
 
@@ -51,8 +53,8 @@ When you switch a company or a site to a different decision model, check the act
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `DECISION_PROVIDER` | `typesafe` | `typesafe` for Jev, or `cloudflare` for Clef |
-| `DECISION_MODEL` | the first model of the provider | A versioned model id, such as `jev-1.14.0` or `@cf/cloudflare/clef-flash` |
+| `DECISION_PROVIDER` | `cloudflare` | `cloudflare` for Clef, or `typesafe` for Jev |
+| `DECISION_MODEL` | the first model of the provider | A versioned model id, such as `@cf/cloudflare/clef` or `jev-1.14.0` |
 | `TYPESAFE_API_KEY` | (secret, empty) | Turns on Jev for a deploy. A company key replaces it. |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` | Another URL for the TypeSafe API, such as a gateway |
 

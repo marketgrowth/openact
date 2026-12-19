@@ -28,9 +28,15 @@ import { HttpError } from "./util.ts";
  * which is why a deploy with no keys still gets typed judgments.
  */
 
-/** The deploy default, from DECISION_PROVIDER and DECISION_MODEL. TYPESAFE_MODEL still works for Jev. */
+/**
+ * The deploy default, from DECISION_PROVIDER and DECISION_MODEL. TYPESAFE_MODEL still works for Jev.
+ *
+ * The default is Clef, because it runs on this deploy's own Workers AI binding. Nobody has to bring a key, so the
+ * judgment checks work on a fresh deploy and in every company on it. Jev is one setting away for a deploy that
+ * has a TypeSafe key and wants it.
+ */
 export function deployDecision(env: Env): { provider: DecisionProvider; model: string } {
-  const provider = isDecisionProvider((env.DECISION_PROVIDER || "").trim()) ? ((env.DECISION_PROVIDER || "").trim() as DecisionProvider) : "typesafe";
+  const provider = isDecisionProvider((env.DECISION_PROVIDER || "").trim()) ? ((env.DECISION_PROVIDER || "").trim() as DecisionProvider) : "cloudflare";
   const set = (env.DECISION_MODEL || "").trim() || (provider === "typesafe" ? (env.TYPESAFE_MODEL || "").trim() : "");
   // An unknown id from a secret is still sent, so a deploy can pin a model this release does not list yet.
   const model = set || DECISION_MODELS[provider][0].id;
