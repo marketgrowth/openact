@@ -91,6 +91,8 @@ const CASES: Case[] = [
   { route: "POST /api/site/companies/invite", path: () => "/api/site/companies/invite", body: () => ({ legalName: "X Co", entityType: "llc", email: "x@x.test" }), expect: "denied" },
   { route: "PATCH /api/site/onboarding", path: () => "/api/site/onboarding", body: () => ({ enabled: false }), expect: "denied" },
   { route: "PATCH /api/site/issues", path: () => "/api/site/issues", body: () => ({ url: "https://x.test" }), expect: "denied" },
+  { route: "PATCH /api/site/ai", path: () => "/api/site/ai", body: () => ({ provider: "workers-ai", model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" }), expect: "denied" },
+  { route: "PATCH /api/site/decision", path: () => "/api/site/decision", body: () => ({ provider: "cloudflare", model: "@cf/cloudflare/clef-flash" }), expect: "denied" },
   { route: "PATCH /api/site/apps/:appId", path: () => "/api/site/apps/projects", body: () => ({ enabled: false }), expect: "denied" },
   { route: "GET /api/site/companies", path: () => "/api/site/companies", expect: "denied" },
   { route: "PUT /api/site/companies/:companyId/apps/:appId", path: (a) => `/api/site/companies/${a.companyId}/apps/projects`, body: () => ({ blocked: true }), expect: "denied" },
@@ -169,6 +171,12 @@ const CASES: Case[] = [
   { route: "GET /api/companies/:id/keys", path: (a) => `/api/companies/${a.companyId}/keys`, expect: "denied" },
   { route: "PUT /api/companies/:id/keys/:service", path: (a) => `/api/companies/${a.companyId}/keys/typesafe`, body: () => ({ apiKey: "ts-planted-key-0000000000" }), expect: "denied" },
   { route: "DELETE /api/companies/:id/keys/:service", path: (a) => `/api/companies/${a.companyId}/keys/typesafe`, expect: "denied" },
+  {
+    route: "PUT /api/companies/:id/decision",
+    path: (a) => `/api/companies/${a.companyId}/decision`,
+    body: () => ({ provider: "cloudflare", model: "@cf/cloudflare/clef-flash" }),
+    expect: "denied"
+  },
   { route: "PUT /api/companies/:id/ai/member-keys", path: (a) => `/api/companies/${a.companyId}/ai/member-keys`, body: () => ({ allowed: false }), expect: "denied" },
   { route: "GET /api/companies/:id/plan", path: (a) => `/api/companies/${a.companyId}/plan`, expect: "denied" },
   { route: "POST /api/companies/:id/plan/checkout", path: (a) => `/api/companies/${a.companyId}/plan/checkout`, body: () => ({ planId: "director" }), expect: "denied" },

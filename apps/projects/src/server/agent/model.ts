@@ -1,5 +1,5 @@
 import type { Env } from "../env";
-import { HttpError, aiOverride, companyServiceKey } from "../util";
+import { HttpError, aiOverride, siteAi } from "../util";
 import {
   parseProvider,
   parseWorkersAi,
@@ -41,22 +41,27 @@ export interface AiSetup {
   scopeModel: string;
   /** The key for anthropic, openai or google. Empty for workers-ai and dev-scripted. */
   apiKey: string;
-  /** "user" for the person's own key, "company" when a company owner set the AI, "deploy" for the deploy default. */
-  source: "user" | "company" | "deploy";
-  /**
-   * The TypeSafe key for the scope check, from companyServiceKey: the company's, its partner's or the deploy's.
-   * Null when Jev is off for this company. Undefined: use the TYPESAFE_API_KEY secret, as before.
-   */
-  jevKey?: string | null;
+  /** "user" for the person's own key, "company" when a company owner set the AI, "site" for Site settings > AI, "deploy" for the deploy default. */
+  source: "user" | "company" | "site" | "deploy";
 }
 
+/**
+ * The provider for the whole deploy: the one a super admin chose in Site settings > AI, then AI_PROVIDER.
+ * dev-scripted comes only from AI_PROVIDER, because nobody should be able to turn off real AI from a settings page.
+ */
 export function agentProvider(env: Env): string {
-  const p = (env.AI_PROVIDER || "workers-ai").trim().toLowerCase();
-  return p === "dev-scripted" || p in DEFAULT_MODELS ? p : "workers-ai";
+  const fromEnv = (env.AI_PROVIDER || "workers-ai").trim().toLowerCase();
+  if (fromEnv === "dev-scripted") return fromEnv;
+  const chosen = siteAi(env);
+  const p = chosen.fromSite ? chosen.provider : fromEnv;
+  return p in DEFAULT_MODELS ? p : "workers-ai";
 }
 
 function modelFor(env: Env, p: string, kind: ModelKind): string {
-  const m = ((kind === "scope" ? env.AI_SCOPE_MODEL : env.AI_MODEL) || "").trim();
+  // A model a super admin chose in Site settings > AI wins over AI_MODEL. The scope model stays a deploy setting.
+  const chosen = siteAi(env);
+  const site = kind === "agent" && chosen.fromSite && chosen.provider === p ? (chosen.model ?? "") : "";
+  const m = site || ((kind === "scope" ? env.AI_SCOPE_MODEL : env.AI_MODEL) || "").trim();
   const fallback = (kind === "scope" ? SCOPE_MODELS : DEFAULT_MODELS)[p];
   if (!m || (p !== "workers-ai" && m.startsWith("@cf/")) || (p === "workers-ai" && !m.startsWith("@cf/") && !m.startsWith("@hf/"))) return fallback;
   return m;
@@ -66,8 +71,9 @@ function modelFor(env: Env, p: string, kind: ModelKind): string {
 export function deployAi(env: Env): AiSetup {
   const provider = agentProvider(env);
   const apiKey = provider === "anthropic" ? env.ANTHROPIC_API_KEY || "" : provider === "openai" ? env.OPENAI_API_KEY || "" : "";
+  const source = siteAi(env).fromSite ? "site" : "deploy";
   if (provider === "dev-scripted") return { provider, model: "", scopeModel: "", apiKey: "", source: "deploy" };
-  return { provider, model: modelFor(env, provider, "agent"), scopeModel: modelFor(env, provider, "scope"), apiKey, source: "deploy" };
+  return { provider, model: modelFor(env, provider, "agent"), scopeModel: modelFor(env, provider, "scope"), apiKey, source };
 }
 
 /**
@@ -78,9 +84,8 @@ export async function aiSetup(env: Env, companyId: string | null | undefined, us
   if (agentProvider(env) === "dev-scripted") return deployAi(env);
   // aiOverride throws "ai_key_required" for a partner that must bring its own AI. The deploy default never runs there.
   const own = await aiOverride(env, companyId, userId);
-  const jevKey = (await companyServiceKey(env, companyId, "typesafe")).key;
-  if (own) return { provider: own.provider, model: own.model, scopeModel: own.scopeModel, apiKey: own.apiKey, source: own.source, jevKey };
-  return { ...deployAi(env), jevKey };
+  if (own) return { provider: own.provider, model: own.model, scopeModel: own.scopeModel, apiKey: own.apiKey, source: own.source };
+  return deployAi(env);
 }
 
 /** Says who must add the key: the person, a company owner, or the person who runs the deploy. */

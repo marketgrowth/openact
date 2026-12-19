@@ -12,7 +12,7 @@ import { hybridSearch } from "./search";
 import { flushProjectChanges } from "./live";
 import { PROMPT_TASK_LIMIT, pickTasksForPrompt } from "./search/rank";
 import { describeCall, executeCall, loadSnapshot, type Snapshot } from "./agent/tools";
-import { HttpError, appUrl, newId, nowIso, readJson, requireUser, todayIso } from "./util";
+import { HttpError, appUrl, decisionModel, newId, nowIso, readJson, requireUser, todayIso } from "./util";
 import { UNTRUSTED_TEXT_RULE } from "@openact/core/shared";
 
 /*
@@ -150,15 +150,22 @@ aguiRoutes.post("/:id/agent", async (c) => {
         // Only projects this person can see in the same company.
         const visible = companyId ? await visibleProjectIds(env, companyId, user.id) : [];
         const others = { results: visible.filter((p) => p.id !== projectId).slice(0, 30).map((p) => ({ id: p.id, name: p.name })) };
-        const { decision, decider } = await checkScope(env, ai, {
-          projectName: snap.projectName,
-          projectDescription: policyRow?.description ?? "",
-          columns: [...snap.columns.values()].sort((a, b) => a.position - b.position).map((col) => col.name),
-          taskTitles: tasks.results.map((t) => String(t.title)),
-          otherProjects: others.results,
-          lastReply,
-          message: toCheck
-        });
+        // Which decision model runs: the company's choice, then the site's, then the deploy's. Null means none can run.
+        const picked = await decisionModel(env, companyId);
+        const { decision, decider } = await checkScope(
+          env,
+          ai,
+          {
+            projectName: snap.projectName,
+            projectDescription: policyRow?.description ?? "",
+            columns: [...snap.columns.values()].sort((a, b) => a.position - b.position).map((col) => col.name),
+            taskTitles: tasks.results.map((t) => String(t.title)),
+            otherProjects: others.results,
+            lastReply,
+            message: toCheck
+          },
+          picked
+        );
         await send({ type: EventType.STEP_FINISHED, stepName: "check_scope" });
         const action = scopeAction(decision, policy.scope);
         if (action) {

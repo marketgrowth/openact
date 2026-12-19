@@ -1,4 +1,5 @@
 import type { SignInPage } from "./types.ts";
+import type { SiteAiSettings } from "./ai.ts";
 
 /*
  * Site settings: the name, the logo, the Submit issues link, the sign-in page and the apps of this deploy.
@@ -45,6 +46,8 @@ export interface SiteSettings {
   };
   /** Super admins only: every installed app, and whether it is on for the site. An app that is off is off in every company. */
   apps?: Array<{ id: string; name: string; enabled: boolean; reviewed?: false }>;
+  /** Super admins only: the site-wide agent and the site-wide decision model. */
+  ai?: SiteAiSettings;
 }
 
 /** One company in Site settings > Apps. */

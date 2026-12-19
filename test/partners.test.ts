@@ -231,17 +231,22 @@ test("a super admin can let a partner use the site's AI", async () => {
 test("the Jev key comes from the company, then the partner, never the site's for a partner", async () => {
   const { d, agency, partnerId, clientId } = await withClient();
   const env = { ...d.env, TYPESAFE_API_KEY: "site-typesafe-key-000000" } as never;
-  assert.deepEqual(await companyServiceKey(env, clientId, "typesafe"), { key: null, source: "none" });
+  assert.deepEqual(await companyServiceKey(env, clientId, "typesafe"), { key: null, accountId: null, source: "none" });
   const saved = await d.call(agency, "PUT", `/api/companies/${partnerId}/keys/typesafe`, { apiKey: "partner-typesafe-key-1111" });
   assert.equal(saved.status, 200, saved.text);
-  assert.equal((saved.json!.keys as Array<{ keyHint: string; source: string }>)[0]!.keyHint, "1111");
-  assert.deepEqual(await companyServiceKey(env, clientId, "typesafe"), { key: "partner-typesafe-key-1111", source: "partner" });
+  const savedKeys = saved.json!.keys as Array<{ service: string; keyHint: string; source: string }>;
+  assert.equal(savedKeys.find((k) => k.service === "typesafe")!.keyHint, "1111");
+  assert.deepEqual(await companyServiceKey(env, clientId, "typesafe"), { key: "partner-typesafe-key-1111", accountId: null, source: "partner" });
   // The key never comes back.
   assert.ok(!JSON.stringify((await d.call(agency, "GET", `/api/companies/${partnerId}/keys`)).json).includes("partner-typesafe-key"));
   // An ordinary company uses the site's key.
   const other = d.person("solo2@else.test");
   const mine = await d.call(other, "POST", "/api/companies", { name: "Solo Two" });
-  assert.deepEqual(await companyServiceKey(env, (mine.json!.company as { id: string }).id, "typesafe"), { key: "site-typesafe-key-000000", source: "deploy" });
+  assert.deepEqual(await companyServiceKey(env, (mine.json!.company as { id: string }).id, "typesafe"), {
+    key: "site-typesafe-key-000000",
+    accountId: null,
+    source: "deploy"
+  });
   // Only owners change keys.
   const helper = d.person("helper@brightline.test");
   d.db.prepare("INSERT INTO company_members (company_id, user_id, role, created_at) VALUES (?, ?, 'admin', ?)").run(partnerId, helper.id, new Date().toISOString());

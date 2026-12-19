@@ -67,7 +67,9 @@ export {
   type CompanyAiChoice
 } from "./company-ai.ts";
 export { aiText, type AiTextMessage, type AiTextRequest, type AiTextResult } from "./ai-text.ts";
-export { companyServiceKey, type ServiceKey } from "./company-keys.ts";
+export { companyServiceKey, type ServiceKey } from "./service-keys.ts";
+export { decisionModel, decisionChoice, deployDecision, siteDecision, type DecisionRun } from "./decision.ts";
+export { siteAi, type SiteAiChoice } from "./site-ai.ts";
 export { partnerLink, type PartnerLink } from "./partner-link.ts";
 export {
   requirePermission,
