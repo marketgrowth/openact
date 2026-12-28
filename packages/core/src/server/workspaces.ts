@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import type { AppEnv } from "./env";
-import { ALL_WORKSPACES, COMPANY_ROLES } from "../shared/types";
+import { ALL_WORKSPACES, COMPANY_ROLES, limitedToWorkspaces, type CompanyRole } from "../shared/types";
 import { companyRole, requireCompanyRole } from "./data";
 import { getCatalog } from "./permissions";
 import { HttpError, appName, appUrl, isEmail, normalizeEmail, nowIso, readJson, requireUser } from "./util";
@@ -42,7 +42,7 @@ export {
  * - Workspaces are archived, never deleted. The default workspace cannot be archived.
  * - Apps with "scope": "workspace" keep a workspace_id on their rows. They read it with workspaceScope().
  *   Other apps never see a workspace and stay company-wide.
- * - Workspaces limit what a member sees. A member works only in the workspaces in workspace_members.
+ * - Workspaces limit what members and viewers see. They work only in the workspaces in workspace_members.
  *   Owners and admins see every workspace. Guests see what they are invited to, in every workspace.
  */
 
@@ -115,13 +115,13 @@ workspaceRoutes.post("/:id/workspaces/:wid/switch", async (c) => {
   const user = requireUser(c);
   const id = c.req.param("id");
   const wid = c.req.param("wid");
-  const role = await requireCompanyRole(c.env, id, user.id, ["owner", "admin", "member"]);
+  const role = await requireCompanyRole(c.env, id, user.id, ["owner", "admin", "member", "viewer"]);
   if (wid === ALL_WORKSPACES) {
     if (!isManager(role)) throw new HttpError(403, "Only company owners and admins can see all workspaces at once.");
   } else {
     const ws = await getWorkspace(c.env, id, wid);
     if (!ws || ws.archived) throw new HttpError(404, "This workspace does not exist, or it was archived. Pick another workspace.");
-    // A member can switch only to a workspace they are in.
+    // A member or a viewer can switch only to a workspace they are in.
     if (!isManager(role) && !(await memberWorkspaceIds(c.env, id, user.id)).includes(wid))
       throw new HttpError(404, "This workspace does not exist, or you are not in it. Pick another workspace.");
   }
@@ -131,7 +131,7 @@ workspaceRoutes.post("/:id/workspaces/:wid/switch", async (c) => {
 
 /* People. Who works in a workspace. */
 
-/** Owners, admins and the workspace's own members open this. Anyone else gets 404. */
+/** Owners, admins and the workspace's own members open this. Anyone else gets 404. A viewer gets 403: they do not see the people list. */
 async function requireWorkspaceAccess(c: Context<AppEnv>, companyId: string, workspaceId: string) {
   const user = requireUser(c);
   const role = await requireCompanyRole(c.env, companyId, user.id, ["owner", "admin", "member"]);
@@ -146,15 +146,16 @@ workspaceRoutes.get("/:id/workspaces/:wid/members", async (c) => {
   const id = c.req.param("id");
   const { ws } = await requireWorkspaceAccess(c, id, c.req.param("wid"));
   const rows = await c.env.DB.prepare(
-    `SELECT u.id, u.name, u.email FROM workspace_members wm JOIN users u ON u.id = wm.user_id
+    `SELECT u.id, u.name, u.email, cm.role FROM workspace_members wm JOIN users u ON u.id = wm.user_id
+     JOIN company_members cm ON cm.company_id = wm.company_id AND cm.user_id = wm.user_id
      WHERE wm.workspace_id = ? ORDER BY u.name COLLATE NOCASE`
   )
     .bind(ws.id)
-    .all<{ id: string; name: string; email: string }>();
+    .all<{ id: string; name: string; email: string; role: CompanyRole }>();
   return c.json({ members: rows.results });
 });
 
-/** Owners and admins add a company member to a workspace. Body: { userId } */
+/** Owners and admins add a company member or viewer to a workspace. Body: { userId } */
 workspaceRoutes.post("/:id/workspaces/:wid/members", async (c) => {
   const user = requireUser(c);
   const id = c.req.param("id");
@@ -162,7 +163,7 @@ workspaceRoutes.post("/:id/workspaces/:wid/members", async (c) => {
   const ws = await getWorkspace(c.env, id, c.req.param("wid"));
   if (!ws || ws.archived) throw new HttpError(404, "This workspace does not exist, or it was archived.");
   const userId = String((await readJson(c)).userId ?? "");
-  if ((await companyRole(c.env, id, userId)) !== "member") throw new HttpError(400, "Pick a member of this company. Owners and admins are in every workspace already.");
+  if (!limitedToWorkspaces(await companyRole(c.env, id, userId))) throw new HttpError(400, "Pick a member or a viewer of this company. Owners and admins are in every workspace already.");
   await addWorkspaceMember(c.env, id, ws.id, userId).run();
   return c.json({ ok: true }, 201);
 });
@@ -172,7 +173,7 @@ workspaceRoutes.delete("/:id/workspaces/:wid/members/:userId", async (c) => {
   const user = requireUser(c);
   const id = c.req.param("id");
   const target = c.req.param("userId");
-  await requireCompanyRole(c.env, id, user.id, target === user.id ? ["owner", "admin", "member"] : ["owner", "admin"]);
+  await requireCompanyRole(c.env, id, user.id, target === user.id ? ["owner", "admin", "member", "viewer"] : ["owner", "admin"]);
   const res = await c.env.DB.prepare("DELETE FROM workspace_members WHERE workspace_id = ? AND company_id = ? AND user_id = ?")
     .bind(c.req.param("wid"), id, target)
     .run();
@@ -198,8 +199,8 @@ workspaceRoutes.post("/:id/workspaces/:wid/invite", async (c) => {
   const target = await c.env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
   const current = target ? await companyRole(c.env, id, target.id) : null;
   if (target && current && current !== "guest") {
-    // Already in the company. A member joins the workspace at once. An owner or admin is in every workspace.
-    if (current === "member") await addWorkspaceMember(c.env, id, ws.id, target.id).run();
+    // Already in the company. A member or a viewer joins the workspace at once. An owner or admin is in every workspace.
+    if (limitedToWorkspaces(current)) await addWorkspaceMember(c.env, id, ws.id, target.id).run();
     c.executionCtx.waitUntil(
       sendEmail(c.env, workspaceAddedEmail(c.env, { to: email, workspaceName: ws.name, companyName: co!.name, inviterName: user.name, url: `${appUrl(c)}/?company=${id}`, siteName: appName(c.env) })).catch((e) =>
         console.error("[openact] workspace notice failed", e)

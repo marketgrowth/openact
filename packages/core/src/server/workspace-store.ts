@@ -4,6 +4,7 @@ import {
   MAX_WORKSPACES_PER_COMPANY,
   WORKSPACE_KINDS,
   isHexColor,
+  limitedToWorkspaces,
   workspaceSlug,
   type CompanyRole,
   type Workspace,
@@ -62,7 +63,7 @@ export const toWorkspace = (r: WorkspaceRow): Workspace => ({
 
 /**
  * The workspaces of some companies, the default one first, then by name. Archived ones only when asked.
- * With forUser, a company where the person is a member lists only the workspaces they are in.
+ * With forUser, a company where the person is a member or a viewer lists only the workspaces they are in.
  */
 export async function listWorkspaces(
   env: Env,
@@ -80,7 +81,7 @@ export async function listWorkspaces(
     .all<WorkspaceRow>();
   let mine: Set<string> | null = null;
   if (opts.forUser) {
-    const asMember = companyIds.filter((id) => opts.forUser!.roles.get(id) === "member");
+    const asMember = companyIds.filter((id) => limitedToWorkspaces(opts.forUser!.roles.get(id)));
     if (asMember.length) {
       const m = await env.DB.prepare(
         `SELECT workspace_id FROM workspace_members WHERE user_id = ? AND company_id IN (${asMember.map(() => "?").join(", ")})`
@@ -91,13 +92,13 @@ export async function listWorkspaces(
     }
   }
   for (const r of rows.results) {
-    if (mine && opts.forUser!.roles.get(r.company_id) === "member" && !mine.has(r.id)) continue;
+    if (mine && limitedToWorkspaces(opts.forUser!.roles.get(r.company_id)) && !mine.has(r.id)) continue;
     out.get(r.company_id)?.push(toWorkspace(r));
   }
   return out;
 }
 
-/** The active workspaces a person works in, the default one first. Only a company member has these. */
+/** The active workspaces a person works in, the default one first. Only members and viewers have these. */
 export async function memberWorkspaceIds(env: Env, companyId: string, userId: string): Promise<string[]> {
   const r = await env.DB.prepare(
     `SELECT w.id FROM workspace_members wm JOIN workspaces w ON w.id = wm.workspace_id
@@ -148,7 +149,7 @@ export async function resolveWorkspace(
   const manager = isManager(opts.role);
   const wanted = opts.wanted?.trim();
   if (!manager) {
-    // A member works only in the workspaces they are in. Another one looks like one that does not exist.
+    // A member or a viewer works only in the workspaces they are in. Another one looks like one that does not exist.
     const mine = await memberWorkspaceIds(env, opts.companyId, opts.userId);
     if (wanted && wanted !== ALL_WORKSPACES) {
       if (!mine.includes(wanted)) throw new HttpError(404, "This workspace does not exist, or you are not in it. Pick another workspace.");
@@ -180,13 +181,13 @@ export async function requireActiveWorkspace(
   env: Env,
   companyId: string,
   workspaceId: unknown,
-  /** When the person is a member, the workspace must be one they are in. */
+  /** When the person is a member or a viewer, the workspace must be one they are in. */
   who?: { userId: string; role: CompanyRole | null }
 ): Promise<string> {
   if (typeof workspaceId !== "string" || !workspaceId) throw new HttpError(400, "Pick a workspace.");
   const ws = await getWorkspace(env, companyId, workspaceId);
   if (!ws || ws.archived) throw new HttpError(400, "This workspace does not exist, or it was archived. Pick another workspace.");
-  if (who && who.role === "member" && !(await memberWorkspaceIds(env, companyId, who.userId)).includes(ws.id))
+  if (who && limitedToWorkspaces(who.role) && !(await memberWorkspaceIds(env, companyId, who.userId)).includes(ws.id))
     throw new HttpError(400, "This workspace does not exist, or you are not in it. Pick another workspace.");
   return ws.id;
 }

@@ -97,7 +97,7 @@ export function PermissionsTab({ companyId }: { companyId: string }) {
   return (
     <div className="grid gap-5" data-permissions-tab="">
       <p className="text-sm text-muted-foreground">
-        Choose what each company role can do in each app. The owner can always do everything. Guests see only what someone shares with them.
+        Choose what each company role can do in each app. The owner can always do everything. Viewers can only look and save copies. Guests see only what someone shares with them.
       </p>
       {withPerms.map((app) => (
         <section key={app.id} className="grid gap-2" data-permissions-app={app.id}>
@@ -133,7 +133,7 @@ export function PermissionsTab({ companyId }: { companyId: string }) {
                             disabled={busy || fixed}
                             onCheckedChange={(v) => toggle(app, p.id, p.current, r, v === true)}
                             aria-label={`${COMPANY_ROLE_LABELS[r]}: ${p.label}`}
-                            title={p.locked.includes(r) ? "Always on for this role" : !p.allowed.includes(r) ? "Not available for guests" : undefined}
+                            title={p.locked.includes(r) ? "Always on for this role" : !p.allowed.includes(r) ? `Not available for ${COMPANY_ROLE_LABELS[r].toLowerCase()}s` : undefined}
                             data-role={r}
                           />
                         </TableCell>

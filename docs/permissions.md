@@ -32,6 +32,7 @@ Every person in a company has one company role. Permissions use these roles.
 | Owner | The people who own the company. They always have every permission. |
 | Admin | People who manage the company and its people |
 | Member | People who work in the company |
+| Viewer | People who look at the company's work for guidance, or to copy it to their own company. They never change anything. |
 | Guest | People from outside the company. They see only what someone shares with them. |
 
 ## 1. Declare the permissions
@@ -50,7 +51,8 @@ export default defineServerApp({
     "inventory.view": {
       label: "See inventory",
       description: "See the company's equipment list.",
-      roles: ["owner", "admin", "member"]
+      roles: ["owner", "admin", "member"],
+      viewers: true
     },
     "inventory.create": {
       label: "Add items",
@@ -79,8 +81,9 @@ export default defineServerApp({
 | `roles` | Yes | The roles that have the permission when the company has not changed it |
 | `locked` | No | Roles that always have the permission. Nobody can turn them off. |
 | `guests` | No | `true` when guests may get the permission. The default is `false`. |
+| `viewers` | No | `true` for a permission that only reads, or that only copies to another company. Viewers then have it by default, and you do not list `viewer` in `roles`. The default is `false`. |
 
-The core checks the declarations when the Worker starts. It stops with a clear error when an id does not start with the app id, when a role does not exist, or when `roles` includes `guest` without `guests: true`.
+The core checks the declarations when the Worker starts. It stops with a clear error when an id does not start with the app id, when a role does not exist, when `roles` includes `guest` without `guests: true`, or when `roles` includes `viewer` without `viewers: true`.
 
 ## 2. Check on the server
 
@@ -145,7 +148,7 @@ export function NewItemButton({ onClick }: { onClick: () => void }) {
 | --- | --- |
 | `useCan(permission)` | `true` when the person has the permission in the current company |
 | `useAppOn(appId)` | `true` when the app is on in the current company. Apps count as on while the access loads. |
-| `useWorkspace().access` | The full answer: the person's role, the apps that are off, and their permissions |
+| `useWorkspace().access` | The full answer: the person's role, the apps that are off or hidden, and their permissions |
 
 `useCan()` only changes what the person sees. Always check the permission on the server too.
 
@@ -157,7 +160,7 @@ Company settings has two sections for apps. OpenAct builds both from the declara
 
 ![The Apps section in Company settings, with a switch for each app](images/apps-tab.png)
 
-**Permissions.** A table for each app, with a row for each permission and a box for each role. Boxes for the owner, for locked roles, and for guests on permissions without `guests: true` cannot change.
+**Permissions.** A table for each app, with a row for each permission and a box for each role. Boxes for the owner, for locked roles, for guests on permissions without `guests: true`, and for viewers on permissions without `viewers: true` cannot change.
 
 ![The Permissions section in Company settings, with a box for each role](images/permissions-tab.png)
 
@@ -168,6 +171,7 @@ A change takes effect on the next request. The person who made it sees the new r
 - **The owner always has every permission.** A company can never lock itself out.
 - **Locked roles keep the permission.** Use `locked` for roles that manage everything. The projects app locks "See all company projects" for owners and admins, because they manage every company project.
 - **Guests get a permission only with `guests: true`.** Guests come from outside the company and see only what someone shares with them. Set `guests: true` only for actions that are safe for them, such as a comment on an item that someone shared.
+- **Viewers get a permission only with `viewers: true`.** An app without it is closed to viewers, and they do not see it in the app rail. Never set it for a permission that changes data in the company.
 - **The app's data stays in its company.** Every row has a `company_id`. `requirePermission()` checks the company in the URL, so also check that each row you read belongs to that company.
 
 ## Apps that start off
@@ -192,6 +196,8 @@ The app is installed in the deploy, but it shows for a company only after an own
 
 Permissions answer "what can a member do in Inventory?" They do not answer "who can see this one private list?" Access to one item stays in your app. Combine your item check with the company permission.
 
+Members and viewers see only the workspaces they are in. Check it with `limitedToWorkspaces(role)` from `@openact/core/shared`. A check for `member` alone lets a viewer see every workspace.
+
 The projects app shows the pattern. Its `requireRole()` reads the project role, the company role, the project's visibility, and the company's choice for `projects.browse`:
 
 | The person | Their access to a project with company visibility |
@@ -200,6 +206,7 @@ The projects app shows the pattern. Its `requireRole()` reads the project role, 
 | Company owner or admin | Owner |
 | Member, with "See all company projects" | Viewer |
 | Member, without "See all company projects" | None, until someone adds them |
+| Viewer, with "See all company projects" | Viewer. A project role never gives a viewer more than this. |
 | Guest | None, until someone adds them |
 
 Secret projects ignore company roles. Only the people on the project see them.
@@ -209,7 +216,8 @@ Secret projects ignore company roles. Only the people on the project see them.
 | Permission | Label | Default roles | Locked |
 | --- | --- | --- | --- |
 | `projects.create` | Create projects | Owner, Admin, Member | Owner |
-| `projects.browse` | See all company projects | Owner, Admin, Member | Owner, Admin |
+| `projects.browse` | See all company projects | Owner, Admin, Member, Viewer | Owner, Admin |
+| `projects.copy` | Save a copy to another company | Owner, Admin, Member, Viewer | Owner |
 
 Project roles (owner, editor and viewer) still control what a person can do inside a project.
 
@@ -219,7 +227,8 @@ The web app uses these routes. Your app does not need to call them.
 
 | Route | Who | What it does |
 | --- | --- | --- |
-| `GET /api/companies/:id/access` | Anyone in the company | The person's role, the apps that are off, and their permissions |
+| `GET /api/companies/:id/access` | Anyone in the company | The person's role, the apps that are off or hidden, and their permissions |
+| `GET /api/companies/where/:permission` | Anyone signed in | The person's own companies where they have the permission |
 | `GET /api/companies/:id/apps` | Owners and admins | Every installed app with its switch and permissions |
 | `PATCH /api/companies/:id/apps/:appId` | Owners and admins | Body: `{ "enabled": true }` or `{ "permissions": { "inventory.create": ["admin", "member"] } }` |
 

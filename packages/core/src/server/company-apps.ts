@@ -3,13 +3,27 @@ import type { AppEnv } from "./env";
 import { requireCompanyRole } from "./data";
 import { HttpError, nowIso, readJson, requireUser } from "./util";
 import { getApps } from "./apps";
-import { blockedError, companyAccess, companyAppState, getCatalog, planRequiredError, siteAppOff } from "./permissions";
+import { blockedError, companyAccess, companyAppState, getCatalog, hasPermission, permissionDef, planRequiredError, siteAppOff } from "./permissions";
+import { listCompanies } from "./companies";
 import { COMPANY_ROLES } from "../shared/types";
 import { allowedRoles, lockedRoles, permissionRolesProblem, type CompanyAppSettings } from "../shared/permissions";
 
 /* Routes under /api/companies/:id: which apps are on, and who can do what in them. */
 
 export const companyAppRoutes = new Hono<AppEnv>();
+
+/**
+ * The person's own companies where they have a permission, such as "projects.create". "Save a copy" lists them.
+ * It also leaves out a company where the app is off or needs a plan.
+ */
+companyAppRoutes.get("/where/:permission", async (c) => {
+  const user = requireUser(c);
+  const permission = c.req.param("permission");
+  if (!permissionDef(permission)) throw new HttpError(404, "No installed app has this permission.");
+  const mine = await listCompanies(c.env, user.id);
+  const ok = await Promise.all(mine.map((co) => hasPermission(c.env, co.id, user.id, permission)));
+  return c.json({ companies: mine.filter((_, i) => ok[i]).map((co) => ({ id: co.id, name: co.name })) });
+});
 
 /** What the signed-in person can do in the company. Any member can read their own access. */
 companyAppRoutes.get("/:id/access", async (c) => {

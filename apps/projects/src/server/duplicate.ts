@@ -2,6 +2,7 @@ import type { CompanyCopyContext, Env } from "@openact/core/server";
 
 /*
  * Duplicate company, projects part: copies every project of a company with its columns, tasks and task files.
+ * "Save a copy" uses the same code for one project (see copy.ts).
  *
  * The person who duplicates owns each copied project. Other project members, invitations, assignees,
  * access requests, pins, recent tasks and AI agent history are not copied, because they belong to people.
@@ -15,15 +16,29 @@ type Row = Record<string, string | number | null>;
 /** The value of a field of the current json_each row. */
 const j = (field: string) => `json_extract(m.value, '$.${field}')`;
 
-export async function duplicateProjects(env: Env, ctx: CompanyCopyContext) {
+/** What a copy of one project changes. Without it, every project of the company is copied. */
+export interface OneProject {
+  projectId: string;
+  /** The workspace the copy goes in, or null for the company's default workspace. */
+  workspaceId: string | null;
+  /** The AI policy of the copy, as JSON. It comes from the new company, so another company's AI choices never come along. */
+  aiPolicy: string;
+}
+
+export const duplicateProjects = (env: Env, ctx: CompanyCopyContext) => copyProjects(env, ctx);
+
+/** Copies every project of ctx.fromId into ctx.toId, or only one of them. The caller checks access first. */
+export async function copyProjects(env: Env, ctx: CompanyCopyContext, only?: OneProject) {
   const { fromId, toId, userId, now } = ctx;
+  const which = "p.company_id = ?1 AND (?2 IS NULL OR p.id = ?2)";
+  const one = only?.projectId ?? null;
   const [projects, columns, tasks, files] = await env.DB.batch([
-    env.DB.prepare("SELECT id FROM projects WHERE company_id = ? ORDER BY created_at").bind(fromId),
-    env.DB.prepare("SELECT c.id, c.project_id FROM board_columns c JOIN projects p ON p.id = c.project_id WHERE p.company_id = ?").bind(fromId),
-    env.DB.prepare("SELECT t.id, t.project_id, t.column_id FROM tasks t JOIN projects p ON p.id = t.project_id WHERE p.company_id = ?").bind(fromId),
+    env.DB.prepare(`SELECT p.id FROM projects p WHERE ${which} ORDER BY p.created_at`).bind(fromId, one),
+    env.DB.prepare(`SELECT c.id, c.project_id FROM board_columns c JOIN projects p ON p.id = c.project_id WHERE ${which}`).bind(fromId, one),
+    env.DB.prepare(`SELECT t.id, t.project_id, t.column_id FROM tasks t JOIN projects p ON p.id = t.project_id WHERE ${which}`).bind(fromId, one),
     env.DB.prepare(
-      "SELECT a.id, a.task_id, a.r2_key FROM attachments a JOIN projects p ON p.id = a.project_id WHERE p.company_id = ? ORDER BY a.created_at"
-    ).bind(fromId)
+      `SELECT a.id, a.task_id, a.r2_key FROM attachments a JOIN projects p ON p.id = a.project_id WHERE ${which} ORDER BY a.created_at`
+    ).bind(fromId, one)
   ]);
 
   const projectIds = new Map<string, string>();
@@ -58,13 +73,16 @@ export async function duplicateProjects(env: Env, ctx: CompanyCopyContext) {
 
   const stmts: D1PreparedStatement[] = [
     ...ctx.copyStatements(
-      `INSERT INTO projects (id, name, description, color, rev, company_id, visibility, ai_policy, created_by, created_at, updated_at)
-       SELECT ${j("n")}, p.name, p.description, p.color, 1, ?2, p.visibility, p.ai_policy, ?3, ?4, ?4
+      // Without a workspace, a trigger puts the project in the company's default workspace.
+      `INSERT INTO projects (id, name, description, color, rev, company_id, workspace_id, visibility, ai_policy, created_by, created_at, updated_at)
+       SELECT ${j("n")}, p.name, p.description, p.color, 1, ?2, ?5, p.visibility, COALESCE(?6, p.ai_policy), ?3, ?4, ?4
        FROM json_each(?1) AS m JOIN projects p ON p.id = ${j("o")}`,
       projectRows,
       toId,
       userId,
-      now
+      now,
+      only?.workspaceId ?? null,
+      only?.aiPolicy ?? null
     ),
     // The person who duplicates owns every copy, so secret projects stay open to them.
     ...ctx.copyStatements(

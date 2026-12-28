@@ -16,7 +16,7 @@ import {
   type User
 } from "../../shared/types";
 import { api, ApiError, errorText } from "@openact/ui";
-import { Link, navigate } from "@openact/ui";
+import { Link, navigate, SaveCopyDialog } from "@openact/ui";
 import { fmtRange, fmtShort, today } from "@openact/ui";
 import { Avatar, ConfirmButton, Field, Icon, LinkedText, Modal, Notice, useToast } from "@openact/ui";
 import { PageBody, SiteHeader } from "@openact/ui";
@@ -194,6 +194,9 @@ export function ProjectPage({ projectId, view, me, config }: { projectId: string
 
   const canEdit = data?.role === "owner" || data?.role === "editor";
   const isOwner = data?.role === "owner";
+  // A company viewer cannot get Editor access, so the notice must not tell them to ask for it.
+  const companyViewer = companies?.find((c) => c.id === data?.project.companyId)?.role === "viewer";
+  const [copyOpen, setCopyOpen] = useState(false);
   const setBusy = useCallback((b: boolean) => (busyRef.current = b), []);
 
   const noteRev = (rev: number) => {
@@ -443,6 +446,11 @@ export function ProjectPage({ projectId, view, me, config }: { projectId: string
             <Icon name="sparkle" /> <span className="hidden sm:inline">AI agent</span>
           </Button>
         )}
+        {data.canCopy && (
+          <Button variant={canEdit ? "ghost" : "outline"} size="sm" onClick={() => setCopyOpen(true)} data-save-copy-open="">
+            <Icon name="copy" /> <span className={canEdit ? "sr-only" : "hidden sm:inline"}>Save a copy</span>
+          </Button>
+        )}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className="size-8" aria-label="Project settings" onClick={() => setSettingsOpen(true)}>
@@ -514,7 +522,13 @@ export function ProjectPage({ projectId, view, me, config }: { projectId: string
         </div>
 
         {offline && <Notice>The server cannot be reached. Changes from others may be out of date.</Notice>}
-        {!canEdit && <Notice tone="info">Your role is Viewer. You can see this project. Ask an owner for Editor access to make changes.</Notice>}
+        {!canEdit && (
+          <Notice tone="info">
+            {companyViewer
+              ? `You are a viewer in this company. You can see this project, but you cannot change it.${data.canCopy ? " To work on it, save a copy to your own company." : ""}`
+              : "Your role is Viewer. You can see this project. Ask an owner for Editor access to make changes."}
+          </Notice>
+        )}
 
         {view === "board" && (
           <Board
@@ -594,6 +608,16 @@ export function ProjectPage({ projectId, view, me, config }: { projectId: string
               setAiDraft("");
             }}
             onAdded={load}
+          />
+        )}
+        {copyOpen && data.project.companyId && (
+          <SaveCopyDialog
+            noun="project"
+            permission="projects.create"
+            fromCompanyId={data.project.companyId}
+            help="The copy has the tasks, columns, notes, dates and files. It has no people. Later changes to this project do not reach it."
+            save={(companyId) => api<{ path: string }>(`/api/projects/${projectId}/copy`, { body: { companyId } })}
+            onClose={() => setCopyOpen(false)}
           />
         )}
         {settingsOpen && <ProjectSettings data={data} me={me} canEdit={canEdit} isOwner={!!isOwner} onClose={() => setSettingsOpen(false)} onSaved={load} />}

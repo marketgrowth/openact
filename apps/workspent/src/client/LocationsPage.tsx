@@ -301,7 +301,7 @@ function LocationEditor({ companyId, location, canSetup, onChanged }: { companyI
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {members
-                    .filter((m) => m.role !== "guest")
+                    .filter((m) => m.role !== "guest" && m.role !== "viewer")
                     .map((m) => (
                       <label key={m.userId} className="flex items-center gap-2 text-sm">
                         <Checkbox

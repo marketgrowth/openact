@@ -15,6 +15,8 @@ export async function requireCompanyRole(env: Env, companyId: string, userId: st
   const role = await companyRole(env, companyId, userId);
   if (!role) throw new HttpError(404, "This company does not exist, or you are not in it.");
   if (!allowed.includes(role)) {
+    if (role === "viewer" && allowed.includes("member"))
+      throw new HttpError(403, "You are a viewer in this company. You can look, but you cannot do this. Ask a company owner or admin for another role.");
     throw new HttpError(
       403,
       allowed.includes("admin")

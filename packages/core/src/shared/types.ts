@@ -5,16 +5,28 @@ import type { InvitationLevel } from "./invitations.ts";
  * Apps add their own types in their own packages.
  */
 
-/** Company roles. Guests see only what they are invited to. */
-export const COMPANY_ROLES = ["owner", "admin", "member", "guest"] as const;
+/** Company roles. Viewers look at the company's work and never change it. Guests see only what they are invited to. */
+export const COMPANY_ROLES = ["owner", "admin", "member", "viewer", "guest"] as const;
 export type CompanyRole = (typeof COMPANY_ROLES)[number];
-export const COMPANY_ROLE_LABELS: Record<CompanyRole, string> = { owner: "Owner", admin: "Admin", member: "Member", guest: "Guest" };
+export const COMPANY_ROLE_LABELS: Record<CompanyRole, string> = { owner: "Owner", admin: "Admin", member: "Member", viewer: "Viewer", guest: "Guest" };
 export const COMPANY_ROLE_HELP: Record<CompanyRole, string> = {
   owner: "Manages the company, its people, its owners and every company project. Can delete the company.",
   admin: "Manages the company, its people and every company project.",
   member: "Sees every project that the company can see, and can create projects.",
+  viewer: "Sees the company's projects and shared resources, and can save a copy to their own company. Cannot change anything.",
   guest: "Sees only the projects they are invited to."
 };
+
+/** The roles a person can be invited with. A guest comes from an invitation to one project. */
+export const INVITE_ROLES = ["owner", "admin", "member", "viewer"] as const;
+export type InviteRole = (typeof INVITE_ROLES)[number];
+
+/**
+ * True for the roles that see only the workspaces they are in: members and viewers.
+ * Owners and admins see every workspace. Guests see what they are invited to, in every workspace.
+ * Use it for every workspace check. A check for "member" alone lets a viewer see every workspace.
+ */
+export const limitedToWorkspaces = (role: CompanyRole | null | undefined): boolean => role === "member" || role === "viewer";
 
 export interface Company {
   id: string;

@@ -30,7 +30,7 @@ Read the documentation at [docs.openact.app](https://docs.openact.app).
 - **Kanban board with your own columns.** Add, rename, reorder and delete columns per project. Each column says what it means (not started, in progress, in review or done), so progress and late checks keep working. Drag cards between columns.
 - **Gantt timeline.** Drag a bar to move a task. Drag an edge to change its length. Tasks group by phase, with a summary bar for each phase. The header shows days or ISO weeks, and a line marks today.
 - **Calendar.** A month view. Each task shows as a card on its start date and as a deadline pill on its end date. Click either to open the task in the side panel. Drag a card to move the task, or drag a pill to change the deadline. Phones get an agenda list.
-- **Roles.** In a project, owners manage people and settings, editors change tasks, and viewers only look. In a company, owners and admins manage the company, members see company projects, and guests see only the projects they are invited to.
+- **Roles.** In a project, owners manage people and settings, editors change tasks, and viewers only look. In a company, owners and admins manage the company, members see company projects, viewers look and save copies to their own company, and guests see only the projects they are invited to.
 - **Sign-in without passwords.** People type their email and get a 6-digit code. [Resend](https://resend.com) sends the email.
 - **File attachments.** Attach files up to 25 MB to a task. Files go to R2.
 - **Docs (OpenAct Director).** A company library of rich text docs on pages the size of Letter, A4 or Legal paper. Sort docs into folders up to 5 levels deep, give each a category, and add tags. Share a doc with a link that needs no account, or print it to PDF. The pages on screen match the printed pages. Live editing with cursors for each person, and offline changes that sync later. Comment threads on text or on the whole doc, with replies, resolve and @mentions by email. AI writing help improves, shortens, translates or continues selected text, when a company turns it on. Docs needs a Director or Producer plan. A super admin can turn Docs off for the whole site. Read [docs/docs-app.md](docs/docs-app.md).
@@ -97,6 +97,7 @@ Every project belongs to one company. A person can be in many companies and swit
 | Owner | Manage the company, its people, its owners and every company project. Delete the company. |
 | Admin | Manage the company, its people and every company project. |
 | Member | See every company project as a viewer. Create projects. A company can change both in **Company settings > Permissions**. |
+| Viewer | See company projects and change nothing. Save a copy to their own company. |
 | Guest | See only the projects they are invited to. |
 
 | Project visibility | Who can see it |

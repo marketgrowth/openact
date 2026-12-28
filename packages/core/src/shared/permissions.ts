@@ -5,6 +5,7 @@
  * A company owner or admin can change the roles in Company settings. Some rules never change:
  *   - The company owner always has every permission.
  *   - Roles in `locked` always have the permission.
+ *   - Viewers never get a permission unless the app sets `viewers: true`. Set it only for permissions that read.
  *   - Guests never get a permission unless the app sets `guests: true`. Guests see only what someone shares with them.
  */
 import { COMPANY_ROLES, type CompanyRole } from "./types.ts";
@@ -21,6 +22,11 @@ export interface PermissionDef {
   locked?: CompanyRole[];
   /** True when guests may get the permission. Use it only for actions that are safe for people outside the company. */
   guests?: boolean;
+  /**
+   * True for a permission that only reads, or that only copies to another company. Viewers then have it by default,
+   * and a company can take it away. Missing: viewers can never get it, so an app is closed to them until it opts in.
+   */
+  viewers?: boolean;
 }
 
 /** Permission ids look like "<app id>.<action>", such as "projects.create". */
@@ -37,12 +43,12 @@ export function lockedRoles(def: PermissionDef): CompanyRole[] {
 
 /** The roles that may have this permission at all. */
 export function allowedRoles(def: PermissionDef): CompanyRole[] {
-  return COMPANY_ROLES.filter((r) => r !== "guest" || def.guests);
+  return COMPANY_ROLES.filter((r) => (r !== "guest" || def.guests) && (r !== "viewer" || def.viewers));
 }
 
 /** The roles that have the permission in one company: the company's choice, or the app's default, with the fixed rules applied. */
 export function rolesWithPermission(def: PermissionDef, chosen?: readonly string[] | null): CompanyRole[] {
-  const set = new Set<string>(chosen ?? def.roles);
+  const set = new Set<string>(chosen ?? (def.viewers ? [...def.roles, "viewer"] : def.roles));
   for (const r of lockedRoles(def)) set.add(r);
   const allowed = allowedRoles(def);
   return allowed.filter((r) => set.has(r));
@@ -51,8 +57,9 @@ export function rolesWithPermission(def: PermissionDef, chosen?: readonly string
 /** Checks the roles that a company chose for a permission. Returns an error message, or null when they are fine. */
 export function permissionRolesProblem(def: PermissionDef, roles: unknown): string | null {
   if (!Array.isArray(roles) || roles.some((r) => typeof r !== "string" || !(COMPANY_ROLES as readonly string[]).includes(r)))
-    return `Roles for "${def.label}" must be a list of owner, admin, member or guest.`;
+    return `Roles for "${def.label}" must be a list of owner, admin, member, viewer or guest.`;
   if (roles.includes("guest") && !def.guests) return `Guests cannot get "${def.label}". Guests see only what someone shares with them.`;
+  if (roles.includes("viewer") && !def.viewers) return `Viewers cannot get "${def.label}". Viewers can look, but not change anything.`;
   return null;
 }
 
@@ -67,6 +74,11 @@ export interface CompanyAccess {
   lockedApps: string[];
   /** Apps that a super admin turned off for this company. They are also off. */
   blockedApps: string[];
+  /**
+   * Apps that are on but hold nothing for this person's role. The web app hides them.
+   * Only a viewer has these: apps that declare permissions and open none of them to viewers.
+   */
+  hiddenApps: string[];
   /** The permissions this person has in this company. */
   permissions: string[];
   /** Set while the company's partner is paused (docs/partners.md): the partner's name. Every app is off. */

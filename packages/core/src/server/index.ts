@@ -47,7 +47,7 @@ export {
 } from "./apps.ts";
 export type { ToolInputSchema, PropertySchema } from "./mcp-rpc.ts";
 export { agentAccessOn } from "./agents.ts";
-export type { CompanyCopyContext } from "./company-copy.ts";
+export { CopyError, copyStatements, fileCopier, type CompanyCopyContext, type FileCopyLimits } from "./company-copy.ts";
 export { createWorker, DAILY_CRON } from "./worker.ts";
 export { isSuperAdmin, requireSuperAdmin, loadSite } from "./site.ts";
 export { sealSecret, openSecret } from "./secret-box.ts";

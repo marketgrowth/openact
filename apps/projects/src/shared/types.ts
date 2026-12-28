@@ -161,6 +161,8 @@ export interface ProjectDetail {
   project: ProjectInfo;
   role: Role;
   columns: Column[];
+  /** True when the person can save a copy of the project to another company. Only GET /api/projects/:id sets it. */
+  canCopy?: boolean;
   /** The project's AI agent policy, by role. */
   aiPolicy: AiPolicy;
   /** What the AI agent may do for the person viewing, after their role and the policy. */

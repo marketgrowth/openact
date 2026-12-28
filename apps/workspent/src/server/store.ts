@@ -55,7 +55,7 @@ export async function loadAccess(env: Env, companyId: string, userId: string): P
   if (!state.enabled(APP_ID)) throw appOffError(APP_ID, state);
   const has = (p: string) => state.roles(p).includes(role);
   const managed =
-    role === "guest"
+    role === "guest" || role === "viewer"
       ? []
       : (
           await env.DB.prepare("SELECT location_id FROM workspent_location_managers WHERE company_id = ? AND user_id = ?")

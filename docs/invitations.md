@@ -7,7 +7,7 @@ A person joins a company only when they accept an invitation. Nobody is added wi
 | Level | Who invites | Who is invited | What happens when they accept |
 | --- | --- | --- | --- |
 | Site | The super owner | The contact at a client company | The company exists already, with no people. The person becomes its first owner and skips onboarding. |
-| Company | A company owner or admin | An admin or a member | The person gets that company role. |
+| Company | A company owner or admin | An admin, a member or a viewer | The person gets that company role. |
 | Workspace | A person in the workspace | A member | The person joins the workspace. A new person also joins the company as a member. |
 
 Only the super owner makes a site invitation. Only a company owner invites an owner.
@@ -37,7 +37,7 @@ An invitation expires after 14 days. An expired invitation is not listed and can
 
 ## For developers
 
-- Table `company_invitations`: `role` (owner, admin, member), `level` (site, company, workspace), `workspace_id`, `expires_at`. Table `invitation_log` counts what was sent.
+- Table `company_invitations`: `role` (owner, admin, member, viewer), `level` (site, company, workspace), `workspace_id`, `expires_at`. Table `invitation_log` counts what was sent.
 - Routes: `POST /api/companies/:id/workspaces/:wid/invite`, `GET /api/invitations`, `POST /api/invitations/:id/accept`, `POST /api/invitations/:id/decline`, `POST /api/companies/:id/members` (invites), `POST /api/site/companies/invite`.
 - `joinCompaniesAtSignIn()` no longer applies invitations. It only applies claimed email domains.
 - In tests, `d.join(inviter, companyId, person, role)` invites and accepts.

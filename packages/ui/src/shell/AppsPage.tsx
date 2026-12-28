@@ -145,7 +145,7 @@ function ManagedApps({ companyId, installed, info }: { companyId: string; instal
 function MemberApps({ installed, info }: { installed: ClientApp[]; info: (id: string) => DirectoryApp | undefined }) {
   const ws = useWorkspace();
   const { apps, primary } = useShell();
-  const off = ws.access?.disabledApps ?? [];
+  const off = [...(ws.access?.disabledApps ?? []), ...(ws.access?.hiddenApps ?? [])];
   const blockedIds = ws.access?.blockedApps ?? [];
   const lockedIds = (ws.access?.lockedApps ?? []).filter((id) => !blockedIds.includes(id));
   const shown = installed.filter((a) => !off.includes(a.id));
