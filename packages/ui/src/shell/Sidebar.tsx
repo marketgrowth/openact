@@ -149,7 +149,7 @@ export function AppSidebar(p: AppSidebarProps) {
   const active = onDirectory || onSettings ? undefined : activeApp(p.apps, path);
   const shellPage = onDirectory ? "apps" : onSettings ? "settings" : undefined;
   const panelTitle = onDirectory ? "Apps" : onSettings ? "Settings" : (active?.name ?? p.appName);
-  const commands = current && active ? (active.commands ?? []).filter((c) => c.inSidebar) : [];
+  const commands = current && active ? (active.commands ?? []).filter((c) => c.inSidebar && (!c.permission || !!ws.access?.permissions.includes(c.permission))) : [];
   // Nav items that point at an app's own path (/a/<id>) go to the app's home, which can be "/".
   const navOf = (app: ClientApp) => (app.nav ?? []).map((n) => ({ ...n, path: resolveAppPath(app, p.apps, n.path) }));
   const main = (active ? navOf(active) : []).filter((n) => (n.placement ?? "main") === "main");
@@ -509,7 +509,7 @@ function CompanyMenu({ appName, onNewCompany, onWorkspacePeople, onPick, side, a
           <Icon name="layers" /> {ws.workspaces.length > 1 ? "Manage workspaces" : "Add a workspace"}
         </DropdownMenuItem>
       )}
-      {current && current.role !== "guest" && ws.currentWorkspace && (
+      {current && current.role !== "guest" && current.role !== "viewer" && ws.currentWorkspace && (
         <DropdownMenuItem
           onSelect={() => {
             onPick();

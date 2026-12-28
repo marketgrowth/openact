@@ -5,7 +5,7 @@ import { getApps } from "./apps";
 import { siteState } from "./site-state";
 import { partnerLink } from "./partner-link";
 import { companyPlan, grantCeiling, ownerGrants } from "./plans";
-import { COMPANY_ROLES, type AppScope, type CompanyRole } from "../shared/types";
+import { COMPANY_ROLES, limitedToWorkspaces, type AppScope, type CompanyRole } from "../shared/types";
 import { PLANS, fallbackCovers, planIncludes, type PaidPlan, type PlanId } from "../shared/plans";
 import { permissionApp, rolesWithPermission, type CompanyAccess, type PermissionDef } from "../shared/permissions";
 
@@ -211,6 +211,8 @@ export async function requirePermission(env: Env, companyId: string, userId: str
   if (!role) throw new HttpError(404, "This company does not exist, or you are not in it.");
   if (!state.enabled(def.appId)) throw appOffError(def.appId, state);
   if (!state.roles(permission).includes(role)) {
+    if (role === "viewer" && !def.viewers)
+      throw new HttpError(403, "You are a viewer in this company. You can look, but you cannot change anything. Ask a company owner or admin for another role.", "no_permission");
     throw new HttpError(
       403,
       `Your role in this company does not allow this: ${def.label}. Ask a company owner or admin to change it in Company settings.`,
@@ -242,15 +244,22 @@ export async function companyAccess(env: Env, companyId: string, role: CompanyRo
     if (!state.enabled(app.id)) continue;
     for (const id of Object.keys(app.permissions ?? {})) if (state.roles(id).includes(role)) permissions.push(id);
   }
-  return { role, plan: state.plan, disabledApps, lockedApps, blockedApps, permissions, pausedBy: state.pausedBy };
+  const closedToViewers = (perms: PermissionDef[]) => perms.length > 0 && !perms.some((p) => p.viewers);
+  const hiddenApps =
+    role === "viewer"
+      ? getApps()
+          .filter((a) => state.enabled(a.id) && closedToViewers(Object.values(a.permissions ?? {})))
+          .map((a) => a.id)
+      : [];
+  return { role, plan: state.plan, disabledApps, lockedApps, blockedApps, hiddenApps, permissions, pausedBy: state.pausedBy };
 }
 
 export const isCompanyRole = (r: unknown): r is CompanyRole => (COMPANY_ROLES as readonly unknown[]).includes(r);
 
 /**
- * True when this person sees only their own items in the app: the app has "access": "own" and the person is a company member.
+ * True when this person sees only their own items in the app: the app has "access": "own" and the person is a member or a viewer.
  * Owners and admins always see everything. The app filters its lists and checks single items with this.
  */
 export function ownItemsOnly(appId: string, role: CompanyRole | null): boolean {
-  return role === "member" && getCatalog().find((a) => a.id === appId)?.access === "own";
+  return limitedToWorkspaces(role) && getCatalog().find((a) => a.id === appId)?.access === "own";
 }

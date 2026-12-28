@@ -22,14 +22,16 @@ import { currentCompanyId } from "./companies";
 import { accessGrantedEmail, accessRequestEmail, sendEmail } from "./email";
 import { reindexProjectStatement } from "./search";
 import { markProjectChanged } from "./live";
-import { changeMemberRole, inviteMember, removeMember } from "./services";
+import { assertProjectRoleFits, changeMemberRole, inviteMember, removeMember } from "./services";
 import { newProjectStatements } from "./api";
+import { copyProjectInto } from "./copy";
 import {
   HttpError,
   addDays,
   appUrl,
   companyAiChoice,
   companyRole,
+  hasPermission,
   newId,
   nowIso,
   oneOf,
@@ -295,7 +297,28 @@ projectRoutes.get("/:id", async (c) => {
   const user = requireUser(c);
   const id = c.req.param("id");
   const role = await requireRole(c.env, id, user.id, "viewer");
-  return c.json(await loadProject(c.env, id, role, user.id));
+  const detail = await loadProject(c.env, id, role, user.id);
+  const companyId = detail.project.companyId;
+  return c.json({ ...detail, canCopy: !!companyId && (await hasPermission(c.env, companyId, user.id, "projects.copy")) } satisfies ProjectDetail);
+});
+
+/**
+ * Saves a copy of the project in another company of this person. Body: { companyId }
+ * It needs to see the project, "projects.copy" in its company and "projects.create" in the new one.
+ */
+projectRoutes.post("/:id/copy", async (c) => {
+  const user = requireUser(c);
+  const id = c.req.param("id");
+  await requireRole(c.env, id, user.id, "viewer");
+  const row = await c.env.DB.prepare("SELECT company_id FROM projects WHERE id = ?").bind(id).first<{ company_id: string | null }>();
+  if (!row?.company_id) throw new HttpError(400, "This project has no company, so it cannot be copied.");
+  await requirePermission(c.env, row.company_id, user.id, "projects.copy");
+  const { companyId } = await readJson(c);
+  if (typeof companyId !== "string" || !companyId) throw new HttpError(400, "Pick the company for the copy.");
+  await requirePermission(c.env, companyId, user.id, "projects.create");
+  const workspaceId = await workspaceForNew(c, "projects", companyId);
+  const copyId = await copyProjectInto(c.env, { companyId: row.company_id, projectId: id }, { companyId, workspaceId, userId: user.id });
+  return c.json({ id: copyId, companyId, path: `/p/${copyId}` }, 201);
 });
 
 /** Cheap check the web app polls every few seconds. */
@@ -320,7 +343,7 @@ projectRoutes.patch("/:id", async (c) => {
     if (!row?.company_id) throw new HttpError(400, "This project has no company, so it has no workspaces.");
     // Moving work between workspaces is a company decision: project owners who are company members, owners or admins.
     const role = await companyRole(c.env, row.company_id, user.id);
-    if (!role || role === "guest") throw new HttpError(403, "Guests cannot move a project to another workspace.");
+    if (!role || role === "guest" || role === "viewer") throw new HttpError(403, "Guests and viewers cannot move a project to another workspace.");
     sets.push("workspace_id = ?");
     vals.push(await requireActiveWorkspace(c.env, row.company_id, body.workspaceId, { userId: user.id, role }));
   }
@@ -502,6 +525,7 @@ projectRoutes.post("/:id/access-requests/:reqId", async (c) => {
     return c.json({ rev: revFrom(res) });
   }
   const role = body.role === undefined ? "viewer" : oneOf(body.role, "Role", ROLES);
+  await assertProjectRoleFits(c.env, id, req.user_id, role);
   const res = await c.env.DB.batch([
     c.env.DB.prepare("UPDATE access_requests SET status = 'approved', decided_by = ?, decided_at = ? WHERE id = ?").bind(user.id, iso, req.id),
     c.env.DB.prepare(

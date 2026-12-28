@@ -9,6 +9,7 @@ A company can split its work into [workspaces](workspaces.md), such as brands, b
 | Owner | Manage the company, its people, its owners and every company project. Delete the company. |
 | Admin | Manage the company, its people and every company project. |
 | Member | See every company project as a viewer. Create projects. A company can change both in **Company settings > Permissions**. |
+| Viewer | See company projects and the apps that are open to viewers. Save a copy to their own company. Change nothing. Read [Viewers](#viewers). |
 | Guest | See only the projects they are invited to. |
 
 The gear at the bottom of the app rail opens **Settings** as a page. The side panel lists its sections in three groups:
@@ -21,10 +22,10 @@ Each section has its own address, such as `/settings/company/people`, so you can
 
 | Project visibility | Who can see it |
 | --- | --- |
-| Company | Every company member, as a viewer. Company owners and admins manage it. People on the project keep their project role. |
+| Company | Every company member and viewer, to look. Company owners and admins manage it. People on the project keep their project role. |
 | Secret | Only the people on the project. Company owners and admins do not see it unless they are on it. |
 
-- **Invite to the company** from **Company settings > People**. People join as members, admins or owners, and only when they accept. Only an owner can invite an owner. See [Invitations](/invitations).
+- **Invite to the company** from **Company settings > People**. People join as viewers, members, admins or owners, and only when they accept. Only an owner can invite an owner. See [Invitations](/invitations).
 - **Invite to one project** from that project's **People** tab. Someone from outside the company joins as a guest and sees only that project.
 - **Email domain auto-join.** Set a domain such as `acme.com` in **Company settings > General**. People who sign in with that domain join as members. Public domains such as gmail.com are refused, your own email must use the domain, and each domain belongs to one company.
 - **Request access.** A person who opens a project link without access sees a request form. The project owners get an email and approve (with a role) or decline in the **People** tab. Approving someone from outside the company makes them a guest. The page never shows the project's name.
@@ -35,6 +36,36 @@ Each section has its own address, such as `/settings/company/people`, so you can
 - The AI agent only routes requests to projects in the same company.
 
 Company owners and admins can also turn apps on or off and choose what each role can do in each app. Read [Permissions](permissions.md).
+
+## Viewers
+
+Make a person a **Viewer** when they need to look at the company's work but must not change it. For example, a client reads your projects and docs for guidance, or takes a copy of a template to their own company.
+
+1. Open **Company settings > People**.
+2. Type the email, choose **Viewer**, and pick a workspace if the company has more than one.
+3. Choose **Invite**. To change a person who is in the company already, choose **Viewer** next to their name.
+
+| A viewer can | A viewer cannot |
+| --- | --- |
+| Open the projects in their workspaces, with tasks, notes and files | Change, add or delete anything in the company |
+| Read the Library, and Docs when the company has it | See secret projects, unless a project owner adds them |
+| Save a copy of a project or a doc to their own company | See the workspace people list, invite people or open Company settings |
+
+- **View only always wins.** A viewer who has an editor or owner role on a project can only look at it. The project role works again when an owner or admin makes them a member.
+- **Workspaces limit viewers.** A viewer sees only the workspaces they are in. Put the material for viewers in its own workspace to keep the rest private.
+- **Viewers see names.** A project shows the names and email addresses of the people on it to everyone who can open it, viewers too.
+- **Some apps stay closed.** An app opens to viewers only when it says which permissions they can have. The others do not show in their app rail.
+- **An older choice stays.** If your company changed the roles for "See all company projects" before viewers existed, check the **Viewer** box in **Company settings > Permissions**.
+
+### Save a copy
+
+1. Open the project, then choose **Save a copy**.
+2. Pick one of your companies, or choose **A new company** and type its name.
+3. Choose **Save a copy**. The copy opens in your company, and you own it.
+
+The copy has the project's columns, tasks, phases, dates, notes and task files. It has no people, assignees, invitations or AI history. It uses the AI defaults of your company. It is a snapshot: later changes to the original do not reach it. One copy carries up to 200 files and 100 MB.
+
+A copy can go only into a company on the same site. Members, admins and owners can save copies too. To stop copies, change **Save a copy to another company** in **Company settings > Permissions**. This removes the button, but a person who can read a project can still copy its text by hand.
 
 ## Duplicate a company
 

@@ -1,5 +1,6 @@
 import { HttpError, appOffError, companyAppState, markChanged, nowIso, type Env } from "@openact/core/server";
 import type { Attachment, Column, CompanyRole, Priority, Role, Status, Task, Visibility } from "../shared/types";
+import { limitedToWorkspaces } from "@openact/core/shared";
 import { effectiveProjectRole } from "../shared/access";
 
 /** The live room kind for a project. Pages of the project join the room "project:<id>". */
@@ -37,8 +38,8 @@ export async function projectAccess(env: Env, projectId: string, userId: string)
   if (!row) return null;
   const state = row.company_id ? await companyAppState(env, row.company_id) : null;
   const appOff = !!state && !state.enabled("projects");
-  // A member browses only the projects in their workspaces. Owners and admins browse all. A project member keeps their own access.
-  const canBrowse = !!state && !!row.company_role && state.roles("projects.browse").includes(row.company_role) && (row.company_role !== "member" || !!row.in_workspace);
+  // A member or a viewer browses only the projects in their workspaces. Owners and admins browse all. A project member keeps their own access.
+  const canBrowse = !!state && !!row.company_role && state.roles("projects.browse").includes(row.company_role) && (!limitedToWorkspaces(row.company_role) || !!row.in_workspace);
   const a = { visibility: row.visibility, projectRole: row.project_role, companyRole: row.company_role, canBrowse };
   return { ...a, companyId: row.company_id, appOff, pausedBy: state?.pausedBy ?? null, role: appOff ? null : effectiveProjectRole(a) };
 }
@@ -80,7 +81,7 @@ export async function visibleProjectIds(
     .all<{ id: string; name: string; visibility: Visibility; project_role: Role | null; company_role: CompanyRole | null; in_workspace: string | null }>();
   const out: Array<{ id: string; name: string; role: Role; isMember: boolean }> = [];
   for (const r of rows.results) {
-    const canBrowse = !!r.company_role && browseRoles.includes(r.company_role) && (r.company_role !== "member" || !!r.in_workspace);
+    const canBrowse = !!r.company_role && browseRoles.includes(r.company_role) && (!limitedToWorkspaces(r.company_role) || !!r.in_workspace);
     const role = effectiveProjectRole({ visibility: r.visibility, projectRole: r.project_role, companyRole: r.company_role, canBrowse });
     if (role) out.push({ id: r.id, name: r.name, role, isMember: !!r.project_role });
   }

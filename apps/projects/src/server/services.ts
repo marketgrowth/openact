@@ -269,6 +269,19 @@ async function ownerCount(env: Env, projectId: string): Promise<number> {
   return row?.n ?? 0;
 }
 
+/**
+ * A company viewer can only view its projects. Refuse a higher project role, so the People list never shows a role
+ * that does not work. effectiveProjectRole() is the real limit.
+ */
+export async function assertProjectRoleFits(env: Env, projectId: string, userId: string, role: Role): Promise<void> {
+  if (role === "viewer") return;
+  const row = await env.DB.prepare("SELECT cm.role FROM company_members cm JOIN projects p ON p.company_id = cm.company_id WHERE p.id = ? AND cm.user_id = ?")
+    .bind(projectId, userId)
+    .first<{ role: string }>();
+  if (row?.role === "viewer")
+    throw new HttpError(400, "This person is a viewer in the company, so they can only be a viewer here. A company owner or admin can change their company role first.");
+}
+
 export async function inviteMember(env: Env, actor: User, projectId: string, body: Body, appUrl: string, defer: (p: Promise<unknown>) => void) {
   await requireRole(env, projectId, actor.id, "owner");
   const email = normalizeEmail(body.email);
@@ -282,6 +295,7 @@ export async function inviteMember(env: Env, actor: User, projectId: string, bod
   if (existing) {
     const already = await env.DB.prepare("SELECT role FROM project_members WHERE project_id = ? AND user_id = ?").bind(projectId, existing.id).first();
     if (already) throw new HttpError(409, "This person is already a member of the project.");
+    await assertProjectRoleFits(env, projectId, existing.id, role);
     const res = await env.DB.batch([
       env.DB.prepare("INSERT INTO project_members (project_id, user_id, role, created_at) VALUES (?, ?, ?, ?)").bind(projectId, existing.id, role, iso),
       // Someone from outside the company joins it as a guest, so they see only this project.
@@ -311,6 +325,7 @@ export async function changeMemberRole(env: Env, actor: User, projectId: string,
   const role: Role = oneOf(roleIn, "Role", ROLES);
   const current = await env.DB.prepare("SELECT role FROM project_members WHERE project_id = ? AND user_id = ?").bind(projectId, userId).first<{ role: Role }>();
   if (!current) throw new HttpError(404, "This person is not a member of the project.");
+  await assertProjectRoleFits(env, projectId, userId, role);
   if (current.role === "owner" && role !== "owner" && (await ownerCount(env, projectId)) <= 1) {
     throw new HttpError(400, "A project needs at least one owner. Make someone else an owner first.");
   }

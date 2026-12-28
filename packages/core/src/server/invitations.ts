@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "./env";
-import { COMPANY_ROLE_LABELS, type CompanyRole } from "../shared/types";
+import { COMPANY_ROLE_LABELS, limitedToWorkspaces, type CompanyRole, type InviteRole } from "../shared/types";
 import { INVITE_DAILY_LIMIT, INVITE_DAYS, type InvitationLevel, type PendingInvitation } from "../shared/invitations";
 import { runHook } from "./apps";
 import { companyInviteEmail, sendEmail } from "./email";
@@ -30,7 +30,7 @@ export async function assertInviteBudget(env: Env, scope: { companyId: string } 
 /** Saves an invitation (a second one for the same email replaces the first) and logs it. */
 export async function saveInvitation(
   env: Env,
-  o: { companyId: string; email: string; role: Exclude<CompanyRole, "guest">; level: InvitationLevel; workspaceId: string | null; invitedBy: string }
+  o: { companyId: string; email: string; role: InviteRole; level: InvitationLevel; workspaceId: string | null; invitedBy: string }
 ): Promise<void> {
   const iso = nowIso();
   await env.DB.batch([
@@ -123,11 +123,12 @@ invitationRoutes.post("/:id/accept", async (c) => {
       `INSERT INTO company_members (company_id, user_id, role, created_at) VALUES (?, ?, ?, ?)
        ON CONFLICT (company_id, user_id) DO UPDATE SET role = CASE
          WHEN company_members.role = 'guest' THEN excluded.role
-         WHEN excluded.role = 'owner' OR (excluded.role = 'admin' AND company_members.role = 'member') THEN excluded.role
+         WHEN excluded.role = 'owner' OR (excluded.role = 'admin' AND company_members.role IN ('member', 'viewer')) THEN excluded.role
+         WHEN excluded.role = 'member' AND company_members.role = 'viewer' THEN excluded.role
          ELSE company_members.role END`
     ).bind(inv.company_id, user.id, inv.role, nowIso()),
-    // A member starts in the workspace they were invited to, or in the default one.
-    ...(inv.role === "member"
+    // A member or a viewer starts in the workspace they were invited to, or in the default one.
+    ...(limitedToWorkspaces(inv.role)
       ? [
           c.env.DB.prepare(
             `INSERT OR IGNORE INTO workspace_members (workspace_id, company_id, user_id, created_at)

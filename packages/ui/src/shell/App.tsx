@@ -223,11 +223,12 @@ function SignedIn({
   useEffect(() => {
     void loadInvites();
   }, [loadInvites, me.id]);
-  // Apps that are off in this company leave the rail, the commands and the routes.
-  const disabled = ws.access?.disabledApps ?? [];
+  // Apps that are off in this company, or that hold nothing for a viewer, leave the rail, the commands and the routes.
+  const disabled = [...(ws.access?.disabledApps ?? []), ...(ws.access?.hiddenApps ?? [])];
   const disabledKey = disabled.join(",");
   const onApps = useMemo(() => apps.filter((a) => !disabled.includes(a.id)), [apps, disabledKey]);
-  const commands = useMemo(() => onApps.flatMap((a) => a.commands ?? []), [onApps]);
+  const allowed = ws.access?.permissions;
+  const commands = useMemo(() => onApps.flatMap((a) => a.commands ?? []).filter((c) => !c.permission || !!allowed?.includes(c.permission)), [onApps, allowed]);
 
   // Ctrl or Cmd with a command's letter opens it from anywhere. Ctrl+B or Cmd+B (in the sidebar) toggles the side panel.
   useEffect(() => {

@@ -338,7 +338,7 @@ An app shows in the rail when it has an `icon` or a `Mark`. Its pages live under
 | `Home` | The app's home page. The first app with a home page shows it at `/`. Other apps show it at `/a/<id>`. |
 | `nav` | Items at the top of the app's panel (`main`), or icons at the bottom of the rail for every app (`footer`). A `path` of `/a/<id>` goes to the app's home. |
 | `SidebarSection` | Groups in the app's panel, such as Pinned, Projects and Recent |
-| `commands` | Dialogs that open from the app's panel (`inSidebar`), a shortcut such as Ctrl+K, or `useShell().runCommand(id)` |
+| `commands` | Dialogs that open from the app's panel (`inSidebar`), a shortcut such as Ctrl+K, or `useShell().runCommand(id)`. Set `permission` to show a command only to people who have that permission. |
 | `companySettingsTabs` | Sections in Company settings. Each one shows in the side panel and opens at `/settings/company/<id>`. |
 | `Provider` | State for your app around the whole shell |
 | `publicRoutes` | Pages that work without sign-in, by exact path. Community apps must use paths under `/a/<id>/`. |

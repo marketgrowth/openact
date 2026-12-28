@@ -156,8 +156,9 @@ export function defineServerApp(app: ServerApp): ServerApp {
   for (const [id, def] of Object.entries(app.permissions ?? {})) {
     if (!PERMISSION_ID.test(id) || permissionApp(id) !== app.id) throw new Error(`Permission "${id}" must start with "${app.id}.", such as "${app.id}.edit".`);
     if (!def.label || !def.roles.every((r) => (COMPANY_ROLES as readonly string[]).includes(r)))
-      throw new Error(`Permission "${id}" needs a label and roles from owner, admin, member and guest.`);
+      throw new Error(`Permission "${id}" needs a label and roles from owner, admin, member, viewer and guest.`);
     if (def.roles.includes("guest") && !def.guests) throw new Error(`Permission "${id}" gives guests access. Set guests: true if that is safe.`);
+    if (def.roles.includes("viewer") && !def.viewers) throw new Error(`Permission "${id}" gives viewers access. Set viewers: true if it only reads.`);
   }
   const seen = new Set<string>();
   for (const tool of app.tools ?? []) checkTool(app, tool, seen);

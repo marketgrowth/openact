@@ -17,7 +17,7 @@ The app shows the same page at `/colophon`. It has no icon on the app rail, so o
 | Pinned and Recent | Pin projects to the top of the panel. Recent shows the tasks you opened lately, and one click opens a task again. Both are yours only. |
 | Workspaces | A company splits its work into flat workspaces: brands, business units, locations or regions. Projects and Docs keep their work per workspace. |
 | Companies | One install holds many companies. Switch from the company mark at the top of the app rail. Each company has its own name, logo, people, email domain and AI defaults. |
-| Access | Project roles (owner, editor, viewer) and company roles (owner, admin, member, guest). Owners can make a project secret. People without access can ask for it. |
+| Access | Project roles (owner, editor, viewer) and company roles (owner, admin, member, viewer, guest). Owners can make a project secret. People without access can ask for it. |
 | Permissions | Owners and admins turn apps on or off for their company, and choose what each role can do in each app. Apps declare their permissions, and the core checks them. |
 | Search | Ctrl+K or Cmd+K searches every project you can see, by words and by meaning. The task panel shows related tasks. |
 | Live updates | A change shows on every open page at once, including changes from the AI agent. The header shows who else is viewing. |

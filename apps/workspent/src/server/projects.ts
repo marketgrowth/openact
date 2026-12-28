@@ -446,7 +446,7 @@ projectRoutes.get("/companies/:id/team", async (c) => {
     `SELECT u.id AS user_id, u.name, u.email, cm.role, wm.kind, wm.rate_cents, wm.weekly_minutes
      FROM company_members cm JOIN users u ON u.id = cm.user_id
      LEFT JOIN workspent_members wm ON wm.company_id = cm.company_id AND wm.user_id = cm.user_id
-     WHERE cm.company_id = ? ORDER BY u.name COLLATE NOCASE`
+     WHERE cm.company_id = ? AND cm.role != 'viewer' ORDER BY u.name COLLATE NOCASE`
   )
     .bind(companyId)
     .all<{
@@ -861,9 +861,11 @@ projectRoutes.get("/companies/:id/time-log", async (c) => {
       `SELECT cm.user_id, u.name, wm.kind, cm.role,
          (SELECT COALESCE(SUM(minutes), 0) FROM workspent_entries e WHERE e.company_id = cm.company_id AND e.user_id = cm.user_id AND e.week_start_date = ?) AS minutes
        FROM company_members cm JOIN users u ON u.id = cm.user_id LEFT JOIN workspent_members wm ON wm.company_id = cm.company_id AND wm.user_id = cm.user_id
-       WHERE cm.company_id = ? ORDER BY u.name COLLATE NOCASE`
+       WHERE cm.company_id = ? AND (cm.role != 'viewer' OR EXISTS (
+         SELECT 1 FROM workspent_entries e WHERE e.company_id = cm.company_id AND e.user_id = cm.user_id AND e.week_start_date = ?))
+       ORDER BY u.name COLLATE NOCASE`
     )
-      .bind(week, companyId)
+      .bind(week, companyId, week)
       .all<{
         user_id: string;
         name: string;

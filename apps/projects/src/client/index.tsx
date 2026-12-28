@@ -58,7 +58,7 @@ export default defineClientApp({
   nav: [{ label: "All projects", icon: "projects", path: PROJECTS_HOME }],
   SidebarSection: ProjectsSection,
   commands: [
-    { id: "projects.new", label: "New project", icon: "plus", inSidebar: false, Dialog: NewProject },
+    { id: "projects.new", label: "New project", icon: "plus", inSidebar: false, permission: "projects.create", Dialog: NewProject },
     { id: "projects.search", label: "Search", icon: "search", shortcut: "k", inSidebar: true, Dialog: Search }
   ],
   companySettingsTabs: [

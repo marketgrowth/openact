@@ -72,7 +72,7 @@ async function clientPeople(env: Env, partnerId: string, name: string): Promise<
          EXISTS (SELECT 1 FROM company_members pm WHERE pm.company_id = ? AND pm.user_id = m.user_id) AS partner_person
        FROM company_members m JOIN users u ON u.id = m.user_id
        WHERE m.company_id IN (SELECT id FROM companies WHERE partner_id = ?)
-       ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'member' THEN 2 ELSE 3 END, u.name COLLATE NOCASE`
+       ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'member' THEN 2 WHEN 'viewer' THEN 3 ELSE 4 END, u.name COLLATE NOCASE`
     ).bind(partnerId, partnerId)
   ]);
   type P = { company_id: string; user_id: string; role: CompanyRole; name: string; email: string; partner_person: number };

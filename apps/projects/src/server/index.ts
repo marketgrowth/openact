@@ -105,7 +105,14 @@ export default defineServerApp({
       label: "See all company projects",
       description: "Open every project with company visibility as a viewer, without an invitation. Secret projects stay hidden.",
       roles: ["owner", "admin", "member"],
-      locked: ["owner", "admin"]
+      locked: ["owner", "admin"],
+      viewers: true
+    },
+    "projects.copy": {
+      label: "Save a copy to another company",
+      description: "Copy a project they can see into another company where they can create projects. The copy has the tasks, notes and files, and no people.",
+      roles: ["owner", "admin", "member"],
+      viewers: true
     }
   },
   // Other apps call these with appService("projects", name). Read docs/apps.md.

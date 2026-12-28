@@ -116,6 +116,54 @@ async function eachLimited<T>(items: readonly T[], limit: number, fn: (item: T, 
   if (bad) throw bad.reason;
 }
 
+/** The limits of one copy, and the plain messages when a copy passes them. */
+export interface FileCopyLimits {
+  maxFiles: number;
+  maxBytes: number;
+  tooMany: string;
+  tooLarge: string;
+}
+
+/**
+ * Copies files in R2 for one copy job, a few at a time, inside its limits. It throws CopyError when the job passes a limit.
+ * Call undo() when a later step fails. It deletes every file that this job put in storage.
+ */
+export function fileCopier(env: Env, limits: FileCopyLimits): { copyFiles: CompanyCopyContext["copyFiles"]; undo: () => Promise<void> } {
+  const copiedKeys: string[] = [];
+  let files = 0;
+  let bytes = 0;
+  const copyFile = async (fromKey: string, toKey: string): Promise<{ size: number } | null> => {
+    // Count the file before the first await, so files copied at the same time cannot pass the limit together.
+    if (++files > limits.maxFiles) throw new CopyError(400, limits.tooMany);
+    const obj = await env.FILES.get(fromKey);
+    if (!obj) {
+      files--;
+      return null;
+    }
+    bytes += obj.size;
+    if (bytes > limits.maxBytes) {
+      await obj.body?.cancel().catch(() => undefined);
+      throw new CopyError(400, limits.tooLarge);
+    }
+    const data = await obj.arrayBuffer();
+    copiedKeys.push(toKey);
+    await env.FILES.put(toKey, data, { httpMetadata: obj.httpMetadata, customMetadata: obj.customMetadata });
+    return { size: data.byteLength };
+  };
+  return {
+    copyFiles: async (pairs) => {
+      const out: Array<{ size: number } | null> = new Array(pairs.length).fill(null);
+      await eachLimited(pairs, FILE_CONCURRENCY, async (p, i) => {
+        out[i] = await copyFile(p.from, p.to);
+      });
+      return out;
+    },
+    undo: async () => {
+      for (let i = 0; i < copiedKeys.length; i += 1000) await env.FILES.delete(copiedKeys.slice(i, i + 1000));
+    }
+  };
+}
+
 /**
  * Makes a new company named `name` with a copy of the content of company `fromId`.
  * `userId` becomes its only owner. Returns the new id and what each app copied.
@@ -146,29 +194,12 @@ export async function duplicateCompany(
     env.DB.prepare("INSERT INTO company_members (company_id, user_id, role, created_at) VALUES (?, ?, 'owner', ?)").bind(toId, opts.userId, now)
   ]);
 
-  // Files that were copied, so a failed duplicate can delete them, and the totals for the limits.
-  const copiedKeys: string[] = [];
-  let files = 0;
-  let bytes = 0;
-  const copyFile = async (fromKey: string, toKey: string): Promise<{ size: number } | null> => {
-    // Count the file before the first await, so files copied at the same time cannot pass the limit together.
-    if (++files > DUPLICATE_MAX_FILES)
-      throw new CopyError(400, `This company has more than ${DUPLICATE_MAX_FILES} files. A duplicate can copy up to ${DUPLICATE_MAX_FILES}. Delete some files first.`);
-    const obj = await env.FILES.get(fromKey);
-    if (!obj) {
-      files--;
-      return null;
-    }
-    bytes += obj.size;
-    if (bytes > DUPLICATE_MAX_BYTES) {
-      await obj.body?.cancel().catch(() => undefined);
-      throw new CopyError(400, `The files in this company are larger than ${Math.round(DUPLICATE_MAX_BYTES / 1024 / 1024)} MB. Delete some files first.`);
-    }
-    const data = await obj.arrayBuffer();
-    copiedKeys.push(toKey);
-    await env.FILES.put(toKey, data, { httpMetadata: obj.httpMetadata, customMetadata: obj.customMetadata });
-    return { size: data.byteLength };
-  };
+  const files = fileCopier(env, {
+    maxFiles: DUPLICATE_MAX_FILES,
+    maxBytes: DUPLICATE_MAX_BYTES,
+    tooMany: `This company has more than ${DUPLICATE_MAX_FILES} files. A duplicate can copy up to ${DUPLICATE_MAX_FILES}. Delete some files first.`,
+    tooLarge: `The files in this company are larger than ${Math.round(DUPLICATE_MAX_BYTES / 1024 / 1024)} MB. Delete some files first.`
+  });
 
   try {
     // The company: app settings and permissions, app blocks and the logo.
@@ -182,7 +213,7 @@ export async function duplicateCompany(
          SELECT ?, app_id, ?, ? FROM company_app_blocks WHERE company_id = ?`
       ).bind(toId, opts.userId, now, opts.fromId)
     ];
-    if (src.logo_key && (await copyFile(src.logo_key, `companies/${toId}/logo`))) {
+    if (src.logo_key && (await files.copyFiles([{ from: src.logo_key, to: `companies/${toId}/logo` }]))[0]) {
       stmts.push(
         env.DB.prepare("UPDATE companies SET logo_key = ?, logo_type = ?, logo_updated_at = ? WHERE id = ?").bind(`companies/${toId}/logo`, src.logo_type, now, toId)
       );
@@ -197,13 +228,7 @@ export async function duplicateCompany(
       now,
       newId,
       copyStatements: (sql, rows, ...binds) => copyStatements(env.DB, sql, rows, ...binds),
-      copyFiles: async (pairs) => {
-        const out: Array<{ size: number } | null> = new Array(pairs.length).fill(null);
-        await eachLimited(pairs, FILE_CONCURRENCY, async (p, i) => {
-          out[i] = await copyFile(p.from, p.to);
-        });
-        return out;
-      }
+      copyFiles: files.copyFiles
     };
     const copied: CopyCount[] = [];
     for (const app of apps) {
@@ -215,7 +240,7 @@ export async function duplicateCompany(
     // Leave nothing behind: the new company, its app data and every file that was copied.
     try {
       await deleteCompanyData(env, toId, apps);
-      for (let i = 0; i < copiedKeys.length; i += 1000) await env.FILES.delete(copiedKeys.slice(i, i + 1000));
+      await files.undo();
     } catch (cleanup) {
       console.error("[openact] Could not remove a failed duplicate", toId, cleanup);
     }

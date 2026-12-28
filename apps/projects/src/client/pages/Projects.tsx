@@ -102,7 +102,9 @@ export function ProjectsPage() {
             text={
               canCreate
                 ? "Make a project. Then invite your team. There is no limit on people."
-                : "You are a guest in this company. You see a project here when someone invites you to it."
+                : current?.role === "guest"
+                  ? "You are a guest in this company. You see a project here when someone invites you to it."
+                  : "There are no projects here that you can see. An owner or admin can add you to another workspace."
             }
           >
             {canCreate && <Button onClick={onNewProject}>Make your first project</Button>}

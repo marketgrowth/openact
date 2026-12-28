@@ -21,8 +21,8 @@ Example: a publisher runs four media brands with one team and one bill. That is 
 - **Every company has a default workspace.** OpenAct makes it with the company. It has the company name until you rename it. It cannot be archived.
 - **A company with one workspace sees no workspace UI.** The switcher shows only when a company has two or more active workspaces.
 - **Each workspace has a kind:** Brand, Business unit, Location or Region. The kind changes only the label. Every kind works the same way.
-- **Roles come from the company.** Workspaces use the company roles: owner, admin, member and guest. There are no roles per workspace.
-- **Workspaces limit what a member sees.** A member works only in the workspaces they are in. They cannot list, open or search the work of another workspace, also not from a link. Owners and admins are in every workspace. Use secret projects to limit who sees a project inside a workspace.
+- **Roles come from the company.** Workspaces use the company roles: owner, admin, member, viewer and guest. There are no roles per workspace.
+- **Workspaces limit what members and viewers see.** They see only the workspaces they are in. They cannot list, open or search the work of another workspace, also not from a link. Owners and admins are in every workspace. Use secret projects to limit who sees a project inside a workspace.
 - **Brand fields live on the workspace:** name, slug, kind, logo, colors and website. A workspace without a logo shows the company logo.
 - **Archive, not delete.** An archived workspace leaves the switcher. Its projects and docs stay. Owners and admins still see them in **All workspaces**, and can restore the workspace.
 
@@ -50,7 +50,7 @@ A company can have up to 50 workspaces, archived ones included.
 
 Choose **People in (workspace name)** in the company menu, or **People** next to a workspace in **Company settings > Workspaces**.
 
-- **Owners and admins** add a company member to the workspace, and remove one. Owners and admins are in every workspace, so the list does not show them.
+- **Owners and admins** add a company member or viewer to the workspace, and remove one. Viewers cannot open this list. Owners and admins are in every workspace, so the list does not show them.
 - **Any person in the workspace** can invite someone by email. The person joins as a member of this workspace only. A person who is in the company joins at once and gets an email. A new person gets an invitation and joins the company and the workspace when they accept. A company can turn this off in **Company settings > People** with **Members can invite people**.
 - A person who joins the company without a workspace choice starts in the default workspace. A person who leaves the company leaves every workspace.
 

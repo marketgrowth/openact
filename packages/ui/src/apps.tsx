@@ -56,6 +56,8 @@ export interface Command {
   shortcut?: string;
   /** Shows the command at the top of the app's panel, when the app is active. */
   inSidebar?: boolean;
+  /** A permission, such as "docs.edit". The command shows and runs only for people who have it. */
+  permission?: string;
   Dialog: ComponentType<{ onClose: () => void }>;
 }
 

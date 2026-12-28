@@ -18,7 +18,7 @@ const T = "2026-01-01T00:00:00.000Z";
 // The Docs app and its workspace migration are in openact-director, with their own tests.
 const NEW = new Set(["packages/core/migrations/0013_workspaces.sql", "apps/projects/migrations/0002_workspaces.sql"]);
 // Later migrations that point at workspaces. They run after the workspace migrations.
-const AFTER = new Set(["packages/core/migrations/0017_invitations.sql", "packages/core/migrations/0018_workspace_access.sql"]);
+const AFTER = new Set(["packages/core/migrations/0017_invitations.sql", "packages/core/migrations/0018_workspace_access.sql", "packages/core/migrations/0020_viewer_role.sql"]);
 
 function files(dirs: string[]): string[] {
   return dirs.flatMap((d) =>

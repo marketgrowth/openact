@@ -2,6 +2,7 @@
  * Partner domains: white label for agencies and other partners. See docs/partners.md.
  * Rules and types that the server and the web app share.
  */
+import type { CompanyRole } from "./types.ts";
 
 export const PARTNER_NAME_MAX = 40;
 /** The most host names that one company can have. */
@@ -33,7 +34,7 @@ export interface PartnerClientPeople {
       userId: string;
       name: string;
       email: string;
-      role: "owner" | "admin" | "member" | "guest";
+      role: CompanyRole;
       /** True when the person is also in the partner's company: one of the partner's people. */
       partnerPerson: boolean;
     }>;

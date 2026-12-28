@@ -541,7 +541,8 @@ export default defineServerApp({
       label: "Read the library",
       description: "Browse and open the resources that the site publishes.",
       roles: ["owner", "admin", "member"],
-      locked: ["owner"]
+      locked: ["owner"],
+      viewers: true
     },
     "library.ask": {
       label: "Ask the library",

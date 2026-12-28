@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ENTITY_TYPES, ENTITY_TYPE_LABELS, type EntityType } from "@openact/core/shared";
-import { COMPANY_ROLES, COMPANY_ROLE_HELP, COMPANY_ROLE_LABELS, type Company, type CompanyDetail, type CompanyRole, type User } from "@openact/core/shared";
+import { COMPANY_ROLES, COMPANY_ROLE_HELP, COMPANY_ROLE_LABELS, type Company, type InviteRole, type CompanyDetail, type CompanyRole, type User } from "@openact/core/shared";
 import { api, errorText } from "../api";
 import { navigate } from "../router";
 import { Avatar, ConfirmButton, Field, Modal, Notice, useToast } from "../ui";
@@ -198,7 +198,7 @@ export function GeneralTab({ detail, me, onChanged }: { detail: CompanyDetail; m
 export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me: User; onChanged: () => Promise<void> }) {
   const toast = useToast();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"member" | "admin" | "owner">("member");
+  const [role, setRole] = useState<InviteRole>("member");
   const [busy, setBusy] = useState(false);
   const [workspaceId, setWorkspaceId] = useState("");
   const [workspaces, setWorkspaces] = useState<Array<{ id: string; name: string; isDefault: boolean }>>([]);
@@ -279,7 +279,7 @@ export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me
         <div className="grid gap-1">
           <h3 className="text-sm font-medium">Invite people to the company</h3>
           <p className="text-sm text-muted-foreground">
-            Members see every project that is not secret, in the workspaces they are in. To share one project only, invite the person from that project's People tab. They join as a guest.
+            Members see every project that is not secret, in the workspaces they are in. Viewers see the same work, but they cannot change it. To share one project only, invite the person from that project's People tab. They join as a guest.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -294,7 +294,8 @@ export function PeopleTab({ detail, me, onChanged }: { detail: CompanyDetail; me
           />
           {/* Every native select fills its parent (see theme.css), so this div sets the role width. */}
           <div className="sm:w-36 sm:shrink-0">
-            <NativeSelect aria-label="Company role" value={role} onChange={(e) => setRole(e.target.value as "member" | "admin" | "owner")}>
+            <NativeSelect aria-label="Company role" value={role} onChange={(e) => setRole(e.target.value as InviteRole)}>
+              <NativeSelectOption value="viewer">Viewer</NativeSelectOption>
               <NativeSelectOption value="member">Member</NativeSelectOption>
               <NativeSelectOption value="admin">Admin</NativeSelectOption>
               {/* Only owners can add owners. The server checks it too. */}

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "./env";
-import { COMPANY_ROLES, type Company, type CompanyDetail, type CompanyRole, type User } from "../shared/types";
+import { COMPANY_ROLES, INVITE_ROLES, limitedToWorkspaces, type Company, type CompanyDetail, type CompanyRole, type User } from "../shared/types";
 import { emailDomainProblem } from "../shared/access";
 import { COMPANY_NAME_MAX, ENTITY_TYPES, type EntityType } from "../shared/onboarding";
 import { getApps, runHook } from "./apps";
@@ -103,7 +103,7 @@ companyRoutes.get("/:id", async (c) => {
   const [co, members, invites] = await c.env.DB.batch([
     c.env.DB.prepare("SELECT id, name, logo_key, logo_updated_at, email_domain, legal_name, entity_type, member_invites FROM companies WHERE id = ?").bind(id),
     c.env.DB.prepare(
-      "SELECT u.id AS user_id, u.email, u.name, m.role FROM company_members m JOIN users u ON u.id = m.user_id WHERE m.company_id = ? ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'member' THEN 2 ELSE 3 END, u.name COLLATE NOCASE"
+      "SELECT u.id AS user_id, u.email, u.name, m.role FROM company_members m JOIN users u ON u.id = m.user_id WHERE m.company_id = ? ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'member' THEN 2 WHEN 'viewer' THEN 3 ELSE 4 END, u.name COLLATE NOCASE"
     ).bind(id),
     c.env.DB.prepare("SELECT i.id, i.email, i.role, i.level, i.created_at, i.expires_at, w.name AS workspace_name FROM company_invitations i LEFT JOIN workspaces w ON w.id = i.workspace_id WHERE i.company_id = ? ORDER BY i.created_at").bind(id)
   ]);
@@ -270,7 +270,7 @@ companyRoutes.post("/:id/members", async (c) => {
   const body = await readJson(c);
   const email = normalizeEmail(body.email);
   if (!isEmail(email)) throw new HttpError(400, "Type a valid email address.");
-  const role = body.role === undefined ? "member" : oneOf(body.role, "Role", ["owner", "admin", "member"] as const);
+  const role = body.role === undefined ? "member" : oneOf(body.role, "Role", INVITE_ROLES);
   if (role === "admin" && actorRole !== "owner" && actorRole !== "admin") throw new HttpError(403, "Only company owners and admins can add admins.");
   if (role === "owner" && actorRole !== "owner") throw new HttpError(403, "Only a company owner can add owners.");
   let workspaceId: string | null = null;
@@ -306,8 +306,8 @@ companyRoutes.patch("/:id/members/:userId", async (c) => {
   if (current === "owner" && role !== "owner" && (await ownerCount(c.env, id)) <= 1)
     throw new HttpError(400, "A company needs at least one owner. Make someone else an owner first.");
   const stmts = [c.env.DB.prepare("UPDATE company_members SET role = ? WHERE company_id = ? AND user_id = ?").bind(role, id, target)];
-  // A person who becomes a member starts in the default workspace, so they do not lose every workspace. Owners and admins can then adjust it.
-  if (role === "member") stmts.push(addWorkspaceMember(c.env, id, await defaultWorkspaceId(c.env, id), target));
+  // A person who becomes a member or a viewer starts in the default workspace, so they do not lose every workspace. Owners and admins can then adjust it.
+  if (limitedToWorkspaces(role)) stmts.push(addWorkspaceMember(c.env, id, await defaultWorkspaceId(c.env, id), target));
   await c.env.DB.batch(stmts);
   return c.json({ role });
 });

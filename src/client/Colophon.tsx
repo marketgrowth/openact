@@ -51,7 +51,7 @@ const FEATURES: Row[] = [
   {
     name: "Access",
     detail:
-      "Project roles (owner, editor, viewer) and company roles (owner, admin, member, guest). Owners can make a project secret. People without access can ask for it."
+      "Project roles (owner, editor, viewer) and company roles (owner, admin, member, viewer, guest). Owners can make a project secret. People without access can ask for it."
   },
   { name: "Search", detail: "Ctrl+K or Cmd+K searches every project you can see, by words and by meaning. The task drawer shows related tasks." },
   { name: "Live updates", detail: "A change shows on every open page at once, including changes from the AI agent. The header shows who else is viewing." },

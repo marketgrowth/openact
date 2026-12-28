@@ -212,7 +212,7 @@ companyRoutes.put("/companies/:id/locations/:lid/managers", async (c) => {
   const ids = [...new Set(body.userIds as string[])];
   if (ids.length) {
     const found = await c.env.DB.prepare(
-      `SELECT user_id FROM company_members WHERE company_id = ? AND role != 'guest' AND user_id IN (${ids.map(() => "?").join(",")})`
+      `SELECT user_id FROM company_members WHERE company_id = ? AND role NOT IN ('guest', 'viewer') AND user_id IN (${ids.map(() => "?").join(",")})`
     )
       .bind(companyId, ...ids)
       .all<{ user_id: string }>();

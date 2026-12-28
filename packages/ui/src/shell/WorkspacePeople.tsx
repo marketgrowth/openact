@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { canManageCompany, type Company, type Workspace } from "@openact/core/shared";
+import { canManageCompany, limitedToWorkspaces, type Company, type CompanyRole, type Workspace } from "@openact/core/shared";
 import { api, errorText } from "../api";
 import { Modal, Notice, useToast } from "../ui";
+import { Badge } from "@openact/ui/components/badge";
 import { Button } from "@openact/ui/components/button";
 import { Input } from "@openact/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@openact/ui/components/native-select";
@@ -10,9 +11,13 @@ interface Person {
   id: string;
   name: string;
   email: string;
+  role?: CompanyRole;
 }
-interface CompanyPerson extends Person {
-  role: string;
+interface CompanyPerson {
+  userId: string;
+  name: string;
+  email: string;
+  role: CompanyRole;
 }
 
 /**
@@ -38,7 +43,7 @@ export function WorkspacePeople({ company, workspace, onClose }: { company: Pick
       if (manager) {
         const d = await api<{ members: CompanyPerson[] }>(`/api/companies/${company.id}`);
         const inside = new Set(r.members.map((m) => m.id));
-        setOthers(d.members.filter((m) => m.role === "member" && !inside.has(m.id)));
+        setOthers(d.members.filter((m) => limitedToWorkspaces(m.role) && !inside.has(m.userId)).map((m) => ({ ...m, id: m.userId })));
       }
       setError(null);
     } catch (err) {
@@ -71,7 +76,7 @@ export function WorkspacePeople({ company, workspace, onClose }: { company: Pick
   };
 
   return (
-    <Modal title={`People in ${workspace.name}`} description="Owners and admins are in every workspace. Members see only the workspaces they are in." onClose={onClose} wide>
+    <Modal title={`People in ${workspace.name}`} description="Owners and admins are in every workspace. Members and viewers see only the workspaces they are in." onClose={onClose} wide>
       <div className="grid gap-5" data-workspace-people-dialog="">
         {error && <Notice tone="error">{error}</Notice>}
         {!people && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
@@ -84,6 +89,7 @@ export function WorkspacePeople({ company, workspace, onClose }: { company: Pick
                   <span className="truncate text-sm font-medium">{p.name}</span>
                   <span className="truncate text-xs text-muted-foreground">{p.email}</span>
                 </span>
+                {p.role === "viewer" && <Badge variant="secondary">Viewer</Badge>}
                 {manager && (
                   <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => run(() => api(`${base}/members/${p.id}`, { method: "DELETE" }), "Removed from the workspace.")}>
                     Remove
