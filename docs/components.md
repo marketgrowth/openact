@@ -68,6 +68,7 @@ These are in `packages/ui/src/components`, because neither Arc nor shadcn/ui has
 | Component | Use | Import |
 | --- | --- | --- |
 | Radial cluster | Many small items in a few groups, as wedges around a hub, with a dot per item on rings. Colors come from the project identity tokens, one per group. Show a table view next to it. | `@openact/ui/components/radial-cluster` |
+| Resizable table | A table with columns that a person can make wider or narrower. Text wraps in the cells. The browser keeps the widths under the `storageKey` you give. Use the shadcn/ui table when the columns need no handles. | `@openact/ui/components/resizable-table` |
 
 ## What is not here
 
