@@ -1,6 +1,6 @@
 ---
 title: Plans
-description: OpenAct is free and open source. OpenAct Director and OpenAct Producer add paid apps, with one annual price per company.
+description: OpenAct is free and open source. OpenAct Director and OpenAct Producer add paid apps, with one price per site.
 ---
 
 # Plans
@@ -13,9 +13,9 @@ The OpenAct core, the UI and the Projects app are free and open source. Paid app
 | **Director** | Growing organizations | Everything in Free, plus [Docs](docs-app.md), [Advisory](advisory-app.md) and [eSign](esign-app.md). More paid apps will join Director. |
 | **Producer** | Custom apps as a service | Everything in Director. A done-for-you service: we install and manage OpenAct, and we work with you to build your primary custom app. |
 
-Each paid plan has one annual price per company. The price does not change with the number of people. Choose Director to build your own apps. Choose Producer when you want us to do the work.
+Director has one price per site: $349 a year or $119 a month. The price does not change with the number of people or companies on the site. Choose Director to build your own apps. Choose Producer when you want us to do the work.
 
-Nonprofits get 50% off Director and Producer.
+If you have more than one site, [ask us](https://openact.ing/pricing#contact) for a 50% discount code for Director. Nonprofits get 50% off Director and Producer.
 
 ## Get the Director apps
 
@@ -47,7 +47,7 @@ Before you start:
 
 ### Buy
 
-1. Choose **Buy Director**. Stripe Checkout opens. Nonprofits can use their promotion code there.
+1. Choose **Buy Director**. Stripe Checkout opens. If you have a discount code, enter it there.
 2. Pay. Stripe sends you back to the Plan page.
 3. The site gets its license key from the store and saves it. The paid apps unlock.
 

@@ -4,18 +4,18 @@ export type DirectorPlan = "yearly" | "monthly";
 
 export const DIRECTOR_PRICES: Record<DirectorPlan, { cents: number; price: string; period: string; name: string; description: string }> = {
   yearly: {
-    cents: 24900,
-    price: "$249",
+    cents: 34900,
+    price: "$349",
     period: "a year",
     name: "OpenAct Director, yearly",
-    description: "Docs, Advisory, eSign and new Director apps, with updates while you subscribe. One price per company."
+    description: "Docs, Advisory, eSign and new Director apps, with updates while you subscribe. One price per site."
   },
   monthly: {
-    cents: 3900,
-    price: "$39",
+    cents: 11900,
+    price: "$119",
     period: "a month",
     name: "OpenAct Director, monthly",
-    description: "Docs, Advisory, eSign and new Director apps, with updates while you subscribe. One price per company."
+    description: "Docs, Advisory, eSign and new Director apps, with updates while you subscribe. One price per site."
   }
 };
 

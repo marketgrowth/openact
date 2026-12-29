@@ -40,7 +40,7 @@ You must be at least 18 years old, or the age of majority where you live. If you
 ## 4. Plans, fees and billing
 
 1. **Plans.** The Free plan has no fee. OpenAct Director and OpenAct Producer are paid plans. The [pricing page](https://openact.ing/pricing) shows what each plan includes and what it costs. Director is billed per year or per month, as the checkout page shows. Producer is a done-for-you service. Its price and scope are in your order.
-2. **One price per company.** A paid plan has one flat price. It is not per seat. The plan of the super owner can cover every company on the site. See [Plans](../plans.md).
+2. **One price per site.** Director has one flat price for each site. It is not per seat. We can give a discount code to a customer that has more than one site. The plan of the super owner can cover every company on the site. See [Plans](../plans.md).
 3. **Payment.** Stripe takes payment. You agree to Stripe's terms for payments. We do not store your full card number.
 4. **Renewal.** A paid plan renews on its own at the end of each period, at the then-current price, until you cancel. We tell you at least 30 days before a price change that affects you. A yearly plan renews each year.
 5. **Cancel.** You can cancel in **Site settings > Plan > Manage billing**. A canceled plan works until the end of the period that you paid for. It does not renew.

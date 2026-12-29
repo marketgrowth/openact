@@ -7,6 +7,8 @@ import Badge from "../ui/Badge.astro";
 import Icon from "../ui/Icon.astro";
 import Faq from "../ui/Faq.astro";
 import { DEMO_URL } from "../../site";
+import { DIRECTOR_PRICES } from "../../pricing";
+const director = `${DIRECTOR_PRICES.yearly.price} ${DIRECTOR_PRICES.yearly.period} or ${DIRECTOR_PRICES.monthly.price} ${DIRECTOR_PRICES.monthly.period}`;
 // Set faq={false} where the page has its own questions.
 const { faq = true } = Astro.props;
 const plans = [
@@ -23,8 +25,8 @@ const plans = [
   {
     title: "Director",
     tag: "Free on the demo",
-    price: "$249",
-    period: " · a year, or $39 a month",
+    price: DIRECTOR_PRICES.yearly.price,
+    period: ` · ${DIRECTOR_PRICES.yearly.period}, or ${DIRECTOR_PRICES.monthly.price} ${DIRECTOR_PRICES.monthly.period}`,
     description: "For growing organizations that build their own apps.",
     benefits: ["Everything in Free", "Docs: live editing and comments", "Advisory: a marketplace with Stripe", "New paid apps as they join", "Stripe checkout, then a license key", "50% off for nonprofits"],
     cta: { label: "Buy Director", href: "/pricing", variant: "default" as const },
@@ -42,7 +44,7 @@ const plans = [
   }
 ];
 const faqs = [
-  { q: "How is the price set?", a: "Director is $249 once, or $39 a month. The price is per company, not per person. Choose Producer when you want us to do the work. Nonprofits pay half." },
+  { q: "How is the price set?", a: `Director is ${director}. The price is per site, not per person. If you have more than one site, ask us for a 50% discount code. Nonprofits pay half. Choose Producer when you want us to do the work.` },
   { q: "How do I pay?", a: "Buy Director on the home page. Stripe Checkout takes the payment, and we email your license key. On a hosted OpenAct site, a company owner can also pay on the Plan page." },
   { q: "What happens without a plan?", a: "On a hosted site, the paid apps lock, but their data stays. They come back with all their data when the plan comes back. On your own deploy, the app versions you have keep working when your license ends. You renew to get updates and new apps." },
   { q: "Can I try the paid apps first?", a: "Yes. The demo has Docs and Advisory on for every company. The demo deletes all data every night." }
@@ -51,7 +53,7 @@ const faqs = [
 <section id="plans" aria-labelledby="plans-title">
   <Wrapper class="py-24">
     <div class="max-w-2xl">
-      <Heading id="plans-title" muted="No seats.">One price per company.</Heading>
+      <Heading id="plans-title" muted="No seats.">One price per site.</Heading>
       <p class="mt-6 text-base text-muted-foreground">Start free with the open source core. The number of people does not change the price. Nonprofits get 50% off every paid plan.</p>
     </div>
     <div class="mt-16 grid grid-cols-1 gap-y-24 md:grid-cols-2 lg:grid-cols-3">

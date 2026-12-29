@@ -188,7 +188,7 @@ Yes. The app directory is open. Anyone can publish and list an app. Official and
 
 ### What does it cost?
 
-The core is open source under the Mozilla Public License 2.0. You pay Cloudflare for your own usage. Director adds the paid apps for $249 a year or $39 a month. See [openact.ing/pricing](https://openact.ing/pricing).
+The core is open source under the Mozilla Public License 2.0. You pay Cloudflare for your own usage. Director adds the paid apps for $349 a year or $119 a month for each site. See [openact.ing/pricing](https://openact.ing/pricing).
 
 ## Build the one workflow you repeat every week
 
