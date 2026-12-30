@@ -3,6 +3,8 @@
 // The chart is a picture of the idea, not measured data: a per-seat price climbs with the team, and OpenAct's does not.
 import Wrapper from "../ui/Wrapper.astro";
 import Heading from "../ui/Heading.astro";
+import { DIRECTOR_PRICES } from "../../pricing";
+const director = `${DIRECTOR_PRICES.yearly.price} ${DIRECTOR_PRICES.yearly.period} or ${DIRECTOR_PRICES.monthly.price} ${DIRECTOR_PRICES.monthly.period}`;
 const marks = ["1 person", "10 people", "25 people", "50 people"];
 // Points across a 1200 by 300 canvas. y = 0 is the top.
 const seats = [270, 246, 222, 198, 174, 150, 126, 102, 78, 54, 30];
@@ -20,7 +22,7 @@ const stats = [
   <Wrapper class="py-24">
     <div class="max-w-2xl">
       <Heading id="numbers-title" muted="The price does not.">Your team grows.</Heading>
-      <p class="mt-6 text-base text-muted-foreground">Most tools charge for each seat. OpenAct has no seats. Director is $249 once, or $39 a month, for the whole company.</p>
+      <p class="mt-6 text-base text-muted-foreground">Most tools charge for each seat. OpenAct has no seats. Director is {director}, for the whole site.</p>
     </div>
     <figure class="mt-16 border-t border-muted">
       <svg class="h-64 w-full text-foreground" viewBox="0 0 1200 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
@@ -39,7 +41,7 @@ const stats = [
       </ul>
       <figcaption class="flex flex-wrap gap-x-6 gap-y-2 border-t border-muted py-3 text-xs text-muted-foreground">
         <span class="inline-flex items-center gap-2"><span class="inline-block h-px w-6 border-t border-dashed border-muted-foreground"></span>A tool priced per seat</span>
-        <span class="inline-flex items-center gap-2"><span class="inline-block h-0.5 w-6 bg-foreground"></span>OpenAct, one price per company</span>
+        <span class="inline-flex items-center gap-2"><span class="inline-block h-0.5 w-6 bg-foreground"></span>OpenAct, one price per site</span>
         <span>An illustration, not real prices.</span>
       </figcaption>
     </figure>
