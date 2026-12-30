@@ -430,7 +430,7 @@ function TaskCard({
   return (
     <div
       className={cn(
-        "grid cursor-pointer gap-2 rounded-lg border bg-card p-3 text-card-foreground shadow-xs transition-[box-shadow,border-color] outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "grid cursor-pointer grid-cols-1 gap-2 rounded-lg border bg-card p-3 text-card-foreground shadow-xs transition-[box-shadow,border-color] outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50",
         dragging && "opacity-40",
         done && "opacity-70"
       )}
@@ -455,12 +455,14 @@ function TaskCard({
       data-dragging={dragging || undefined}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-xs text-muted-foreground">{t.phase || "No phase"}</span>
+        <span className="min-w-0 truncate text-xs text-muted-foreground" title={t.phase || undefined}>
+          {t.phase || "No phase"}
+        </span>
         <Badge variant="outline" className={cn("h-5 px-1.5 text-[11px]", PRIORITY_CLASS[t.priority])}>
           {PRIORITIES[t.priority]}
         </Badge>
       </div>
-      <div className={cn("text-sm leading-snug font-medium", done && "line-through decoration-muted-foreground/50")} data-card-title="">
+      <div className={cn("text-sm leading-snug font-medium wrap-anywhere", done && "line-through decoration-muted-foreground/50")} data-card-title="">
         {t.title}
       </div>
       <div className="flex min-h-5 items-center gap-2 text-xs text-muted-foreground">
